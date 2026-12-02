@@ -96,3 +96,4 @@ INSERT INTO orders (id, order_code, user_id, dish_id, meal_date, shift_slot, din
 ('ORD-05', 'ORD-1028', 'USR-MEM-02', 'DISH-02', CURRENT_DATE, '18:00 - 19:00', 'lounge', 'READY', '3318', 'Dị ứng Sữa (Lactose)', 510, 46, 54, 10),
 ('ORD-06', 'ORD-1029', 'USR-MEM-03', 'DISH-09', CURRENT_DATE, '11:30 - 12:30', 'lounge', 'NO_SHOW', '6610', '', 525, 44, 56, 13),
 ('ORD-07', 'ORD-1030', 'USR-MEM-01', 'DISH-02', CURRENT_DATE, '19:00 - 20:00', 'lounge', 'PENDING', '8811', 'Dị ứng Đậu phộng, Dị ứng Hải sản có vỏ', 510, 46, 54, 10);
+

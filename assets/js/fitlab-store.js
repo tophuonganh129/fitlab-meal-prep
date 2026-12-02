@@ -1272,3 +1272,4 @@
   };
   global.FitLabStore = new FitLabStoreClass();
 })(window);
+

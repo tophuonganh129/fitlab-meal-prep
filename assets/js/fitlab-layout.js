@@ -348,3 +348,4 @@
 
   global.FitLabUI = FitLabUI;
 })(window);
+

@@ -172,3 +172,4 @@ CREATE TABLE audit_logs (
 CREATE INDEX idx_orders_date_shift ON orders(meal_date, shift_slot, status);
 CREATE INDEX idx_inbody_user_date ON inbody_records(user_id, measured_date DESC);
 CREATE INDEX idx_audit_created_at ON audit_logs(created_at DESC);
+
