@@ -3,335 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lịch Đặt Suất Ăn Tươi Theo Ca - FitLab Member Portal</title>
+  <title>Lịch Đặt Suất Ăn Theo Tuần & Cut-off 20:00 - FitLab Meal Prep</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            fitlab: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#166534',
-              900: '#14532d',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
 </head>
 <body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
 
-  <!-- TOP NAVIGATION BAR -->
-  <nav class="bg-emerald-900 text-white shadow-md sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <a href="../../index.html" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-emerald-200 transition">
-          <i class="fa-solid fa-arrow-left mr-1"></i> Trang chủ
-        </a>
-        <div class="flex items-center space-x-2">
-          <span class="text-2xl">🥗</span>
-          <span class="font-bold tracking-tight text-lg">FitLab Member Portal</span>
+  <div id="portalNavSlot"></div>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- BANNER CUT-OFF 20H00 & ĐỒNG HỒ ĐẾM NGƯỢC -->
+    <section class="bg-gradient-to-r from-emerald-900 via-green-900 to-emerald-950 text-white p-5 md:p-6 rounded-2xl shadow-lg border border-emerald-700/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex items-center space-x-2 text-amber-300 text-xs font-bold uppercase tracking-wider">
+          <i class="fa-solid fa-clock"></i>
+          <span>CHÍNH SÁCH BẾP TƯƠI SỐNG TRONG NGÀY</span>
         </div>
-      </div>
-
-      <!-- Tab điều hướng -->
-      <div class="hidden md:flex space-x-1 text-xs">
-        <a href="inbody_allergy.html" class="text-emerald-200 hover:bg-emerald-800/60 px-3 py-2 rounded-lg transition">
-          <i class="fa-solid fa-weight-scale mr-1.5"></i> Chỉ số InBody & Dị ứng
-        </a>
-        <a href="preorder_calendar.html" class="bg-emerald-800 text-white font-bold px-3 py-2 rounded-lg">
-          <i class="fa-solid fa-calendar-days mr-1.5 text-emerald-300"></i> Đặt lịch suất ăn
-        </a>
-        <a href="order_qr_status.html" class="text-emerald-200 hover:bg-emerald-800/60 px-3 py-2 rounded-lg transition">
-          <i class="fa-solid fa-qrcode mr-1.5"></i> QR & Tiến độ suất ăn
-        </a>
-      </div>
-
-      <div class="flex items-center space-x-3 text-xs">
-        <div class="text-right hidden sm:block">
-          <div id="navUserName" class="font-semibold text-white">Hội viên: Nguyễn Văn A</div>
-          <div id="navUserPackage" class="text-[11px] text-emerald-300">Gói Fit Pro (18/30 suất)</div>
-        </div>
-        <button onclick="logout()" class="p-2 bg-emerald-800 hover:bg-emerald-700 text-emerald-200 rounded-lg">
-          <i class="fa-solid fa-right-from-bracket"></i>
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- BODY CONTENT -->
-  <main class="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-
-    <!-- BANNER CHÍNH SÁCH BẾP TƯƠI SỐNG (CUT-OFF 20H00) & ĐỒNG HỒ ĐẾM NGƯỢC -->
-    <div class="bg-gradient-to-r from-emerald-900 via-green-900 to-emerald-950 text-white p-5 md:p-6 rounded-2xl shadow-lg border border-emerald-700/50 flex flex-col md:flex-row items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center space-x-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span>CAM KẾT NGUYÊN LIỆU TƯƠI SỐNG 100% TRONG NGÀY</span>
-        </div>
-        <h1 class="text-xl md:text-2xl font-bold">Lịch Đặt Suất Ăn Tươi Theo Ca</h1>
-        <p class="text-xs text-emerald-200 mt-1 max-w-2xl leading-relaxed">
-          Đầu bếp FitLab tiếp nhận và gom đơn lúc <b>20:00 mỗi tối</b> để nhập thực phẩm tươi sống trong đêm và cân chia gram chính xác theo số đo InBody của bạn. Sau 20:00, đơn ăn ngày mai sẽ tự động chốt để bắt đầu sơ chế.
+        <h1 class="text-xl md:text-2xl font-extrabold">Lịch Đặt Trước Suất Ăn Theo Tuần & Giờ Tập</h1>
+        <p class="text-xs text-emerald-100/85 max-w-2xl leading-relaxed">
+          Hệ thống chốt đơn ăn ngày mai vào lúc <b>20:00 hằng ngày</b>. Sau mốc 20:00, mọi thao tác đặt mới, hoán đổi món hoặc hủy đơn cho ngày mai sẽ tự động khóa để Bếp nhập nguyên liệu tươi.
         </p>
       </div>
 
-      <!-- Khối đồng hồ đếm ngược -->
-      <div class="flex flex-col items-center bg-black/30 p-3.5 rounded-xl border border-emerald-500/30 backdrop-blur-sm min-w-[260px]">
-        <span class="text-[11px] text-emerald-300 mb-1">Thời gian chốt món ngày mai:</span>
-        <div class="text-2xl font-black tracking-wider text-amber-300 font-mono" id="cutoffCountdown">
-          01:23:45
-        </div>
-        <span class="text-[10px] text-emerald-200 mt-0.5" id="cutoffStatusText">🟢 Đang mở đặt món cho ngày mai</span>
+      <div class="flex flex-col items-center bg-black/30 p-4 rounded-2xl border border-emerald-500/30 backdrop-blur-sm min-w-[270px]">
+        <span class="text-[11px] text-emerald-300">Thời gian chốt đơn ngày mai (20:00):</span>
+        <div class="text-2xl font-black tracking-wider text-amber-300 font-mono mt-0.5" id="cutoffCountdown">--:--:--</div>
+        <span class="text-[11px] mt-0.5" id="cutoffStatusText">Đang kiểm tra...</span>
 
-        <!-- Bộ chuyển đổi mô phỏng thời gian -->
-        <div class="mt-2.5 pt-2 border-t border-emerald-700/60 w-full flex justify-between gap-1 text-[10px]">
-          <button onclick="PreorderApp.simulateTime('before')" class="flex-1 bg-emerald-700 hover:bg-emerald-600 px-1.5 py-1 rounded text-white font-medium" title="Mô phỏng trước 20:00">
-            Giờ chiều (18:30)
-          </button>
-          <button onclick="PreorderApp.simulateTime('after')" class="flex-1 bg-rose-700 hover:bg-rose-600 px-1.5 py-1 rounded text-white font-medium" title="Mô phỏng sau 20:00">
-            Giờ tối (20:15)
-          </button>
-          <button onclick="PreorderApp.simulateTime('real')" class="px-1.5 py-1 bg-stone-700 hover:bg-stone-600 rounded text-stone-300" title="Giờ hệ thống">
-            Giờ thực
-          </button>
+        <!-- Bộ chuyển giờ mô phỏng để kiểm thử Cut-off 20:00 -->
+        <div class="mt-3 pt-2.5 border-t border-emerald-700/50 w-full flex gap-1.5 text-[10px]">
+          <button onclick="CalendarPage.simTime('before')" class="flex-1 bg-emerald-700 hover:bg-emerald-600 py-1.5 px-2 rounded-lg text-white font-semibold">Giả lập 18:30</button>
+          <button onclick="CalendarPage.simTime('after')" class="flex-1 bg-rose-700 hover:bg-rose-600 py-1.5 px-2 rounded-lg text-white font-semibold">Giả lập 20:15</button>
+          <button onclick="CalendarPage.simTime('real')" class="px-2.5 py-1.5 bg-stone-700 hover:bg-stone-600 rounded-lg text-stone-200 font-semibold">Giờ thực</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- MAIN GRID: CHỌN NGÀY & ĐẶT MÓN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-      <!-- CỘT TRÁI (8 CỘT): CHỌN NGÀY, CA ĂN & MÓN ĂN -->
+      <!-- CỘT TRÁI (8 CỘT): ĐẶT LỊCH & LỊCH SỬ -->
       <div class="lg:col-span-8 space-y-6">
 
-        <!-- BƯỚC 1: CHỌN NGÀY ĂN -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+        <!-- BƯỚC 1: LỊCH TUẦN (7 NGÀY) -->
+        <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
           <div class="flex justify-between items-center">
-            <h2 class="text-sm font-bold text-stone-900 flex items-center">
-              <span class="w-6 h-6 bg-emerald-600 text-white rounded-md flex items-center justify-center text-xs mr-2">1</span>
-              Chọn Ngày Nhận Suất Ăn
+            <h2 class="text-sm font-extrabold text-stone-900 flex items-center">
+              <span class="w-6 h-6 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-xs mr-2">1</span>
+              Chọn Ngày Nhận Suất Ăn (Lịch Tuần)
             </h2>
-            <span class="text-xs text-stone-500">Lịch tuần tới</span>
+            <span class="text-xs text-stone-500">Hôm nay & 7 ngày kế tiếp</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2" id="datePickerContainer">
-            <!-- Render động 7 ngày -->
-          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2" id="datePickerContainer"></div>
 
-          <div id="dateLockAlert" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center space-x-2">
-            <i class="fa-solid fa-lock text-red-600 text-sm"></i>
-            <div>
-              <b>ĐÃ ĐÓNG ĐẶT MÓN NGÀY MAI:</b> Hệ thống đã qua mốc 20:00 tối. Bếp đã chốt đơn để nhập nguyên liệu tươi, bạn vui lòng chọn đặt từ các ngày tiếp theo.
-            </div>
+          <div id="dateLockAlert" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center space-x-2">
+            <i class="fa-solid fa-lock text-rose-600"></i>
+            <span><b>ĐÃ QUA GIỜ CUT-OFF 20:00:</b> Đơn ăn ngày mai đã được khóa để Bếp sơ chế. Vui lòng chọn ngày tiếp theo.</span>
           </div>
-        </div>
+        </section>
 
-        <!-- BƯỚC 2: CHỌN CA ĂN & HÌNH THỨC NHẬN -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
-          <h2 class="text-sm font-bold text-stone-900 flex items-center">
-            <span class="w-6 h-6 bg-emerald-600 text-white rounded-md flex items-center justify-center text-xs mr-2">2</span>
-            Chọn Khung Giờ Nhận & Hình Thức Phục Vụ
+        <!-- BƯỚC 2: KHUNG GIỜ NHẬN & HÌNH THỨC -->
+        <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+          <h2 class="text-sm font-extrabold text-stone-900 flex items-center">
+            <span class="w-6 h-6 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-xs mr-2">2</span>
+            Chọn Khung Giờ Nhận & Hình Thức
           </h2>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <label class="p-3 border-2 border-emerald-600 bg-emerald-50 rounded-xl cursor-pointer flex flex-col justify-between shift-card" onclick="PreorderApp.selectShift('17:30 - 18:00', this)">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold text-stone-900">Ca Chiều 1</span>
-                <input type="radio" name="shift" value="17:30 - 18:00" checked class="text-emerald-600">
-              </div>
-              <div class="text-emerald-800 font-black text-sm">17:30 - 18:00</div>
-              <div class="text-[10px] text-stone-500 mt-1">Phục vụ sau buổi tập chiều</div>
-            </label>
-
-            <label class="p-3 border border-stone-200 hover:border-emerald-500 rounded-xl cursor-pointer flex flex-col justify-between shift-card" onclick="PreorderApp.selectShift('19:00 - 19:30', this)">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold text-stone-900">Ca Tối 2</span>
-                <input type="radio" name="shift" value="19:00 - 19:30" class="text-emerald-600">
-              </div>
-              <div class="text-stone-700 font-black text-sm">19:00 - 19:30</div>
-              <div class="text-[10px] text-stone-500 mt-1">Phù hợp buổi tập tối</div>
-            </label>
-
-            <label class="p-3 border border-stone-200 hover:border-emerald-500 rounded-xl cursor-pointer flex flex-col justify-between shift-card" onclick="PreorderApp.selectShift('11:30 - 12:30', this)">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold text-stone-900">Ca Trưa</span>
-                <input type="radio" name="shift" value="11:30 - 12:30" class="text-emerald-600">
-              </div>
-              <div class="text-stone-700 font-black text-sm">11:30 - 12:30</div>
-              <div class="text-[10px] text-stone-500 mt-1">Bữa trưa phục hồi năng lượng</div>
-            </label>
-          </div>
-
-          <!-- Hình thức nhận -->
-          <div class="pt-2 flex items-center space-x-6 text-xs text-stone-700">
-            <span class="font-bold">Hình thức phục vụ:</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs" id="shiftGrid"></div>
+          <div class="pt-2 flex flex-wrap items-center gap-6 text-xs text-stone-700">
+            <span class="font-bold">Hình thức nhận món:</span>
             <label class="flex items-center space-x-2 cursor-pointer">
-              <input type="radio" name="takeaway" value="lounge" checked class="text-emerald-600">
-              <span>🍽️ Dùng tại FitLab Lounge</span>
+              <input type="radio" name="diningMode" value="lounge" checked onchange="CalendarPage.updateSummary()" class="text-emerald-600">
+              <span>🍽️ Ăn tại FitLab Lounge</span>
             </label>
             <label class="flex items-center space-x-2 cursor-pointer">
-              <input type="radio" name="takeaway" value="box" class="text-emerald-600">
-              <span>🥡 Mang đi (Hộp giữ nhiệt)</span>
+              <input type="radio" name="diningMode" value="takeaway" onchange="CalendarPage.updateSummary()" class="text-emerald-600">
+              <span>🥡 Mang về (Hộp giữ nhiệt)</span>
             </label>
           </div>
-        </div>
+        </section>
 
-        <!-- BƯỚC 3: CHỌN MÓN ĂN CHUẨN MACRO INBODY -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
-          <div class="flex justify-between items-center">
-            <h2 class="text-sm font-bold text-stone-900 flex items-center">
-              <span class="w-6 h-6 bg-emerald-600 text-white rounded-md flex items-center justify-center text-xs mr-2">3</span>
-              Chọn Món Thực Đơn Hôm Nay
+        <!-- BƯỚC 3: CHỌN MÓN AN TOÀN DỊ ỨNG & KHỚP MACRO -->
+        <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h2 class="text-sm font-extrabold text-stone-900 flex items-center">
+              <span class="w-6 h-6 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-xs mr-2">3</span>
+              Chọn Món Ăn Phù Hợp Thể Trạng (Đã lọc Dị ứng & Hết món)
             </h2>
-            <a href="menu_swap.html" class="text-xs text-emerald-700 font-semibold hover:underline flex items-center">
-              <span>Tùy biến hoán đổi món ±5% Macro</span>
-              <i class="fa-solid fa-arrow-right ml-1"></i>
-            </a>
+            <a href="menu_swap.html" class="text-xs text-emerald-700 font-bold hover:underline">So sánh & Hoán đổi ±5% →</a>
           </div>
+          <div id="dishSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[340px] overflow-y-auto pr-1"></div>
+        </section>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="mealsContainer">
-            <!-- Meal 1 -->
-            <div class="border-2 border-emerald-600 rounded-xl p-3 bg-emerald-50/30 flex flex-col justify-between meal-card cursor-pointer" onclick="PreorderApp.selectMeal(1, this)">
-              <div>
-                <div class="flex justify-between items-start mb-1">
-                  <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">Gợi ý tối ưu</span>
-                  <input type="radio" name="mealChoice" value="1" checked class="text-emerald-600">
-                </div>
-                <h3 class="font-bold text-stone-900 text-xs mt-1">Ức gà áp chảo thảo mộc & Cơm gạo lứt</h3>
-                <p class="text-[11px] text-stone-500 mt-0.5">Ức gà 165g, Cơm lứt 180g, Bông cải xanh 120g</p>
-              </div>
-              <div class="mt-3 pt-2 border-t border-emerald-200 text-[10px] flex justify-between font-semibold text-emerald-800 font-mono">
-                <span>🔥 520 kcal</span>
-                <span>🍗 48g P</span>
-                <span>🍚 55g C</span>
-              </div>
-            </div>
-
-            <!-- Meal 2 -->
-            <div class="border border-stone-200 hover:border-emerald-500 rounded-xl p-3 flex flex-col justify-between meal-card cursor-pointer" onclick="PreorderApp.selectMeal(2, this)">
-              <div>
-                <div class="flex justify-between items-start mb-1">
-                  <span class="bg-stone-200 text-stone-700 text-[10px] font-bold px-2 py-0.5 rounded">Món #2</span>
-                  <input type="radio" name="mealChoice" value="2" class="text-emerald-600">
-                </div>
-                <h3 class="font-bold text-stone-900 text-xs mt-1">Cá hồi Nauy nướng sốt cam & Khoai lang tím</h3>
-                <p class="text-[11px] text-stone-500 mt-0.5">Cá hồi 150g, Khoai lang 160g, Măng tây 100g</p>
-              </div>
-              <div class="mt-3 pt-2 border-t border-stone-100 text-[10px] flex justify-between font-semibold text-stone-600 font-mono">
-                <span>🔥 560 kcal</span>
-                <span>🐟 42g P</span>
-                <span>🍠 48g C</span>
-              </div>
-            </div>
-
-            <!-- Meal 3 -->
-            <div class="border border-stone-200 hover:border-emerald-500 rounded-xl p-3 flex flex-col justify-between meal-card cursor-pointer" onclick="PreorderApp.selectMeal(3, this)">
-              <div>
-                <div class="flex justify-between items-start mb-1">
-                  <span class="bg-stone-200 text-stone-700 text-[10px] font-bold px-2 py-0.5 rounded">Món #3</span>
-                  <input type="radio" name="mealChoice" value="3" class="text-emerald-600">
-                </div>
-                <h3 class="font-bold text-stone-900 text-xs mt-1">Thăn bò Úc áp chảo sốt tiêu đen & Quinoa</h3>
-                <p class="text-[11px] text-stone-500 mt-0.5">Bò 160g, Quinoa 150g, Đậu que luộc 100g</p>
-              </div>
-              <div class="mt-3 pt-2 border-t border-stone-100 text-[10px] flex justify-between font-semibold text-stone-600 font-mono">
-                <span>🔥 540 kcal</span>
-                <span>🥩 45g P</span>
-                <span>🌾 46g C</span>
-              </div>
-            </div>
+        <!-- DANH SÁCH LỊCH ĐÃ ĐẶT & HỦY TRƯỚC CUT-OFF -->
+        <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+          <div class="flex justify-between items-center border-b border-stone-100 pb-2">
+            <h2 class="text-sm font-extrabold text-stone-900">Lịch Suất Ăn Đã Đặt & Lịch Sử Sử Dụng Gói</h2>
+            <a href="order_qr_status.html" class="text-xs text-emerald-700 font-bold hover:underline">Mở Mã QR Nhận Món →</a>
           </div>
-        </div>
+          <div id="myOrdersHistory" class="space-y-2.5 text-xs"></div>
+        </section>
 
       </div>
 
-      <!-- CỘT PHẢI (4 CỘT): TÓM TẮT ĐƠN, GÓI ĂN & NÚT XÁC NHẬN -->
+      <!-- CỘT PHẢI (4 CỘT): SỐ DƯ GÓI & XÁC NHẬN ĐẶT MÓN -->
       <div class="lg:col-span-4 space-y-6">
 
-        <!-- THẺ THÔNG TIN GÓI ĂN HỘI VIÊN -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+        <!-- SỐ DƯ GÓI ĂN -->
+        <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
           <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-stone-800">Gói ăn kích hoạt</span>
-            <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Đang sử dụng</span>
+            <span class="text-xs font-extrabold text-stone-900">Số Dư Gói Suất Ăn</span>
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Đang kích hoạt</span>
           </div>
-
-          <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
-            <div class="text-xs text-emerald-900 font-bold mb-1">Gói Fit Pro 30 Suất Cá Nhân Hóa</div>
-            <div class="flex justify-between items-baseline mb-2">
-              <span class="text-xs text-stone-500">Suất ăn còn lại:</span>
-              <span class="text-xl font-black text-emerald-800 font-mono" id="remainingCredits">18 / 30</span>
+          <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-2">
+            <div class="text-xs font-bold text-emerald-950" id="pkgNameText">--</div>
+            <div class="flex justify-between items-baseline">
+              <span class="text-xs text-stone-600">Lượt ăn khả dụng:</span>
+              <span class="text-2xl font-black text-emerald-800 font-mono" id="pkgCreditsText">0 / 0</span>
             </div>
             <div class="w-full bg-emerald-200 rounded-full h-2 overflow-hidden">
-              <div class="bg-emerald-600 h-2 rounded-full" style="width: 60%"></div>
+              <div id="pkgProgressBar" class="bg-emerald-600 h-2 rounded-full transition-all" style="width: 60%"></div>
+            </div>
+            <div class="text-[11px] text-emerald-800 flex justify-between pt-1">
+              <span id="pkgExpiryText">HSD: --</span>
+              <span class="font-mono" id="pkgGymCardText"></span>
             </div>
           </div>
+        </section>
 
-          <div class="text-[11px] text-stone-500 flex items-center justify-between">
-            <span>Hạn dùng: 30/12/2026</span>
-            <a href="../4_counter_lounge/package_topup.html" class="text-emerald-700 font-semibold hover:underline">Gia hạn thêm →</a>
-          </div>
-        </div>
-
-        <!-- THẺ TỔNG KẾT ĐƠN ĐẶT TRƯỚC -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-4">
-          <h3 class="text-sm font-bold text-stone-900 border-b border-stone-100 pb-2 flex items-center">
-            <i class="fa-solid fa-receipt text-emerald-600 mr-2"></i>
-            Tóm Tắt Suất Ăn Đặt Trước
+        <!-- TÓM TẮT & ĐẶT SUẤT ĂN -->
+        <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-4 sticky top-20">
+          <h3 class="text-sm font-extrabold text-stone-900 border-b border-stone-100 pb-2 flex items-center">
+            <i class="fa-solid fa-receipt text-emerald-600 mr-2"></i>Xác Nhận Đặt Suất Ăn
           </h3>
-
           <div class="space-y-2 text-xs">
-            <div class="flex justify-between">
-              <span class="text-stone-500">Hội viên:</span>
-              <span class="font-bold text-stone-800">Nguyễn Văn A (MEM-8899)</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-stone-500">Ngày phục vụ:</span>
-              <span class="font-bold text-stone-800" id="summaryDate">Ngày mai</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-stone-500">Khung giờ:</span>
-              <span class="font-bold text-stone-800" id="summaryShift">17:30 - 18:00</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-stone-500">Món đã chọn:</span>
-              <span class="font-bold text-stone-800 text-right max-w-[180px]" id="summaryMeal">Ức gà áp chảo & Cơm gạo lứt</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-stone-500">Khấu trừ gói:</span>
-              <span class="font-bold text-emerald-700">-1 Suất ăn</span>
-            </div>
+            <div class="flex justify-between"><span class="text-stone-500">Hội viên:</span><b id="sumUser">--</b></div>
+            <div class="flex justify-between"><span class="text-stone-500">Ngày nhận:</span><b id="sumDate">--</b></div>
+            <div class="flex justify-between"><span class="text-stone-500">Khung giờ:</span><b id="sumShift">--</b></div>
+            <div class="flex justify-between"><span class="text-stone-500">Hình thức:</span><b id="sumMode">--</b></div>
+            <div class="flex justify-between gap-2"><span class="text-stone-500 shrink-0">Món chọn:</span><b class="text-right" id="sumDish">--</b></div>
+            <div class="flex justify-between"><span class="text-stone-500">Khấu trừ số dư:</span><b class="text-emerald-700">-1 Suất ăn</b></div>
           </div>
 
-          <!-- Nhắc nhở cảnh báo an toàn dị ứng -->
-          <div class="p-2.5 bg-red-50 border border-red-200 rounded-lg text-[11px] text-red-700 flex items-center space-x-2">
-            <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
-            <span>Bếp đã lưu hồ sơ: <b>Dị ứng Đậu phộng & Hải sản có vỏ</b>.</span>
-          </div>
+          <div id="sumAllergyBanner" class="hidden p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-800 font-semibold"></div>
 
-          <!-- NÚT ĐẶT ĐƠN -->
-          <button id="btnSubmitOrder" onclick="PreorderApp.submitOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2">
-            <i class="fa-solid fa-check"></i>
-            <span>Xác Nhận Đặt Suất Ăn</span>
+          <button onclick="CalendarPage.submitOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Đặt Suất Ăn & Trừ 1 Lượt</span>
           </button>
-        </div>
-
-        <!-- DANH SÁCH SUẤT ĂN ĐÃ ĐẶT GẦN ĐÂY -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
-          <div class="flex justify-between items-center mb-3">
-            <span class="text-xs font-bold text-stone-800">Suất ăn sắp tới của bạn</span>
-            <a href="order_qr_status.html" class="text-[11px] text-emerald-700 hover:underline">Mã nhận đồ →</a>
-          </div>
-          <div class="space-y-2 text-xs" id="upcomingOrdersList">
-            <!-- Render đơn đã đặt -->
-          </div>
-        </div>
+        </section>
 
       </div>
 
@@ -339,259 +161,283 @@
   </main>
 
   <script>
-    /**
-     * MODULE: PREORDER & 20:00 CUT-OFF POLICY
-     */
-    const PreorderApp = {
+    const CalendarPage = {
+      session: null,
       selectedDate: null,
-      selectedShift: '17:30 - 18:00',
-      selectedMealId: 1,
-      simulatedHour: null, // null = real time
-      
-      meals: {
-        1: { name: 'Ức gà áp chảo thảo mộc & Cơm gạo lứt', cal: 520, p: 48, c: 55 },
-        2: { name: 'Cá hồi Nauy nướng sốt mè & Khoai lang tím', cal: 560, p: 42, c: 48 },
-        3: { name: 'Thăn bò Úc áp chảo sốt tiêu đen & Quinoa', cal: 540, p: 45, c: 46 }
-      },
+      selectedShift: '17:00 - 18:00',
+      selectedDishId: null,
 
       init() {
+        this.session = FitLabUI.requireRole(['member', 'admin']);
+        if (!this.session) return;
+        FitLabUI.renderMemberNav('calendar', this.session.user);
+
+        const params = new URLSearchParams(window.location.search);
+        const preDish = params.get('dish');
+        if (preDish) this.selectedDishId = preDish;
+
+        this.renderAll();
+        setInterval(() => this.updateCountdown(), 1000);
+        FitLabStore.subscribe(() => {
+          const fresh = FitLabStore.getSession();
+          if (fresh) this.session = fresh;
+          this.renderAll();
+        });
+      },
+
+      renderAll() {
+        this.renderPackageCard();
         this.renderDates();
-        this.startCountdown();
-        this.loadOrders();
+        this.renderShifts();
+        this.renderDishes();
+        this.renderOrderHistory();
+        this.updateCountdown();
+        this.updateSummary();
       },
 
-      getCurrentTime() {
-        const now = new Date();
-        if (this.simulatedHour !== null) {
-          now.setHours(this.simulatedHour.h, this.simulatedHour.m, 0);
+      simTime(mode) {
+        FitLabStore.setSimulatedTime(mode);
+        this.selectedDate = null;
+        this.renderAll();
+      },
+
+      renderPackageCard() {
+        const u = this.session.user;
+        const navCred = document.getElementById('navMemberCredits');
+        if (navCred) navCred.innerText = u.remainingCredits ?? 0;
+
+        document.getElementById('pkgNameText').innerText = u.packageName || 'Gói FitLab Cá Nhân';
+        const rem = u.remainingCredits ?? 0;
+        const tot = u.totalCredits || 30;
+        document.getElementById('pkgCreditsText').innerText = `${rem} / ${tot}`;
+        document.getElementById('pkgProgressBar').style.width = `${Math.min(100, Math.round((rem / tot) * 100))}%`;
+        document.getElementById('pkgExpiryText').innerText = `HSD: ${FitLabConst.formatDateVN(u.packageExpiresAt)}`;
+        document.getElementById('pkgGymCardText').innerText = u.gymCardCode || '';
+
+        const banner = document.getElementById('sumAllergyBanner');
+        if (u.allergens && u.allergens.length > 0) {
+          const names = u.allergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+          banner.innerText = `⚠️ Cảnh báo gửi Bếp KDS: Dị ứng ${names.join(', ')}`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
         }
-        return now;
-      },
-
-      isTomorrowLocked() {
-        const now = this.getCurrentTime();
-        // Cut-off rule: Sau 20:00 (>= 20h00) thì khóa ngày mai
-        return (now.getHours() >= 20);
       },
 
       renderDates() {
         const container = document.getElementById('datePickerContainer');
         container.innerHTML = '';
-        const now = this.getCurrentTime();
-        const isLocked = this.isTomorrowLocked();
+        const tomorrow = FitLabConst.todayStr(1);
+        const tomorrowLocked = FitLabStore.isDateLockedByCutoff(tomorrow);
 
-        // Tạo danh sách 7 ngày từ ngày mai
         for (let i = 1; i <= 7; i++) {
-          const d = new Date(now);
-          d.setDate(d.getDate() + i);
+          const dateKey = FitLabConst.todayStr(i);
+          const dObj = new Date(dateKey + 'T00:00:00');
+          const dayLabel = i === 1 ? 'Ngày mai' : dObj.toLocaleDateString('vi-VN', { weekday: 'short' });
+          const shortDate = FitLabConst.formatDateVN(dateKey).slice(0, 5);
+          const isLocked = FitLabStore.isDateLockedByCutoff(dateKey) || FitLabStore.isPeriodLocked(dateKey);
 
-          const dayOfWeek = d.toLocaleDateString('vi-VN', { weekday: 'short' });
-          const dateStr = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
-          const fullDateKey = d.toISOString().split('T')[0];
-
-          const isDateTomorrow = (i === 1);
-          const isDisabled = isDateTomorrow && isLocked;
-
-          if (i === 1 && !this.selectedDate && !isDisabled) {
-            this.selectedDate = fullDateKey;
-          } else if (i === 2 && !this.selectedDate && isDisabled) {
-            this.selectedDate = fullDateKey;
+          if (!this.selectedDate && !isLocked) {
+            this.selectedDate = dateKey;
           }
-
-          const isSelected = (this.selectedDate === fullDateKey);
+          const isSelected = this.selectedDate === dateKey && !isLocked;
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.disabled = isDisabled;
+          btn.disabled = isLocked;
           btn.className = `p-2.5 rounded-xl border text-center transition flex flex-col items-center justify-center ${
-            isDisabled 
-              ? 'bg-stone-100 border-stone-200 text-stone-300 cursor-not-allowed opacity-60' 
-              : isSelected 
-                ? 'bg-emerald-600 border-emerald-600 text-white font-bold shadow-md' 
-                : 'bg-stone-50 border-stone-200 hover:border-emerald-500 text-stone-700'
+            isLocked
+              ? 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed opacity-70'
+              : isSelected
+                ? 'bg-emerald-600 border-emerald-600 text-white font-bold shadow-md'
+                : 'bg-stone-50 border-stone-200 hover:border-emerald-500 text-stone-800'
           }`;
-
           btn.innerHTML = `
-            <span class="text-[10px] uppercase">${isDateTomorrow ? 'Ngày mai' : dayOfWeek}</span>
-            <span class="text-sm font-black my-0.5">${dateStr}</span>
-            <span class="text-[9px] ${isDisabled ? 'text-red-400 font-bold' : isSelected ? 'text-emerald-100' : 'text-stone-400'}">
-              ${isDisabled ? 'Đã chốt 20h' : 'Nhận đặt'}
+            <span class="text-[10px] uppercase">${dayLabel}</span>
+            <span class="text-sm font-black my-0.5">${shortDate}</span>
+            <span class="text-[9px] ${isLocked ? 'text-rose-500 font-bold' : isSelected ? 'text-emerald-100' : 'text-stone-400'}">
+              ${isLocked ? 'Khóa 20h' : 'Còn nhận'}
             </span>
           `;
-
-          if (!isDisabled) {
+          if (!isLocked) {
             btn.onclick = () => {
-              this.selectedDate = fullDateKey;
+              this.selectedDate = dateKey;
               this.renderDates();
               this.updateSummary();
             };
           }
-
           container.appendChild(btn);
         }
 
-        const lockAlert = document.getElementById('dateLockAlert');
-        if (isLocked) {
-          lockAlert.classList.remove('hidden');
-        } else {
-          lockAlert.classList.add('hidden');
+        document.getElementById('dateLockAlert').classList.toggle('hidden', !tomorrowLocked);
+      },
+
+      renderShifts() {
+        const container = document.getElementById('shiftGrid');
+        container.innerHTML = FitLabConst.SHIFTS.map(s => {
+          const active = this.selectedShift === s.id;
+          return `
+            <button type="button" onclick="CalendarPage.selectShift('${s.id}')"
+              class="p-3 rounded-xl border text-left transition flex flex-col justify-between ${active ? 'border-2 border-emerald-600 bg-emerald-50' : 'border-stone-200 hover:border-emerald-400 bg-white'}">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-stone-900">${s.id}</span>
+                ${s.peak ? '<span class="text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">Cao điểm</span>' : ''}
+              </div>
+              <div class="text-[11px] text-stone-500">${s.label}</div>
+            </button>
+          `;
+        }).join('');
+      },
+
+      selectShift(shiftId) {
+        this.selectedShift = shiftId;
+        this.renderShifts();
+        this.updateSummary();
+      },
+
+      renderDishes() {
+        const recs = FitLabStore.getRecommendedDishesForUser(this.session.user.id).filter(d => d.isRecommended);
+        if (!this.selectedDishId || !recs.some(r => r.id === this.selectedDishId)) {
+          this.selectedDishId = recs[0]?.id || null;
         }
 
-        this.updateSummary();
+        const grid = document.getElementById('dishSelectGrid');
+        if (recs.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-xs text-rose-600 p-4 bg-rose-50 rounded-xl">Không còn món khả dụng phù hợp hồ sơ dị ứng của bạn.</div>`;
+          return;
+        }
+
+        grid.innerHTML = recs.map((d, i) => {
+          const selected = this.selectedDishId === d.id;
+          return `
+            <div onclick="CalendarPage.selectDish('${d.id}')"
+              class="p-3 rounded-xl border cursor-pointer transition flex flex-col justify-between ${selected ? 'border-2 border-emerald-600 bg-emerald-50/40 shadow-sm' : 'border-stone-200 hover:border-emerald-400 bg-white'}">
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-base">${d.emoji || '🍽️'}</span>
+                  ${i === 0 ? '<span class="text-[9px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold">Khớp nhất</span>' : ''}
+                </div>
+                <div class="font-bold text-xs text-stone-900 leading-snug">${FitLabConst.escapeHtml(d.name)}</div>
+              </div>
+              <div class="mt-2 pt-2 border-t border-stone-100 flex justify-between text-[10px] font-mono text-stone-600">
+                <b>${d.calories} kcal</b>
+                <span>${d.protein}P / ${d.carb}C / ${d.fat}F</span>
+              </div>
+            </div>
+          `;
+        }).join('');
       },
 
-      selectShift(shiftStr, element) {
-        this.selectedShift = shiftStr;
-        document.querySelectorAll('.shift-card').forEach(el => {
-          el.className = 'p-3 border border-stone-200 hover:border-emerald-500 rounded-xl cursor-pointer flex flex-col justify-between shift-card';
-        });
-        element.className = 'p-3 border-2 border-emerald-600 bg-emerald-50 rounded-xl cursor-pointer flex flex-col justify-between shift-card';
-        element.querySelector('input[type="radio"]').checked = true;
-        this.updateSummary();
-      },
-
-      selectMeal(mealId, element) {
-        this.selectedMealId = mealId;
-        document.querySelectorAll('.meal-card').forEach(el => {
-          el.className = 'border border-stone-200 hover:border-emerald-500 rounded-xl p-3 flex flex-col justify-between meal-card cursor-pointer';
-          el.querySelector('.bg-emerald-600')?.classList.replace('bg-emerald-600', 'bg-stone-200');
-        });
-        element.className = 'border-2 border-emerald-600 rounded-xl p-3 bg-emerald-50/30 flex flex-col justify-between meal-card cursor-pointer';
-        element.querySelector('input[type="radio"]').checked = true;
+      selectDish(dishId) {
+        this.selectedDishId = dishId;
+        this.renderDishes();
         this.updateSummary();
       },
 
       updateSummary() {
-        const meal = this.meals[this.selectedMealId];
-        document.getElementById('summaryMeal').innerText = meal.name;
-        document.getElementById('summaryShift').innerText = this.selectedShift;
-        if (this.selectedDate) {
-          const [y, m, d] = this.selectedDate.split('-');
-          document.getElementById('summaryDate').innerText = `${d}/${m}/${y}`;
-        }
+        const u = this.session.user;
+        const dish = FitLabStore.getDB().dishes.find(d => d.id === this.selectedDishId);
+        const mode = document.querySelector('input[name="diningMode"]:checked')?.value || 'lounge';
+
+        document.getElementById('sumUser').innerText = `${u.name} (${u.memberCode || ''})`;
+        document.getElementById('sumDate').innerText = this.selectedDate ? FitLabConst.formatDateVN(this.selectedDate) : 'Chưa chọn';
+        document.getElementById('sumShift').innerText = this.selectedShift;
+        document.getElementById('sumMode').innerText = mode === 'lounge' ? 'Ăn tại Lounge' : 'Mang về';
+        document.getElementById('sumDish').innerText = dish ? dish.name : 'Chưa chọn';
       },
 
-      startCountdown() {
-        const update = () => {
-          const now = this.getCurrentTime();
-          const target = new Date(now);
-          target.setHours(20, 0, 0, 0);
-
-          let diff = target - now;
-          const statusText = document.getElementById('cutoffStatusText');
-
-          if (diff <= 0) {
-            document.getElementById('cutoffCountdown').innerText = "00:00:00 (ĐÃ ĐÓNG)";
-            statusText.innerHTML = "🔴 <b>Đã chốt suất ăn ngày mai</b> (Nhận từ ngày kia)";
-            statusText.className = "text-[10px] text-red-300 mt-0.5";
-          } else {
-            const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
-            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-            document.getElementById('cutoffCountdown').innerText = `${h}:${m}:${s}`;
-            statusText.innerHTML = "🟢 Đang mở đặt món cho ngày mai (Đóng lúc 20:00)";
-            statusText.className = "text-[10px] text-emerald-200 mt-0.5";
-          }
-        };
-
-        update();
-        setInterval(update, 1000);
-      },
-
-      simulateTime(mode) {
-        if (mode === 'before') {
-          this.simulatedHour = { h: 18, m: 30 };
-        } else if (mode === 'after') {
-          this.simulatedHour = { h: 20, m: 15 };
+      updateCountdown() {
+        const now = FitLabStore.getCurrentClock();
+        const target = new Date(now);
+        target.setHours(20, 0, 0, 0);
+        const diff = target - now;
+        const cdEl = document.getElementById('cutoffCountdown');
+        const stEl = document.getElementById('cutoffStatusText');
+        if (diff <= 0) {
+          cdEl.innerText = '00:00:00 (ĐÃ KHÓA)';
+          stEl.innerHTML = '🔴 <b>Đã khóa đơn ngày mai</b> (Chỉ đặt từ ngày kia)';
+          stEl.className = 'text-[11px] text-rose-300 mt-0.5';
         } else {
-          this.simulatedHour = null;
+          const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+          const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+          cdEl.innerText = `${h}:${m}:${s}`;
+          stEl.innerHTML = '🟢 Đang mở đặt suất ăn ngày mai';
+          stEl.className = 'text-[11px] text-emerald-200 mt-0.5';
         }
-        this.renderDates();
       },
 
       submitOrder() {
-        const meal = this.meals[this.selectedMealId];
-        const takeaway = document.querySelector('input[name="takeaway"]:checked').value;
-        const takeawayText = takeaway === 'lounge' ? 'Dùng tại FitLab Lounge' : 'Mang về (Hộp giữ nhiệt)';
-
-        const newOrder = {
-          orderId: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
-          customerName: 'Nguyễn Văn A',
-          memberCode: 'MEM-8899',
+        if (!this.selectedDate || !this.selectedDishId) {
+          FitLabUI.showToast('Vui lòng chọn ngày và món ăn hợp lệ.', 'error');
+          return;
+        }
+        const mode = document.querySelector('input[name="diningMode"]:checked')?.value || 'lounge';
+        const res = FitLabStore.createOrder({
+          userId: this.session.user.id,
+          dishId: this.selectedDishId,
           date: this.selectedDate,
           shift: this.selectedShift,
-          mealTitle: meal.name,
-          takeaway: takeawayText,
-          status: 'QUEUED',
-          statusText: 'Đã nhận đơn - Chờ vào ca nấu',
-          allergens: ['Dị ứng Đậu phộng', 'Dị ứng Hải sản có vỏ'],
-          macros: {
-            chicken: '165g',
-            rice: '180g',
-            veggie: '120g'
-          },
-          createdAt: new Date().toISOString()
-        };
-
-        let orders = JSON.parse(localStorage.getItem('fitlab_orders') || '[]');
-        orders.unshift(newOrder);
-        localStorage.setItem('fitlab_orders', JSON.stringify(orders));
-
-        alert(`✅ ĐẶT SUẤT ĂN THÀNH CÔNG!\n- Mã đơn: ${newOrder.orderId}\n- Ngày: ${newOrder.date}\n- Ca: ${newOrder.shift}\n\nĐang mở thẻ nhận món & mã QR của bạn...`);
-        window.location.href = 'order_qr_status.html?id=' + newOrder.orderId;
+          diningMode: mode
+        });
+        if (!res.ok) {
+          FitLabUI.showToast(res.message, 'error');
+          return;
+        }
+        this.session = FitLabStore.getSession();
+        FitLabUI.showToast(`Đặt suất ăn #${res.order.id} thành công! Còn ${this.session.user.remainingCredits} suất.`, 'success');
+        setTimeout(() => {
+          window.location.href = `order_qr_status.html?id=${res.order.id}`;
+        }, 700);
       },
 
-      loadOrders() {
-        let orders = JSON.parse(localStorage.getItem('fitlab_orders') || '[]');
-        const container = document.getElementById('upcomingOrdersList');
-        if (!orders.length) {
-          orders = [{
-            orderId: 'ORD-1024',
-            customerName: 'Nguyễn Văn A',
-            memberCode: 'MEM-8899',
-            date: 'Hôm nay',
-            shift: '17:30 - 18:00',
-            mealTitle: 'Ức gà áp chảo thảo mộc & Cơm gạo lứt',
-            takeaway: 'Mang về (Hộp giữ nhiệt)',
-            status: 'COOKING',
-            statusText: 'Đang chế biến tại bếp'
-          }];
-          localStorage.setItem('fitlab_orders', JSON.stringify(orders));
+      cancelMyOrder(orderId) {
+        const res = FitLabStore.cancelOrder(orderId, this.session.user);
+        if (!res.ok) {
+          FitLabUI.showToast(res.message, 'error');
+          return;
+        }
+        this.session = FitLabStore.getSession();
+        this.renderAll();
+        FitLabUI.showToast('Đã hủy đơn thành công & hoàn lại 1 suất vào gói!', 'success');
+      },
+
+      renderOrderHistory() {
+        const db = FitLabStore.getDB();
+        const mine = db.orders.filter(o => o.userId === this.session.user.id);
+        const container = document.getElementById('myOrdersHistory');
+        if (mine.length === 0) {
+          container.innerHTML = '<div class="text-stone-400 text-center py-4">Chưa có lịch sử đặt suất ăn.</div>';
+          return;
         }
 
-        container.innerHTML = orders.slice(0, 3).map(o => `
-          <div class="p-2.5 bg-stone-50 rounded-xl border border-stone-200 flex justify-between items-center">
-            <div>
-              <div class="font-bold text-stone-800">${o.orderId} - ${o.shift}</div>
-              <div class="text-[11px] text-stone-500 truncate max-w-[170px]">${o.mealTitle}</div>
+        container.innerHTML = mine.slice(0, 8).map(o => {
+          const meta = FitLabConst.ORDER_STATUS_META[o.status] || { label: o.status, badgeClass: 'bg-stone-100' };
+          const canModify = o.status === 'PENDING' && !FitLabStore.isDateLockedByCutoff(o.date);
+          return `
+            <div class="p-3 bg-stone-50 rounded-xl border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center flex-wrap gap-2">
+                  <span class="font-mono font-bold text-stone-900">#${o.id}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${meta.badgeClass}">${meta.label}</span>
+                  <span class="text-[11px] text-stone-500">${FitLabConst.formatDateVN(o.date)} • ${o.shift}</span>
+                </div>
+                <div class="font-semibold text-stone-800 mt-0.5">${FitLabConst.escapeHtml(o.dishName)}</div>
+              </div>
+              <div class="flex items-center space-x-2 shrink-0">
+                ${canModify ? `
+                  <a href="menu_swap.html" class="px-2.5 py-1 bg-white border border-stone-300 hover:border-emerald-500 rounded-lg font-semibold text-stone-700">Đổi món ±5%</a>
+                  <button onclick="CalendarPage.cancelMyOrder('${o.id}')" class="px-2.5 py-1 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-lg font-semibold">Hủy đơn</button>
+                ` : ''}
+                <a href="order_qr_status.html?id=${o.id}" class="px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg font-bold">Mã QR →</a>
+              </div>
             </div>
-            <a href="order_qr_status.html?id=${o.orderId}" class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-lg hover:bg-emerald-200 transition">
-              Mã QR →
-            </a>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     };
 
-    function logout() {
-      localStorage.removeItem('fitlab_session');
-      window.location.href = '../1_auth/login.html';
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const sessionStr = localStorage.getItem('fitlab_session');
-      if (sessionStr) {
-        try {
-          const session = JSON.parse(sessionStr);
-          document.getElementById('navUserName').innerText = `Hội viên: ${session.user.name}`;
-          if (session.user.activePackage) {
-            document.getElementById('navUserPackage').innerText = session.user.activePackage;
-          }
-        } catch(e) {}
-      }
-
-      PreorderApp.init();
-    });
+    document.addEventListener('DOMContentLoaded', () => CalendarPage.init());
   </script>
 </body>
 </html>

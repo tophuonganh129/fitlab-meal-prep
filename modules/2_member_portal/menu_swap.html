@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thực Đơn Cá Nhân Hóa & Hoán Đổi Món ±5% - FitLab Meal Prep</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
+
+  <div id="portalNavSlot"></div>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- HEADER MỤC TIÊU DINH DƯỠNG BỮA ĂN & BỘ LỌC DỊ ỨNG -->
+    <section class="bg-gradient-to-r from-emerald-900 to-green-950 text-white p-5 md:p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="text-xs text-emerald-300 font-bold uppercase tracking-wider flex items-center">
+          <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Thực Đơn Cá Nhân Hóa Theo Chỉ Số InBody
+        </div>
+        <h1 class="text-xl md:text-2xl font-extrabold">Gợi Ý Thực Đơn & Hoán Đổi Món Chuẩn Macro (±5%)</h1>
+        <p class="text-xs text-emerald-100/85 max-w-2xl">
+          Hệ thống tự động loại trừ món chứa dị ứng, ẩn món đang tạm hết tại bếp và chỉ cho phép hoán đổi sang món tương đương trong biên độ <b>±5% Calo</b>.
+        </p>
+      </div>
+      <div class="bg-black/25 border border-emerald-600/40 rounded-2xl p-4 text-xs space-y-1 min-w-[260px]">
+        <div class="text-emerald-300 font-semibold">Mục tiêu chuẩn mỗi bữa của bạn:</div>
+        <div class="text-lg font-black text-amber-300" id="targetMealMacroText">-- kcal • --g P • --g C • --g F</div>
+        <div class="text-[11px] text-rose-300 font-semibold" id="userAllergySummary"></div>
+      </div>
+    </section>
+
+    <!-- KHU VỰC 1: ĐƠN ĐÃ ĐẶT ĐANG CHỜ NẤU (CÓ THỂ HOÁN ĐỔI MÓN TRƯỚC 20:00) -->
+    <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-stone-900 flex items-center">
+            <i class="fa-solid fa-arrows-rotate text-emerald-600 mr-2"></i>
+            Đơn Đặt Trước Đang Chờ Nấu (Hoán đổi trực tiếp ±5%)
+          </h2>
+          <p class="text-xs text-stone-500">Các đơn ở trạng thái "Chờ nấu" trước giờ Cut-off 20:00 được phép đổi món giữ nguyên số dư gói.</p>
+        </div>
+        <a href="preorder_calendar.html" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl transition">
+          + Đặt thêm suất ăn mới
+        </a>
+      </div>
+
+      <div id="pendingOrdersForSwap" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Render đơn PENDING -->
+      </div>
+    </section>
+
+    <!-- KHU VỰC 2: THỰC ĐƠN GỢI Ý HÔM NAY -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-stone-900">Danh Sách Thực Đơn Gợi Ý Theo Thể Trạng</h2>
+          <p class="text-xs text-stone-500">Các món đang tạm hết tại Bếp sẽ tự động bị ẩn/vô hiệu hóa ngay lập tức.</p>
+        </div>
+        <div class="flex items-center space-x-2 text-xs">
+          <label class="flex items-center space-x-1.5 bg-white px-3 py-1.5 rounded-xl border border-stone-200 cursor-pointer">
+            <input type="checkbox" id="showAllergyDishesToggle" onchange="MenuSwapPage.renderMenu()" class="rounded text-emerald-600">
+            <span class="font-medium text-stone-600">Hiện cả món có cảnh báo dị ứng (để đối chiếu)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="recommendedMenuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Render thẻ món ăn -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL HOÁN ĐỔI MÓN ±5% -->
+  <div id="swapModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-start border-b border-stone-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Bộ lọc Hoán đổi Thông minh ±5%</span>
+          <h3 class="text-lg font-extrabold text-stone-900 mt-0.5" id="swapModalTitle">Đổi món tương đương</h3>
+          <p class="text-xs text-stone-500" id="swapModalBaseInfo"></p>
+        </div>
+        <button onclick="MenuSwapPage.closeSwapModal()" class="text-stone-400 hover:text-stone-700 p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center space-x-2">
+        <i class="fa-solid fa-shield-check text-emerald-600 text-base"></i>
+        <span>Quy tắc an toàn: Chỉ các món chênh lệch Calo trong khoảng <b>[-5.0% đến +5.0%]</b>, không chứa dị ứng và còn hàng mới được phép hoán đổi.</span>
+      </div>
+
+      <div id="swapCandidatesList" class="space-y-2.5 overflow-y-auto pr-1 flex-1">
+        <!-- Render ứng viên hoán đổi -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MenuSwapPage = {
+      session: null,
+      activeSwapContext: null, // { mode: 'order' | 'preview', orderId, baseDishId }
+
+      init() {
+        this.session = FitLabUI.requireRole(['member', 'admin']);
+        if (!this.session) return;
+        FitLabUI.renderMemberNav('swap', this.session.user);
+        this.renderAll();
+        FitLabStore.subscribe(() => {
+          const fresh = FitLabStore.getSession();
+          if (fresh) this.session = fresh;
+          this.renderAll();
+        });
+      },
+
+      renderAll() {
+        this.renderHeaderStats();
+        this.renderPendingOrders();
+        this.renderMenu();
+      },
+
+      renderHeaderStats() {
+        const user = this.session.user;
+        const latest = FitLabStore.getLatestInBody(user.id);
+        const nut = FitLabStore.calculateNutrition({ ...latest, gender: user.gender, age: user.age });
+        document.getElementById('targetMealMacroText').innerText =
+          `${nut.perMeal.calories} kcal • ${nut.perMeal.protein}g P • ${nut.perMeal.carb}g C • ${nut.perMeal.fat}g F`;
+
+        const allergyNames = (user.allergens || []).map(code => {
+          const item = FitLabConst.ALLERGENS_CATALOG.find(a => a.code === code);
+          return item ? item.name : code;
+        });
+        document.getElementById('userAllergySummary').innerText = allergyNames.length
+          ? `🚫 Đang tự động loại trừ: ${allergyNames.join(', ')}`
+          : '✅ Không có dị ứng thực phẩm nào được khai báo';
+      },
+
+      renderPendingOrders() {
+        const db = FitLabStore.getDB();
+        const myPending = db.orders.filter(o => o.userId === this.session.user.id && o.status === 'PENDING');
+        const container = document.getElementById('pendingOrdersForSwap');
+
+        if (myPending.length === 0) {
+          container.innerHTML = `<div class="col-span-full text-xs text-stone-400 py-4 text-center bg-stone-50 rounded-xl border border-dashed border-stone-200">Bạn chưa có đơn nào đang ở trạng thái "Chờ nấu" để hoán đổi. Hãy đặt lịch suất ăn mới hoặc trải nghiệm hoán đổi thử ở thực đơn bên dưới.</div>`;
+          return;
+        }
+
+        container.innerHTML = myPending.map(o => {
+          const lockedCutoff = FitLabStore.isDateLockedByCutoff(o.date) && o.date !== FitLabConst.todayStr(0);
+          return `
+            <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="font-mono font-bold text-emerald-800">#${o.id}</span>
+                  <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">${FitLabConst.formatDateVN(o.date)} • ${o.shift}</span>
+                </div>
+                <div class="font-bold text-stone-900 text-xs">${FitLabConst.escapeHtml(o.dishName)}</div>
+                <div class="text-[11px] text-stone-500 mt-1 font-mono">${o.calories} kcal • ${o.protein}g P • ${o.carb}g C • ${o.fat}g F</div>
+              </div>
+              <button onclick="MenuSwapPage.openSwapForOrder('${o.id}', '${o.dishId}')"
+                      class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
+                <i class="fa-solid fa-repeat"></i>
+                <span>Hoán đổi món này (±5%)</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      },
+
+      renderMenu() {
+        const showAllergy = document.getElementById('showAllergyDishesToggle').checked;
+        const dishes = FitLabStore.getRecommendedDishesForUser(this.session.user.id);
+        const visible = dishes.filter(d => !d.isOutOfStock && (showAllergy || !d.hasAllergy));
+
+        const grid = document.getElementById('recommendedMenuGrid');
+        if (visible.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-8 text-stone-400 text-sm">Không có món ăn phù hợp tiêu chí lọc hiện tại.</div>`;
+          return;
+        }
+
+        grid.innerHTML = visible.map((d, idx) => {
+          const allergenLabels = d.matchedAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+          return `
+            <div class="bg-white rounded-2xl shadow-sm border ${d.hasAllergy ? 'border-rose-300 bg-rose-50/20' : idx === 0 ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-stone-200'} p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex justify-between items-start gap-2 mb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="text-2xl">${d.emoji || '🍽️'}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">${FitLabConst.escapeHtml(d.category)}</span>
+                  </div>
+                  ${d.hasAllergy
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">⚠️ Dị ứng: ${FitLabConst.escapeHtml(allergenLabels.join(', '))}</span>`
+                    : idx < 3
+                      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Khớp InBody (${d.diffPct > 0 ? '+' : ''}${d.diffPct}%)</span>`
+                      : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">${d.diffPct > 0 ? '+' : ''}${d.diffPct}% mục tiêu</span>`
+                  }
+                </div>
+
+                <h3 class="font-extrabold text-stone-900 text-sm leading-snug">${FitLabConst.escapeHtml(d.name)}</h3>
+                <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">${FitLabConst.escapeHtml(d.description)}</p>
+              </div>
+
+              <div class="space-y-3">
+                <div class="grid grid-cols-4 gap-1 text-center bg-stone-50 p-2 rounded-xl border border-stone-100 text-[11px] font-mono">
+                  <div><div class="text-stone-400 text-[9px]">Calo</div><b class="text-stone-900">${d.calories}</b></div>
+                  <div><div class="text-stone-400 text-[9px]">Đạm</div><b class="text-blue-700">${d.protein}g</b></div>
+                  <div><div class="text-stone-400 text-[9px]">Carb</div><b class="text-amber-700">${d.carb}g</b></div>
+                  <div><div class="text-stone-400 text-[9px]">Béo</div><b class="text-rose-700">${d.fat}g</b></div>
+                </div>
+
+                <div class="flex gap-2">
+                  <button onclick="MenuSwapPage.openSwapPreview('${d.id}')" class="flex-1 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs transition">
+                    Xem món đổi ±5%
+                  </button>
+                  ${!d.hasAllergy ? `
+                    <a href="preorder_calendar.html?dish=${d.id}" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs text-center transition">
+                      Đặt món này →
+                    </a>
+                  ` : `
+                    <button disabled class="flex-1 py-2 bg-rose-100 text-rose-500 font-bold rounded-xl text-xs cursor-not-allowed">
+                      Đã khóa dị ứng
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      openSwapForOrder(orderId, baseDishId) {
+        this.activeSwapContext = { mode: 'order', orderId, baseDishId };
+        this._openModalWithDish(baseDishId, `Hoán đổi món cho đơn #${orderId}`);
+      },
+
+      openSwapPreview(baseDishId) {
+        this.activeSwapContext = { mode: 'preview', orderId: null, baseDishId };
+        this._openModalWithDish(baseDishId, 'Kiểm tra danh sách hoán đổi tương đương (±5%)');
+      },
+
+      _openModalWithDish(baseDishId, title) {
+        const db = FitLabStore.getDB();
+        const base = db.dishes.find(d => d.id === baseDishId);
+        if (!base) return;
+
+        document.getElementById('swapModalTitle').innerText = title;
+        document.getElementById('swapModalBaseInfo').innerText =
+          `Món gốc: ${base.name} (${base.calories} kcal • ${base.protein}g P • ${base.carb}g C • ${base.fat}g F)`;
+
+        const candidates = FitLabStore.getSwapCandidates(baseDishId, this.session.user.id);
+        const listEl = document.getElementById('swapCandidatesList');
+
+        listEl.innerHTML = candidates.map(c => `
+          <div class="p-3.5 rounded-2xl border ${c.eligible ? 'border-emerald-200 bg-emerald-50/40' : 'border-stone-200 bg-stone-50 opacity-75'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center flex-wrap gap-2">
+                <span class="font-bold text-stone-900 text-xs">${c.emoji || '🍽️'} ${FitLabConst.escapeHtml(c.name)}</span>
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${c.within5Pct ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                  ${c.calDiffPct > 0 ? '+' : ''}${c.calDiffPct}% Calo
+                </span>
+              </div>
+              <div class="text-[11px] text-stone-500 font-mono">
+                ${c.calories} kcal • ${c.protein}g P • ${c.carb}g C • ${c.fat}g F
+              </div>
+              ${!c.eligible ? `<div class="text-[11px] text-rose-600 font-semibold"><i class="fa-solid fa-ban mr-1"></i>${FitLabConst.escapeHtml(c.blockReason)}</div>` : ''}
+            </div>
+
+            ${c.eligible
+              ? (this.activeSwapContext.mode === 'order'
+                  ? `<button onclick="MenuSwapPage.confirmSwapOrder('${c.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shrink-0 transition">Chọn đổi món này</button>`
+                  : `<a href="preorder_calendar.html?dish=${c.id}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shrink-0 transition">Đặt món này →</a>`)
+              : `<button disabled class="px-3.5 py-2 bg-stone-200 text-stone-500 font-bold rounded-xl text-xs shrink-0 cursor-not-allowed">Không hợp lệ</button>`
+            }
+          </div>
+        `).join('');
+
+        document.getElementById('swapModal').classList.remove('hidden');
+      },
+
+      confirmSwapOrder(newDishId) {
+        if (!this.activeSwapContext || !this.activeSwapContext.orderId) return;
+        const res = FitLabStore.swapOrderDish(this.activeSwapContext.orderId, newDishId, this.session.user);
+        if (!res.ok) {
+          FitLabUI.showToast(res.message, 'error');
+          return;
+        }
+        this.closeSwapModal();
+        this.renderAll();
+        FitLabUI.showToast(`Đã hoán đổi món thành công sang "${res.order.dishName}"!`, 'success');
+      },
+
+      closeSwapModal() {
+        document.getElementById('swapModal').classList.add('hidden');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => MenuSwapPage.init());
+  </script>
+</body>
+</html>

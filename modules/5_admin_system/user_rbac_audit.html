@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Tài Khoản, RBAC & Audit Log - FitLab Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen flex flex-col lg:flex-row">
+
+  <div id="adminSidebarSlot" class="contents"></div>
+
+  <main class="flex-1 p-4 md:p-8 space-y-6">
+    <header class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-xl font-extrabold text-stone-900">Quản Trị Tài Khoản, Phân Quyền RBAC & Audit Log</h1>
+        <p class="text-xs text-stone-500 mt-0.5">Tạo/sửa tài khoản nhân sự & hội viên, xem hồ sơ InBody (Read-only) và theo dõi nhật ký thao tác hệ thống.</p>
+      </div>
+      <button onclick="RbacPage.openCreateUser()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition">
+        + Thêm Tài Khoản Mới
+      </button>
+    </header>
+
+    <!-- BẢNG TÀI KHOẢN & RBAC -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+      <div class="p-4 border-b border-stone-100 font-extrabold text-sm text-stone-900">Danh Sách Tài Khoản Hệ Thống (4 Vai Trò RBAC)</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 uppercase font-bold">
+            <tr>
+              <th class="p-3.5">Họ tên / Email</th>
+              <th class="p-3.5">SĐT / Mã thẻ</th>
+              <th class="p-3.5">Vai trò RBAC</th>
+              <th class="p-3.5">Trạng thái</th>
+              <th class="p-3.5 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody" class="divide-y divide-stone-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NHẬT KÝ KIỂM TOÁN (AUDIT LOG) -->
+    <section class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3 border-b border-stone-100 pb-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-stone-900 flex items-center">
+            <i class="fa-solid fa-clipboard-list text-purple-600 mr-2"></i>
+            Nhật Ký Kiểm Toán Hệ Thống (Audit Log)
+          </h2>
+          <p class="text-xs text-stone-500">Ghi nhận tự động mọi thao tác nhạy cảm: đổi món, hủy đơn, sửa công thức, khóa sổ, đăng nhập.</p>
+        </div>
+        <input type="text" id="auditSearch" oninput="RbacPage.render()" placeholder="Tìm theo tên, hành động, mã đơn..." class="text-xs px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl w-64">
+      </div>
+
+      <div id="auditList" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
+    </section>
+  </main>
+
+  <!-- MODAL THÊM / SỬA TÀI KHOẢN -->
+  <div id="userModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+      <div class="flex justify-between items-center border-b border-stone-100 pb-3">
+        <h3 class="font-extrabold text-stone-900 text-base" id="userModalTitle">Tạo Tài Khoản</h3>
+        <button onclick="RbacPage.closeUserModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="RbacPage.saveUser(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editUserId">
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Họ tên</label>
+          <input type="text" id="uName" required class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+        </div>
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Email</label>
+          <input type="email" id="uEmail" required class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Số điện thoại</label>
+            <input type="tel" id="uPhone" required class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Vai trò RBAC</label>
+            <select id="uRole" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+              <option value="member">Hội viên</option>
+              <option value="kitchen">Bếp trưởng / Bếp</option>
+              <option value="counter">Lễ tân Quầy</option>
+              <option value="admin">Quản trị viên</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Trạng thái</label>
+            <select id="uStatus" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+              <option value="active">Đang hoạt động</option>
+              <option value="locked">Khóa tài khoản</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Mật khẩu (để trống nếu giữ nguyên)</label>
+            <input type="password" id="uPassword" placeholder="Mặc định 123456" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">Lưu Tài Khoản</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL XEM INBODY READ-ONLY -->
+  <div id="inbodyReadModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-3 text-xs">
+      <div class="flex justify-between items-center border-b border-stone-100 pb-2">
+        <h3 class="font-extrabold text-stone-900 text-sm">Hồ Sơ InBody Hội Viên (Chỉ xem)</h3>
+        <button onclick="document.getElementById('inbodyReadModal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="inbodyReadContent" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const RbacPage = {
+      session: null,
+
+      init() {
+        this.session = FitLabUI.requireRole(['admin']);
+        if (!this.session) return;
+        FitLabUI.renderAdminShell('rbac', this.session.user);
+        this.render();
+        FitLabStore.subscribe(() => this.render());
+      },
+
+      render() {
+        const db = FitLabStore.getDB();
+        document.getElementById('usersTableBody').innerHTML = db.users.map(u => `
+          <tr class="hover:bg-stone-50">
+            <td class="p-3.5">
+              <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(u.name)}</div>
+              <div class="text-[11px] text-stone-500 font-mono">${FitLabConst.escapeHtml(u.email)}</div>
+            </td>
+            <td class="p-3.5 font-mono text-[11px]">
+              <div>${FitLabConst.escapeHtml(u.phone)}</div>
+              <div class="text-stone-400">${u.gymCardCode || u.memberCode || '--'}</div>
+            </td>
+            <td class="p-3.5">
+              <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-stone-100 text-stone-800">${FitLabConst.ROLE_LABELS[u.role]}</span>
+            </td>
+            <td class="p-3.5">
+              <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${u.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                ${u.status === 'active' ? 'Hoạt động' : 'Đã khóa'}
+              </span>
+            </td>
+            <td class="p-3.5 text-right space-x-2 whitespace-nowrap">
+              ${u.role === 'member' ? `<button onclick="RbacPage.viewInBody('${u.id}')" class="text-emerald-700 font-bold hover:underline">Xem InBody</button>` : ''}
+              <button onclick="RbacPage.openEditUser('${u.id}')" class="text-sky-700 font-bold hover:underline">Sửa / Phân quyền</button>
+            </td>
+          </tr>
+        `).join('');
+
+        const q = (document.getElementById('auditSearch').value || '').trim().toLowerCase();
+        const logs = db.auditLogs.filter(l =>
+          !q || l.actorName.toLowerCase().includes(q) || l.action.toLowerCase().includes(q) || l.details.toLowerCase().includes(q) || l.target.toLowerCase().includes(q)
+        );
+        document.getElementById('auditList').innerHTML = logs.map(l => `
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center flex-wrap gap-2">
+                <span class="font-mono font-bold text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded">${FitLabConst.escapeHtml(l.action)}</span>
+                <span class="font-bold text-stone-900">${FitLabConst.escapeHtml(l.actorName)}</span>
+                <span class="text-stone-400">→ ${FitLabConst.escapeHtml(l.target)}</span>
+              </div>
+              <div class="text-stone-600 mt-0.5">${FitLabConst.escapeHtml(l.details)}</div>
+            </div>
+            <span class="text-[10px] font-mono text-stone-400 shrink-0">${new Date(l.timestamp).toLocaleString('vi-VN')}</span>
+          </div>
+        `).join('');
+      },
+
+      openCreateUser() {
+        document.getElementById('userModalTitle').innerText = 'Thêm Tài Khoản Mới';
+        document.getElementById('editUserId').value = '';
+        document.getElementById('uName').value = '';
+        document.getElementById('uEmail').value = '';
+        document.getElementById('uEmail').disabled = false;
+        document.getElementById('uPhone').value = '';
+        document.getElementById('uRole').value = 'member';
+        document.getElementById('uStatus').value = 'active';
+        document.getElementById('uPassword').value = '123456';
+        document.getElementById('userModal').classList.remove('hidden');
+      },
+
+      openEditUser(id) {
+        const u = FitLabStore.getDB().users.find(x => x.id === id);
+        if (!u) return;
+        document.getElementById('userModalTitle').innerText = `Sửa tài khoản: ${u.name}`;
+        document.getElementById('editUserId').value = u.id;
+        document.getElementById('uName').value = u.name;
+        document.getElementById('uEmail').value = u.email;
+        document.getElementById('uEmail').disabled = true;
+        document.getElementById('uPhone').value = u.phone;
+        document.getElementById('uRole').value = u.role;
+        document.getElementById('uStatus').value = u.status;
+        document.getElementById('uPassword').value = '';
+        document.getElementById('userModal').classList.remove('hidden');
+      },
+
+      closeUserModal() {
+        document.getElementById('userModal').classList.add('hidden');
+      },
+
+      saveUser(e) {
+        e.preventDefault();
+        const input = {
+          id: document.getElementById('editUserId').value || undefined,
+          name: document.getElementById('uName').value.trim(),
+          email: document.getElementById('uEmail').value.trim(),
+          phone: document.getElementById('uPhone').value.trim(),
+          role: document.getElementById('uRole').value,
+          status: document.getElementById('uStatus').value,
+          password: document.getElementById('uPassword').value || undefined
+        };
+        const res = FitLabStore.saveUserAccount(input, this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        this.closeUserModal();
+        this.render();
+        FitLabUI.showToast('Đã lưu tài khoản & cập nhật quyền RBAC!', 'success');
+      },
+
+      viewInBody(userId) {
+        const db = FitLabStore.getDB();
+        const u = db.users.find(x => x.id === userId);
+        const latest = FitLabStore.getLatestInBody(userId);
+        const nut = FitLabStore.calculateNutrition({ ...latest, gender: u.gender, age: u.age }, db);
+        const alg = (u.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c).join(', ');
+        document.getElementById('inbodyReadContent').innerHTML = `
+          <div class="p-3 bg-stone-50 rounded-xl space-y-1">
+            <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(u.name)} (${u.memberCode})</div>
+            <div>Chiều cao: <b>${latest.height} cm</b> • Cân nặng: <b>${latest.weight} kg</b></div>
+            <div>Tỷ lệ mỡ: <b>${latest.bodyFat}%</b> • Khối cơ SMM: <b>${latest.muscleMass} kg</b></div>
+            <div>Mục tiêu Calo: <b class="text-emerald-700">${nut.targetCalories} kcal/ngày</b> (${nut.proteinGram}P / ${nut.carbGram}C / ${nut.fatGram}F)</div>
+            <div class="text-rose-700 font-bold pt-1">Dị ứng: ${alg || 'Không có'}</div>
+          </div>
+        `;
+        document.getElementById('inbodyReadModal').classList.remove('hidden');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => RbacPage.init());
+  </script>
+</body>
+</html>

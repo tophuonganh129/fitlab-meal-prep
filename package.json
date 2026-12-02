@@ -1,0 +1,10 @@
+{
+  "name": "fitlab-meal-prep",
+  "version": "2.0.0",
+  "description": "Hệ thống quản lý đặt suất ăn dinh dưỡng cá nhân hóa FitLab Meal Prep",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

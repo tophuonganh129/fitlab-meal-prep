@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu Hình Tham Số BMR, TDEE, PAL & Macro - FitLab Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen flex flex-col lg:flex-row">
+
+  <div id="adminSidebarSlot" class="contents"></div>
+
+  <main class="flex-1 p-4 md:p-8 space-y-6">
+    <header class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-xl font-extrabold text-stone-900">Cấu Hình Tham Số Dinh Dưỡng (BMR / TDEE / PAL / Macro)</h1>
+        <p class="text-xs text-stone-500 mt-0.5">Thay đổi tỷ lệ phân bổ Protein – Carb – Fat và hệ số Calo theo mục tiêu, áp dụng tức thì cho toàn bộ Hội viên.</p>
+      </div>
+      <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full font-bold">Mifflin-St Jeor Engine</span>
+    </header>
+
+    <!-- CẤU HÌNH 3 MỤC TIÊU -->
+    <form onsubmit="MacroConfigPage.save(event)" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="goalCardsContainer"></div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex flex-wrap justify-between items-center gap-4">
+        <div class="text-xs text-stone-600">
+          <b>Lưu ý:</b> Tổng 3 tỷ lệ <code>Protein% + Carb% + Fat%</code> cho mỗi mục tiêu bắt buộc bằng <b>100%</b>.
+        </div>
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-xs shadow-md transition">
+          Lưu Cấu Hình Dinh Dưỡng Hệ Thống
+        </button>
+      </div>
+    </form>
+
+    <!-- THAM SỐ HỆ SỐ VẬN ĐỘNG PAL -->
+    <section class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+      <h2 class="text-sm font-extrabold text-stone-900">Bảng Tham Chiếu Hệ Số Vận Động (PAL) Đang Áp Dụng</h2>
+      <div id="palList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs"></div>
+    </section>
+  </main>
+
+  <script>
+    const MacroConfigPage = {
+      session: null,
+
+      init() {
+        this.session = FitLabUI.requireRole(['admin']);
+        if (!this.session) return;
+        FitLabUI.renderAdminShell('macro', this.session.user);
+        this.render();
+      },
+
+      render() {
+        const cfg = FitLabStore.getDB().nutritionConfig;
+        const container = document.getElementById('goalCardsContainer');
+        const colors = { cut: 'border-t-amber-500', maintain: 'border-t-emerald-600', bulk: 'border-t-sky-600' };
+
+        container.innerHTML = ['cut', 'maintain', 'bulk'].map(key => {
+          const g = cfg.goals[key];
+          return `
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 border-t-4 ${colors[key]} space-y-3 text-xs">
+              <div class="font-extrabold text-sm text-stone-900">${FitLabConst.escapeHtml(g.label)}</div>
+              <div>
+                <label class="block font-bold text-stone-600 mb-1">Hệ số nhân TDEE (Calo Multiplier)</label>
+                <input type="number" step="0.05" min="0.6" max="1.4" id="mult_${key}" value="${g.kcalMultiplier}" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-mono font-bold">
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block font-bold text-blue-700 mb-1">Protein %</label>
+                  <input type="number" min="10" max="70" id="pro_${key}" value="${g.proteinPct}" oninput="MacroConfigPage.updateSum('${key}')" class="w-full p-2 bg-stone-50 border border-stone-300 rounded-xl font-mono font-bold">
+                </div>
+                <div>
+                  <label class="block font-bold text-amber-700 mb-1">Carb %</label>
+                  <input type="number" min="10" max="70" id="carb_${key}" value="${g.carbPct}" oninput="MacroConfigPage.updateSum('${key}')" class="w-full p-2 bg-stone-50 border border-stone-300 rounded-xl font-mono font-bold">
+                </div>
+                <div>
+                  <label class="block font-bold text-rose-700 mb-1">Fat %</label>
+                  <input type="number" min="10" max="60" id="fat_${key}" value="${g.fatPct}" oninput="MacroConfigPage.updateSum('${key}')" class="w-full p-2 bg-stone-50 border border-stone-300 rounded-xl font-mono font-bold">
+                </div>
+              </div>
+              <div class="flex justify-between items-center pt-1">
+                <span class="text-stone-500">Số bữa / ngày:</span>
+                <input type="number" min="2" max="5" id="meals_${key}" value="${g.mealsPerDay}" class="w-16 p-1.5 bg-stone-50 border border-stone-300 rounded-lg text-center font-bold">
+              </div>
+              <div id="sum_${key}" class="p-2 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-center">Tổng: 100% ✓</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('palList').innerHTML = cfg.palLevels.map(p => `
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200">
+            <div class="font-black text-emerald-700 text-lg font-mono">× ${p.factor}</div>
+            <div class="text-stone-700 font-medium mt-0.5">${FitLabConst.escapeHtml(p.label)}</div>
+          </div>
+        `).join('');
+      },
+
+      updateSum(key) {
+        const p = parseInt(document.getElementById(`pro_${key}`).value || 0, 10);
+        const c = parseInt(document.getElementById(`carb_${key}`).value || 0, 10);
+        const f = parseInt(document.getElementById(`fat_${key}`).value || 0, 10);
+        const sum = p + c + f;
+        const el = document.getElementById(`sum_${key}`);
+        el.innerText = sum === 100 ? 'Tổng: 100% ✓' : `Tổng: ${sum}% (Cần = 100%)`;
+        el.className = sum === 100
+          ? 'p-2 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-center'
+          : 'p-2 rounded-xl bg-rose-50 text-rose-700 font-bold text-center';
+      },
+
+      save(e) {
+        e.preventDefault();
+        const oldGoals = FitLabStore.getDB().nutritionConfig.goals;
+        const newGoals = {};
+        for (const key of ['cut', 'maintain', 'bulk']) {
+          newGoals[key] = {
+            label: oldGoals[key].label,
+            kcalMultiplier: parseFloat(document.getElementById(`mult_${key}`).value),
+            proteinPct: parseInt(document.getElementById(`pro_${key}`).value, 10),
+            carbPct: parseInt(document.getElementById(`carb_${key}`).value, 10),
+            fatPct: parseInt(document.getElementById(`fat_${key}`).value, 10),
+            mealsPerDay: parseInt(document.getElementById(`meals_${key}`).value, 10)
+          };
+        }
+        const res = FitLabStore.saveNutritionConfig(newGoals, this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        FitLabUI.showToast('Đã lưu tham số dinh dưỡng & đồng bộ tới Portal Hội viên!', 'success');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => MacroConfigPage.init());
+  </script>
+</body>
+</html>

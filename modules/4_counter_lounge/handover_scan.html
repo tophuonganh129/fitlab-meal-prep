@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bàn Giao Suất Ăn & Xử Lý No-show - FitLab Lounge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
+
+  <div id="counterNavSlot"></div>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- THỐNG KÊ NHANH QUẦY LOUNGE -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-emerald-900 text-white p-4 rounded-2xl shadow">
+        <div class="text-[11px] text-emerald-300 font-semibold uppercase">Chờ khách nhận (Ra quầy)</div>
+        <div class="text-3xl font-black text-amber-300 mt-1" id="statReady">0</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
+        <div class="text-[11px] text-stone-400 font-semibold uppercase">Đang làm tại Bếp</div>
+        <div class="text-3xl font-black text-sky-700 mt-1" id="statInKitchen">0</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
+        <div class="text-[11px] text-stone-400 font-semibold uppercase">Đã giao hôm nay</div>
+        <div class="text-3xl font-black text-emerald-700 mt-1" id="statCompleted">0</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
+        <div class="text-[11px] text-stone-400 font-semibold uppercase">Quá hạn (No-show)</div>
+        <div class="text-3xl font-black text-rose-600 mt-1" id="statNoShow">0</div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- CỘT TRÁI (5 CỘT): QUÉT MÃ THẺ / MÃ ĐƠN / PIN ĐỂ TRẢ ĐỒ -->
+      <section class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-5">
+        <div>
+          <h1 class="text-lg font-extrabold text-stone-900 flex items-center">
+            <i class="fa-solid fa-barcode text-sky-600 mr-2"></i>
+            Quét / Nhập Mã Bàn Giao Suất Ăn
+          </h1>
+          <p class="text-xs text-stone-500 mt-0.5">Hỗ trợ mã đơn (`ORD-...`), mã PIN 4 số, mã hội viên (`MEM-...`) hoặc mã thẻ tập Gym.</p>
+        </div>
+
+        <form onsubmit="HandoverPage.scanSearch(event)" class="space-y-3">
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="scanInput" placeholder="Nhập ORD-1027, 9102, MEM-8899 hoặc GYM-FIT-8899..."
+                   class="w-full pl-10 pr-3 py-3 text-sm bg-stone-50 border border-stone-300 rounded-xl font-mono focus:ring-2 focus:ring-sky-500 focus:bg-white focus:outline-none">
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow">
+              Kiểm Tra & Tìm Suất Ăn
+            </button>
+            <button type="button" onclick="HandoverPage.simulateCameraScan()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition">
+              <i class="fa-solid fa-camera mr-1"></i> Quét QR mẫu
+            </button>
+          </div>
+        </form>
+
+        <!-- KẾT QUẢ TÌM THẤY -->
+        <div id="scanResultBox" class="hidden p-4 rounded-2xl border-2 border-sky-500 bg-sky-50/50 space-y-3"></div>
+
+        <!-- XỬ LÝ NO-SHOW TỰ ĐỘNG -->
+        <div class="pt-4 border-t border-stone-100 space-y-2.5">
+          <h2 class="text-xs font-extrabold text-rose-700 uppercase flex items-center">
+            <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Xử lý đơn quá hạn nhận (No-show)
+          </h2>
+          <p class="text-[11px] text-stone-500">
+            Các suất ăn đã Ra quầy nhưng quá 30 phút sau khung giờ mà hội viên không tới nhận sẽ được ghi nhận No-show để đối soát nguyên liệu cuối ngày.
+          </p>
+          <button onclick="HandoverPage.autoFlagNoShow()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-bold rounded-xl text-xs transition">
+            Kiểm tra & Đánh dấu các đơn quá giờ trong ngày
+          </button>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI (7 CỘT): DANH SÁCH ĐƠN THEO TRẠNG THÁI -->
+      <section class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
+          <div class="flex space-x-2 text-xs">
+            <button onclick="HandoverPage.setTab('READY')" id="tabREADY" class="px-3.5 py-2 rounded-xl font-bold bg-emerald-600 text-white">Chờ giao (Ra quầy)</button>
+            <button onclick="HandoverPage.setTab('KITCHEN')" id="tabKITCHEN" class="px-3.5 py-2 rounded-xl font-bold bg-stone-100 text-stone-600">Đang ở Bếp</button>
+            <button onclick="HandoverPage.setTab('DONE')" id="tabDONE" class="px-3.5 py-2 rounded-xl font-bold bg-stone-100 text-stone-600">Đã giao / No-show</button>
+          </div>
+          <span class="text-xs text-stone-400" id="tabSummaryText">Hôm nay</span>
+        </div>
+
+        <div id="counterOrdersList" class="space-y-3 max-h-[560px] overflow-y-auto pr-1"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const HandoverPage = {
+      session: null,
+      activeTab: 'READY',
+
+      init() {
+        this.session = FitLabUI.requireRole(['counter', 'admin']);
+        if (!this.session) return;
+        FitLabUI.renderCounterNav('handover', this.session.user);
+        this.render();
+        FitLabStore.subscribe((ev) => {
+          if (ev === 'status_change') {
+            FitLabUI.showToast('Có suất ăn mới vừa được Bếp chuyển Ra quầy!', 'info');
+          }
+          this.render();
+        });
+      },
+
+      setTab(tab) {
+        this.activeTab = tab;
+        ['READY', 'KITCHEN', 'DONE'].forEach(t => {
+          const btn = document.getElementById('tab' + t);
+          btn.className = t === tab
+            ? 'px-3.5 py-2 rounded-xl font-bold bg-emerald-600 text-white'
+            : 'px-3.5 py-2 rounded-xl font-bold bg-stone-100 text-stone-600 hover:bg-stone-200';
+        });
+        this.render();
+      },
+
+      render() {
+        const db = FitLabStore.getDB();
+        const today = FitLabConst.todayStr(0);
+        const todayOrders = db.orders.filter(o => o.date === today && o.status !== 'CANCELLED');
+
+        const readyList = todayOrders.filter(o => o.status === 'READY');
+        const kitchenList = todayOrders.filter(o => ['PENDING', 'COOKING', 'COOKED'].includes(o.status));
+        const doneList = todayOrders.filter(o => ['COMPLETED', 'NO_SHOW'].includes(o.status));
+
+        document.getElementById('statReady').innerText = readyList.length;
+        document.getElementById('statInKitchen').innerText = kitchenList.length;
+        document.getElementById('statCompleted').innerText = todayOrders.filter(o => o.status === 'COMPLETED').length;
+        document.getElementById('statNoShow').innerText = todayOrders.filter(o => o.status === 'NO_SHOW').length;
+
+        const targetList = this.activeTab === 'READY' ? readyList : this.activeTab === 'KITCHEN' ? kitchenList : doneList;
+        const container = document.getElementById('counterOrdersList');
+
+        if (targetList.length === 0) {
+          container.innerHTML = `<div class="text-center py-12 text-stone-400 text-xs">Không có đơn hàng nào trong danh mục này.</div>`;
+          return;
+        }
+
+        container.innerHTML = targetList.map(o => {
+          const meta = FitLabConst.ORDER_STATUS_META[o.status] || { label: o.status, badgeClass: 'bg-stone-200' };
+          return `
+            <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono font-black text-stone-900">#${o.id}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${meta.badgeClass}">${meta.label}</span>
+                  <span class="text-xs font-bold text-emerald-800">${FitLabConst.escapeHtml(o.customerName)}</span>
+                  <span class="text-[11px] font-mono text-stone-500">(${o.memberCode} • PIN: <b>${o.pickupPin}</b>)</span>
+                </div>
+                <div class="text-xs font-semibold text-stone-800">${FitLabConst.escapeHtml(o.dishName)}</div>
+                <div class="text-[11px] text-stone-500">Ca: <b>${o.shift}</b> • ${o.diningMode === 'takeaway' ? '🥡 Mang về' : '🍽️ Tại Lounge'}</div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 shrink-0 text-xs">
+                ${o.status === 'READY' ? `
+                  <button onclick="HandoverPage.confirmHandover('${o.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition">
+                    ✓ Xác nhận trả đồ
+                  </button>
+                  <button onclick="HandoverPage.markNoShow('${o.id}')" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold rounded-xl transition">
+                    No-show
+                  </button>
+                ` : ''}
+                ${o.status === 'PENDING' ? `
+                  <button onclick="HandoverPage.shiftNextSlot('${o.id}')" class="px-3 py-2 bg-white border border-stone-300 hover:border-sky-500 text-stone-700 font-semibold rounded-xl transition">
+                    Dời sang ca 19:00
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      scanSearch(e) {
+        if (e) e.preventDefault();
+        const q = document.getElementById('scanInput').value.trim().toUpperCase();
+        const box = document.getElementById('scanResultBox');
+        if (!q) return;
+
+        const db = FitLabStore.getDB();
+        const today = FitLabConst.todayStr(0);
+        const matches = db.orders.filter(o =>
+          o.date === today &&
+          o.status !== 'CANCELLED' &&
+          (o.id.toUpperCase() === q || o.pickupPin === q || (o.memberCode || '').toUpperCase() === q || (o.gymCardCode || '').toUpperCase() === q)
+        );
+
+        if (matches.length === 0) {
+          box.className = 'p-4 rounded-2xl border border-rose-300 bg-rose-50 text-rose-800 text-xs font-semibold';
+          box.innerHTML = `Không tìm thấy suất ăn nào hôm nay khớp với mã "${FitLabConst.escapeHtml(q)}".`;
+          box.classList.remove('hidden');
+          return;
+        }
+
+        const prioritized = matches.find(m => m.status === 'READY') || matches[0];
+        const meta = FitLabConst.ORDER_STATUS_META[prioritized.status];
+        box.className = 'p-4 rounded-2xl border-2 border-sky-500 bg-sky-50/50 space-y-3 text-xs';
+        box.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="font-mono font-black text-sm text-sky-900">#${prioritized.id} — ${FitLabConst.escapeHtml(prioritized.customerName)}</span>
+            <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${meta.badgeClass}">${meta.label}</span>
+          </div>
+          <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(prioritized.dishName)}</div>
+          <div class="text-stone-600">Ca: ${prioritized.shift} • Thẻ: ${prioritized.gymCardCode || prioritized.memberCode}</div>
+          ${prioritized.status === 'READY'
+            ? `<button onclick="HandoverPage.confirmHandover('${prioritized.id}')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition">Xác Nhận Bàn Giao Hoàn Tất</button>`
+            : `<div class="p-2 bg-amber-100 text-amber-900 rounded-lg font-semibold">Đơn hiện đang ở trạng thái "${meta.label}", chưa sẵn sàng tại quầy.</div>`
+          }
+        `;
+        box.classList.remove('hidden');
+      },
+
+      simulateCameraScan() {
+        const db = FitLabStore.getDB();
+        const ready = db.orders.find(o => o.date === FitLabConst.todayStr(0) && o.status === 'READY');
+        if (!ready) {
+          FitLabUI.showToast('Hiện không có đơn nào ở trạng thái Ra quầy để quét.', 'warning');
+          return;
+        }
+        document.getElementById('scanInput').value = ready.id;
+        this.scanSearch();
+      },
+
+      confirmHandover(orderId) {
+        const res = FitLabStore.updateOrderStatus(orderId, 'COMPLETED', this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        document.getElementById('scanResultBox').classList.add('hidden');
+        document.getElementById('scanInput').value = '';
+        FitLabUI.showToast(`Đã bàn giao thành công suất ăn #${orderId}!`, 'success');
+        this.render();
+      },
+
+      markNoShow(orderId) {
+        const res = FitLabStore.updateOrderStatus(orderId, 'NO_SHOW', this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        FitLabUI.showToast(`Đã ghi nhận Quá hạn nhận (No-show) cho đơn #${orderId}.`, 'warning');
+        this.render();
+      },
+
+      autoFlagNoShow() {
+        const db = FitLabStore.getDB();
+        const today = FitLabConst.todayStr(0);
+        const curHour = new Date().getHours();
+        let flagged = 0;
+
+        db.orders.forEach(o => {
+          if (o.date === today && o.status === 'READY') {
+            const endHour = parseInt((o.shift.split('-')[1] || '20').trim().split(':')[0], 10);
+            if (curHour > endHour) {
+              FitLabStore.updateOrderStatus(o.id, 'NO_SHOW', this.session.user);
+              flagged++;
+            }
+          }
+        });
+
+        if (flagged === 0) {
+          FitLabUI.showToast('Chưa có đơn "Ra quầy" nào vượt quá khung giờ quy định.', 'info');
+        } else {
+          FitLabUI.showToast(`Đã chuyển ${flagged} đơn quá giờ sang trạng thái No-show!`, 'warning');
+        }
+        this.render();
+      },
+
+      shiftNextSlot(orderId) {
+        const res = FitLabStore.shiftOrderTime(orderId, '19:00 - 20:00', this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        FitLabUI.showToast(`Đã dời ca đơn #${orderId} sang 19:00 - 20:00.`, 'success');
+        this.render();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => HandoverPage.init());
+  </script>
+</body>
+</html>

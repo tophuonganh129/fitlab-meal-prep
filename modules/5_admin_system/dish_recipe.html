@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Thực Đơn & Định Lượng Nguyên Liệu - FitLab Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen flex flex-col lg:flex-row">
+
+  <div id="adminSidebarSlot" class="contents"></div>
+
+  <main class="flex-1 p-4 md:p-8 space-y-6 overflow-y-auto">
+    <header class="flex flex-wrap justify-between items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
+      <div>
+        <h1 class="text-xl font-extrabold text-stone-900">Quản Lý Thực Đơn, Định Lượng Gram & Hao Hụt</h1>
+        <p class="text-xs text-stone-500 mt-0.5">Cấu hình danh mục món ăn, tag dị ứng, công thức định lượng gram chín/thô và công tắc tạm hết món.</p>
+      </div>
+      <button onclick="DishAdminPage.openCreateModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center space-x-2">
+        <i class="fa-solid fa-plus"></i><span>Thêm Món Ăn Mới</span>
+      </button>
+    </header>
+
+    <!-- BẢNG DANH MỤC MÓN ĂN -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 uppercase font-bold">
+            <tr>
+              <th class="p-3.5">Món ăn</th>
+              <th class="p-3.5">Calo / Macro</th>
+              <th class="p-3.5">Định lượng & Hao hụt</th>
+              <th class="p-3.5">Dị ứng</th>
+              <th class="p-3.5 text-center">Trạng thái</th>
+              <th class="p-3.5 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="dishesTableBody" class="divide-y divide-stone-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BẢNG HỆ SỐ HAO HỤT NGUYÊN LIỆU -->
+    <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+      <div>
+        <h2 class="text-sm font-extrabold text-stone-900">Danh Mục Nguyên Liệu & Hệ Số Hao Hụt Sơ Chế</h2>
+        <p class="text-xs text-stone-500">Số âm (vd: -120%) biểu thị nguyên liệu nở khi nấu (gạo lứt, quinoa).</p>
+      </div>
+      <div id="ingredientsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+    </section>
+  </main>
+
+  <!-- MODAL CRUD MÓN ĂN & CÔNG THỨC -->
+  <div id="dishModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-stone-100 pb-3">
+        <h3 class="font-extrabold text-stone-900 text-base" id="dishModalTitle">Thêm Món Ăn Mới</h3>
+        <button onclick="DishAdminPage.closeModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <form onsubmit="DishAdminPage.saveDish(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="editDishId">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-stone-700 mb-1">Tên món ăn <span class="text-rose-500">*</span></label>
+            <input type="text" id="dishName" required class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Nhóm món</label>
+            <input type="text" id="dishCategory" required placeholder="Ức gà / Thịt bò..." class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Mô tả ngắn</label>
+          <input type="text" id="dishDesc" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Calo (kcal)</label>
+            <input type="number" id="dishCal" required min="100" class="w-full p-2 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Protein (g)</label>
+            <input type="number" id="dishPro" required min="0" class="w-full p-2 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Carb (g)</label>
+            <input type="number" id="dishCarb" required min="0" class="w-full p-2 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Fat (g)</label>
+            <input type="number" id="dishFat" required min="0" class="w-full p-2 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1.5">Tag cảnh báo dị ứng</label>
+          <div id="dishAllergenBoxes" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="p-3.5 bg-stone-50 rounded-2xl border border-stone-200 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-stone-800">Công thức định lượng gram chín (Tự quy đổi thô theo hao hụt)</span>
+            <button type="button" onclick="DishAdminPage.addRecipeRow()" class="text-emerald-700 font-bold hover:underline">+ Thêm nguyên liệu</button>
+          </div>
+          <div id="recipeRowsContainer" class="space-y-2"></div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition">Lưu Món Ăn & Công Thức</button>
+          <button type="button" onclick="DishAdminPage.closeModal()" class="px-5 py-3 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-xl">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DishAdminPage = {
+      session: null,
+      tempRecipes: [],
+
+      init() {
+        this.session = FitLabUI.requireRole(['admin']);
+        if (!this.session) return;
+        FitLabUI.renderAdminShell('dish', this.session.user);
+        this.render();
+        FitLabStore.subscribe(() => this.render());
+      },
+
+      render() {
+        const db = FitLabStore.getDB();
+        document.getElementById('dishesTableBody').innerHTML = db.dishes.map(d => {
+          const ings = (d.recipes || []).map(r => {
+            const ing = db.ingredients.find(i => i.id === r.ingredientId);
+            const raw = ing ? Math.round(r.cookedGram / (1 - ing.lossRatePct / 100)) : r.cookedGram;
+            return `${ing?.name || r.ingredientId}: ${r.cookedGram}g chín (${raw}g thô)`;
+          }).join('<br>');
+
+          const alg = (d.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c).join(', ');
+
+          return `
+            <tr class="hover:bg-stone-50">
+              <td class="p-3.5">
+                <div class="font-bold text-stone-900">${d.emoji || '🍽️'} ${FitLabConst.escapeHtml(d.name)}</div>
+                <div class="text-[11px] text-stone-400">${FitLabConst.escapeHtml(d.category)}</div>
+              </td>
+              <td class="p-3.5 font-mono">
+                <b>${d.calories} kcal</b>
+                <div class="text-[11px] text-stone-500">${d.protein}P / ${d.carb}C / ${d.fat}F</div>
+              </td>
+              <td class="p-3.5 text-[11px] text-stone-600">${ings || 'Chưa cấu hình'}</td>
+              <td class="p-3.5">
+                ${alg ? `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full text-[10px] font-bold">${FitLabConst.escapeHtml(alg)}</span>` : '<span class="text-stone-400">Không</span>'}
+              </td>
+              <td class="p-3.5 text-center">
+                <button onclick="DishAdminPage.toggleStock('${d.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${d.isOutOfStock ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
+                  ${d.isOutOfStock ? 'Tạm hết món' : 'Đang phục vụ'}
+                </button>
+              </td>
+              <td class="p-3.5 text-right space-x-2 whitespace-nowrap">
+                <button onclick="DishAdminPage.openEditModal('${d.id}')" class="text-sky-700 font-bold hover:underline">Sửa</button>
+                <button onclick="DishAdminPage.deleteDish('${d.id}')" class="text-rose-600 font-bold hover:underline">Xóa</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('ingredientsGrid').innerHTML = db.ingredients.map(i => `
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-stone-800">${FitLabConst.escapeHtml(i.name)}</div>
+              <div class="text-[11px] text-stone-500 font-mono">Giá nhập: ${i.costPerKg.toLocaleString()} đ/kg</div>
+            </div>
+            <span class="px-2 py-1 rounded-lg bg-white border border-stone-200 font-mono font-bold ${i.lossRatePct < 0 ? 'text-emerald-700' : 'text-amber-700'}">
+              Hao hụt: ${i.lossRatePct}%
+            </span>
+          </div>
+        `).join('');
+      },
+
+      toggleStock(id) {
+        FitLabStore.toggleDishOutOfStock(id, this.session.user);
+        this.render();
+      },
+
+      deleteDish(id) {
+        if (!confirm('Xác nhận xóa món ăn này khỏi danh mục?')) return;
+        FitLabStore.deleteDish(id, this.session.user);
+        FitLabUI.showToast('Đã xóa món ăn.', 'success');
+        this.render();
+      },
+
+      openCreateModal() {
+        document.getElementById('dishModalTitle').innerText = 'Thêm Món Ăn Mới';
+        document.getElementById('editDishId').value = '';
+        document.getElementById('dishName').value = '';
+        document.getElementById('dishCategory').value = 'Ức gà';
+        document.getElementById('dishDesc').value = '';
+        document.getElementById('dishCal').value = 520;
+        document.getElementById('dishPro').value = 45;
+        document.getElementById('dishCarb').value = 50;
+        document.getElementById('dishFat').value = 14;
+        this._renderAllergenInputs([]);
+        this.tempRecipes = [{ ingredientId: 'ING-CHICKEN', cookedGram: 160 }];
+        this._renderRecipeRows();
+        document.getElementById('dishModal').classList.remove('hidden');
+      },
+
+      openEditModal(id) {
+        const d = FitLabStore.getDB().dishes.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('dishModalTitle').innerText = `Chỉnh sửa: ${d.name}`;
+        document.getElementById('editDishId').value = d.id;
+        document.getElementById('dishName').value = d.name;
+        document.getElementById('dishCategory').value = d.category;
+        document.getElementById('dishDesc').value = d.description || '';
+        document.getElementById('dishCal').value = d.calories;
+        document.getElementById('dishPro').value = d.protein;
+        document.getElementById('dishCarb').value = d.carb;
+        document.getElementById('dishFat').value = d.fat;
+        this._renderAllergenInputs(d.allergens || []);
+        this.tempRecipes = JSON.parse(JSON.stringify(d.recipes || []));
+        this._renderRecipeRows();
+        document.getElementById('dishModal').classList.remove('hidden');
+      },
+
+      _renderAllergenInputs(selected) {
+        document.getElementById('dishAllergenBoxes').innerHTML = FitLabConst.ALLERGENS_CATALOG.map(a => `
+          <label class="flex items-center space-x-1.5 p-2 bg-stone-50 rounded-lg border border-stone-200 cursor-pointer">
+            <input type="checkbox" name="dishAlg" value="${a.code}" ${selected.includes(a.code) ? 'checked' : ''} class="text-rose-600 rounded">
+            <span>${a.name}</span>
+          </label>
+        `).join('');
+      },
+
+      addRecipeRow() {
+        this.tempRecipes.push({ ingredientId: 'ING-RICE', cookedGram: 150 });
+        this._renderRecipeRows();
+      },
+
+      removeRecipeRow(idx) {
+        this.tempRecipes.splice(idx, 1);
+        this._renderRecipeRows();
+      },
+
+      _renderRecipeRows() {
+        const ings = FitLabStore.getDB().ingredients;
+        document.getElementById('recipeRowsContainer').innerHTML = this.tempRecipes.map((r, idx) => `
+          <div class="flex items-center gap-2">
+            <select onchange="DishAdminPage.tempRecipes[${idx}].ingredientId = this.value" class="flex-1 p-2 bg-white border border-stone-300 rounded-lg">
+              ${ings.map(i => `<option value="${i.id}" ${i.id === r.ingredientId ? 'selected' : ''}>${i.name} (Hao hụt ${i.lossRatePct}%)</option>`).join('')}
+            </select>
+            <input type="number" min="10" value="${r.cookedGram}" onchange="DishAdminPage.tempRecipes[${idx}].cookedGram = parseInt(this.value || 0)" class="w-24 p-2 bg-white border border-stone-300 rounded-lg font-mono text-right">
+            <span class="text-stone-500">g chín</span>
+            <button type="button" onclick="DishAdminPage.removeRecipeRow(${idx})" class="text-rose-600 px-2"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      },
+
+      saveDish(e) {
+        e.preventDefault();
+        const allergens = Array.from(document.querySelectorAll('input[name="dishAlg"]:checked')).map(c => c.value);
+        const input = {
+          id: document.getElementById('editDishId').value || undefined,
+          emoji: '🍽️',
+          name: document.getElementById('dishName').value.trim(),
+          category: document.getElementById('dishCategory').value.trim(),
+          description: document.getElementById('dishDesc').value.trim(),
+          calories: parseInt(document.getElementById('dishCal').value, 10),
+          protein: parseInt(document.getElementById('dishPro').value, 10),
+          carb: parseInt(document.getElementById('dishCarb').value, 10),
+          fat: parseInt(document.getElementById('dishFat').value, 10),
+          allergens,
+          recipes: this.tempRecipes.filter(r => r.cookedGram > 0)
+        };
+        const res = FitLabStore.saveDish(input, this.session.user);
+        if (res.ok) {
+          this.closeModal();
+          this.render();
+          FitLabUI.showToast('Đã lưu món ăn & định lượng công thức!', 'success');
+        }
+      },
+
+      closeModal() {
+        document.getElementById('dishModal').classList.add('hidden');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => DishAdminPage.init());
+  </script>
+</body>
+</html>

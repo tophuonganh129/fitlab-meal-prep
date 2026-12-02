@@ -3,348 +3,366 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Màn hình KDS Bếp - FitLab Kitchen Display System</title>
+  <title>Màn Hình Điều Phối Bếp (KDS) - FitLab Meal Prep</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+  <style>
+    @keyframes kdsFlash {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.75); }
+    }
+    .kds-flash { animation: kdsFlash 0.9s ease-in-out 3; }
+  </style>
 </head>
-<body class="bg-slate-950 text-white p-5 font-sans min-h-screen">
+<body class="bg-slate-950 text-white p-4 md:p-6 font-sans min-h-screen">
 
-  <!-- THANH ĐIỀU HƯỚNG & TRẠNG THÁI KDS THỰC TẾ -->
-  <header class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-800 pb-4 mb-6 gap-4">
+  <!-- TOP KDS BAR -->
+  <header id="kdsHeader" class="flex flex-col xl:flex-row justify-between items-start xl:items-center border-b border-slate-800 pb-4 mb-6 gap-4">
     <div>
-      <div class="flex items-center space-x-3 mb-1">
-        <a href="../../index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-2.5 py-1 rounded transition flex items-center">
-          <i class="fa-solid fa-arrow-left mr-1.5"></i> Trung tâm điều hành
+      <div class="flex flex-wrap items-center gap-2.5 mb-1">
+        <a href="../../index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-1.5 rounded-xl transition flex items-center">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i> Trang chủ
         </a>
-        <span class="text-xs bg-slate-900 text-slate-400 px-2.5 py-1 rounded border border-slate-800">
-          Trạm KDS Bếp Trung Tâm v2.4
+        <span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-3 py-1 rounded-xl font-semibold flex items-center">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span>
+          <span id="kdsSyncLabel">Đồng bộ Realtime &lt; 1s</span>
         </span>
+        <span class="text-xs bg-slate-900 border border-slate-800 px-3 py-1 rounded-xl font-mono text-slate-300" id="kdsClock">--:--:--</span>
       </div>
-      <h1 class="text-2xl font-bold tracking-tight text-white flex items-center">
-        <span class="text-amber-400 mr-2">👨‍🍳</span> BẢNG ĐIỀU PHỐI CHẾ BIẾN BẾP (KITCHEN DISPLAY)
+      <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">
+        👨‍🍳 TRẠM ĐIỀU PHỐI CHẾ BIẾN BẾP (KDS)
       </h1>
     </div>
 
-    <!-- CÁC THÔNG SỐ VẬN HÀNH BẾP -->
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg text-xs flex items-center text-slate-300">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse mr-2"></span>
-        <span class="font-semibold text-emerald-400">WebSocket Live</span>
-        <span class="mx-2 text-slate-600">|</span>
-        <span id="currentTimeDisplay" class="font-mono text-slate-300">17:35:10</span>
-      </div>
+    <div class="flex flex-wrap items-center gap-2.5 text-xs">
+      <select id="shiftFilter" onchange="KDSPage.render()" class="bg-slate-900 border border-slate-700 text-amber-300 font-bold px-3.5 py-2.5 rounded-xl focus:outline-none">
+        <option value="ALL">Tất cả khung giờ hôm nay</option>
+        <option value="11:30 - 12:30">Ca Trưa: 11:30 - 12:30</option>
+        <option value="17:00 - 18:00" selected>Ca Cao Điểm 1: 17:00 - 18:00</option>
+        <option value="18:00 - 19:00">Ca Cao Điểm 2: 18:00 - 19:00</option>
+        <option value="19:00 - 20:00">Ca Tối: 19:00 - 20:00</option>
+      </select>
 
-      <div class="flex items-center space-x-2">
-        <label class="text-xs text-slate-400">Ca phục vụ:</label>
-        <select id="shiftFilter" onchange="KDSManager.changeShift()" class="bg-slate-900 border border-slate-700 text-amber-300 font-semibold px-3 py-1.5 rounded-lg text-xs focus:ring-1 focus:ring-amber-400 focus:outline-none">
-          <option value="17:30 - 18:00">Ca Tối 1: 17:30 - 18:00 (Hôm nay)</option>
-          <option value="19:00 - 19:30">Ca Tối 2: 19:00 - 19:30 (Hôm nay)</option>
-          <option value="11:30 - 12:30">Ca Trưa: 11:30 - 12:30 (Hôm nay)</option>
-        </select>
-      </div>
+      <button onclick="KDSPage.toggleOutOfStockDrawer()" class="bg-rose-900/80 hover:bg-rose-800 border border-rose-600 text-rose-100 font-bold px-4 py-2.5 rounded-xl transition flex items-center space-x-2">
+        <i class="fa-solid fa-ban"></i>
+        <span>Báo Tạm Hết Món (<span id="outOfStockCountBadge">0</span>)</span>
+      </button>
+
+      <button onclick="FitLabUI.handleLogout()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-2.5 rounded-xl font-semibold">
+        <i class="fa-solid fa-right-from-bracket mr-1"></i>Đăng xuất
+      </button>
     </div>
   </header>
 
-  <!-- BỐ CỤC 2 CỘT CHUẨN TRẠM BẾP CÔNG NGHIỆP -->
+  <!-- BỐ CỤC 2 CỘT CẢM ỨNG -->
   <main class="grid grid-cols-12 gap-6">
 
-    <!-- CỘT 1 (5 CỘT): TRẠM NẤU MẺ LỚN (BATCH COOKING STATION) -->
-    <section class="col-span-12 lg:col-span-5 bg-slate-900 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between shadow-xl">
-      <div>
-        <div class="flex justify-between items-center mb-1">
-          <h2 class="text-base font-bold text-amber-400 flex items-center">
-            <i class="fa-solid fa-layer-group mr-2"></i> 1. TỔNG HỢP MẺ NẤU THEO CA
-          </h2>
-          <span class="text-[11px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/20 font-semibold">
-            Gom đơn tự động
-          </span>
+    <!-- CỘT TRÁI (5 CỘT): TỔNG HỢP MẺ NẤU THEO CA & ĐỊNH LƯỢNG NGUYÊN LIỆU -->
+    <section class="col-span-12 lg:col-span-5 bg-slate-900 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between shadow-xl space-y-5">
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-base font-extrabold text-amber-400">1. GOM MẺ NẤU THEO CA</h2>
+            <p class="text-xs text-slate-400">Tổng lượng nguyên liệu thô/chín tự động cộng dồn từ các đơn</p>
+          </div>
+          <span class="text-xs bg-amber-500/15 text-amber-300 px-2.5 py-1 rounded-lg font-bold" id="batchOrderCount">0 suất</span>
         </div>
-        <p class="text-xs text-slate-400 mb-4">
-          Tổng hợp khối lượng nguyên liệu từ tất cả đơn trong ca để đầu bếp sơ chế và nấu mẻ lớn
-        </p>
-        
-        <!-- BẢNG ĐỊNH LƯỢNG NGUYÊN LIỆU GOM THEO CA -->
-        <div class="overflow-hidden rounded-xl border border-slate-800 mb-6">
+
+        <div class="overflow-hidden rounded-xl border border-slate-800">
           <table class="w-full text-xs text-left">
-            <thead class="bg-slate-800/80 text-slate-300 uppercase tracking-wider font-semibold">
+            <thead class="bg-slate-800 text-slate-300 uppercase font-bold">
               <tr>
-                <th class="p-3">Nguyên liệu / Món chính</th>
-                <th class="p-3 text-center">Khối lượng thô</th>
-                <th class="p-3 text-right">Khối lượng chín</th>
+                <th class="p-3">Nguyên liệu</th>
+                <th class="p-3 text-center">Lượng thô</th>
+                <th class="p-3 text-right">Lượng chín</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800 bg-slate-900/50" id="batchSummaryTable">
-              <tr class="hover:bg-slate-800/40">
-                <td class="p-3 font-semibold text-slate-200">🍗 Ức gà áp chảo thảo mộc</td>
-                <td class="p-3 text-center text-slate-400 font-mono">3,200 g</td>
-                <td class="p-3 text-right font-bold text-amber-400 font-mono text-sm">2,560 g</td>
-              </tr>
-              <tr class="hover:bg-slate-800/40">
-                <td class="p-3 font-semibold text-slate-200">🐟 Cá hồi Nauy nướng sốt cam</td>
-                <td class="p-3 text-center text-slate-400 font-mono">1,500 g</td>
-                <td class="p-3 text-right font-bold text-amber-400 font-mono text-sm">1,275 g</td>
-              </tr>
-              <tr class="hover:bg-slate-800/40">
-                <td class="p-3 font-semibold text-slate-200">🍚 Cơm gạo lứt hữu cơ</td>
-                <td class="p-3 text-center text-slate-400 font-mono">1,800 g</td>
-                <td class="p-3 text-right font-bold text-amber-400 font-mono text-sm">4,140 g</td>
-              </tr>
-              <tr class="hover:bg-slate-800/40">
-                <td class="p-3 font-semibold text-slate-200">🥦 Bông cải xanh luộc giữ giòn</td>
-                <td class="p-3 text-center text-slate-400 font-mono">2,100 g</td>
-                <td class="p-3 text-right font-bold text-amber-400 font-mono text-sm">1,950 g</td>
-              </tr>
-            </tbody>
+            <tbody id="batchSummaryBody" class="divide-y divide-slate-800 bg-slate-900/50"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- NÚT BẮT ĐẦU CA NẤU THỰC TẾ -->
-      <div class="pt-4 border-t border-slate-800">
-        <button id="btnStartBatch" onclick="KDSManager.startBatchCooking()" 
-                class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black py-4 px-4 rounded-xl shadow-lg flex items-center justify-center space-x-2 transition text-sm uppercase tracking-wide">
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <button onclick="KDSPage.startShiftBatch()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black py-4 px-4 rounded-xl shadow-lg text-sm uppercase tracking-wide flex items-center justify-center space-x-2 transition">
           <i class="fa-solid fa-fire text-lg"></i>
-          <span id="startBatchText">Bắt Đầu Nấu Ca [17:30] & Khóa Đổi Món</span>
+          <span>Bắt Đầu Nấu Toàn Bộ Ca Đã Chọn</span>
         </button>
-        <p class="text-[11px] text-slate-400 mt-2 text-center">
-          * Thao tác này sẽ chuyển toàn bộ đơn hàng sang trạng thái "Đang chế biến" và đồng bộ tới ứng dụng Hội viên.
+        <p class="text-[11px] text-slate-400 text-center">
+          Chuyển tất cả đơn "Chờ nấu" trong ca sang "Đang nấu" và khóa đổi món tại Portal.
         </p>
       </div>
     </section>
 
-    <!-- CỘT 2 (7 CỘT): TRẠM CÂN CHIA KHAY THEO GRAM CÁ NHÂN (PORTIONING & PLATING STATION) -->
+    <!-- CỘT PHẢI (7 CỘT): HÀNG ĐỢI SUẤT ĂN & CẢNH BÁO DỊ ỨNG -->
     <section class="col-span-12 lg:col-span-7 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
-      <div class="flex justify-between items-center">
+      <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
-          <h2 class="text-base font-bold text-emerald-400 flex items-center">
-            <i class="fa-solid fa-utensils mr-2"></i> 2. HÀNG ĐỢI ĐÓNG KHAY CÁ NHÂN HÓA
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Đặt khay lên cân điện tử, chia chính xác số gram chín theo số đo InBody</p>
+          <h2 class="text-base font-extrabold text-emerald-400">2. THẺ CHẾ BIẾN & CÂN CHIA KHAY (1 CHẠM)</h2>
+          <p class="text-xs text-slate-400">Luồng trạng thái: Chờ nấu → Đang nấu → Nấu xong → Ra quầy</p>
         </div>
-        <span class="text-xs bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full font-semibold" id="queueCountBadge">
-          Đang phục vụ: 1 khay
-        </span>
+        <div class="flex items-center space-x-2 text-xs">
+          <label class="flex items-center space-x-1.5 bg-slate-800 px-3 py-1.5 rounded-xl cursor-pointer">
+            <input type="checkbox" id="showReadyToggle" onchange="KDSPage.render()" class="rounded text-emerald-500">
+            <span class="text-slate-300">Hiện cả đơn Đã ra quầy</span>
+          </label>
+        </div>
       </div>
 
-      <!-- DANH SÁCH THẺ ĐƠN HÀNG THỰC TẾ -->
-      <div id="platingQueueList" class="space-y-4 max-h-[620px] overflow-y-auto pr-1">
-        <!-- Render động danh sách khay suất ăn -->
-      </div>
+      <div id="kdsOrdersList" class="space-y-4 max-h-[680px] overflow-y-auto pr-1"></div>
     </section>
 
   </main>
 
-  <!-- TOAST BÁO HIỆU THỜI GIAN THỰC -->
-  <div id="kdsToast" class="fixed bottom-6 right-6 bg-emerald-500 text-slate-950 px-5 py-3.5 rounded-xl font-bold text-sm shadow-2xl flex items-center space-x-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
-    <i class="fa-solid fa-bell text-lg"></i>
-    <span id="kdsToastText">Thông báo KDS</span>
+  <!-- MODAL: CÔNG TẮC BẬT/TẮT TẠM HẾT MÓN TRONG NGÀY -->
+  <div id="outOfStockModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Công Tắc Báo Tạm Hết Món Trong Ngày</h3>
+          <p class="text-xs text-slate-400">Gạt tắt để ẩn món ngay lập tức khỏi Web Portal Hội viên.</p>
+        </div>
+        <button onclick="KDSPage.toggleOutOfStockDrawer()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <div id="outOfStockList" class="space-y-2.5 overflow-y-auto pr-1 flex-1 text-xs"></div>
+    </div>
   </div>
 
   <script>
-    /**
-     * FITLAB KITCHEN DISPLAY SYSTEM (KDS) ENGINE
-     * Bếp điều phối mẻ nấu & Chuyển trạng thái 1-chạm hoàn tất đóng khay
-     */
-    const KDSManager = {
-      orders: [],
-      currentShift: '17:30 - 18:00',
-      isCookingBatchStarted: false,
+    const KDSPage = {
+      session: null,
+      flashOrderId: null,
 
       init() {
-        this.loadOrders();
-        this.renderQueue();
+        this.session = FitLabUI.requireRole(['kitchen', 'admin']);
+        if (!this.session) return;
+
+        document.getElementById('kdsSyncLabel').innerText = FitLabStore.isServerMode
+          ? 'WebSocket Realtime (< 1s)'
+          : 'Realtime Channel (< 1s)';
+
+        this.render();
         this.startClock();
+
+        FitLabStore.subscribe((eventName, payload) => {
+          if (eventName === 'new_order' || eventName === 'order_swapped') {
+            this.flashOrderId = payload?.order?.id || null;
+            this.playAlertSound();
+            document.getElementById('kdsHeader').classList.add('kds-flash');
+            setTimeout(() => document.getElementById('kdsHeader').classList.remove('kds-flash'), 3000);
+            FitLabUI.showToast(
+              eventName === 'new_order'
+                ? `ĐƠN MỚI #${payload.order.id}: ${payload.order.dishName}`
+                : `ĐƠN #${payload.order.id} VỪA ĐỔI MÓN!`,
+              'warning'
+            );
+          }
+          this.render();
+        });
       },
 
       startClock() {
-        const update = () => {
-          const now = new Date();
-          document.getElementById('currentTimeDisplay').innerText = now.toLocaleTimeString('vi-VN');
+        const tick = () => {
+          document.getElementById('kdsClock').innerText = new Date().toLocaleTimeString('vi-VN');
         };
-        update();
-        setInterval(update, 1000);
+        tick();
+        setInterval(tick, 1000);
       },
 
-      loadOrders() {
-        let savedOrders = JSON.parse(localStorage.getItem('fitlab_orders') || '[]');
-        if (savedOrders.length === 0) {
-          savedOrders = [
-            {
-              orderId: 'ORD-1024',
-              customerName: 'Nguyễn Văn A',
-              memberCode: 'MEM-8899',
-              shift: '17:30 - 18:00',
-              takeaway: 'Mang đi (Hộp giữ nhiệt)',
-              status: 'COOKING',
-              allergens: ['Dị ứng Đậu phộng', 'Dị ứng Hải sản có vỏ'],
-              macros: {
-                chicken: '165g',
-                rice: '180g',
-                veggie: '120g'
-              }
+      render() {
+        const db = FitLabStore.getDB();
+        const today = FitLabConst.todayStr(0);
+        const shiftVal = document.getElementById('shiftFilter').value;
+        const showReady = document.getElementById('showReadyToggle').checked;
+
+        // Filter today's active KDS orders
+        const shiftOrders = db.orders.filter(o =>
+          o.date === today &&
+          o.status !== 'CANCELLED' &&
+          o.status !== 'NO_SHOW' &&
+          o.status !== 'COMPLETED' &&
+          (shiftVal === 'ALL' || o.shift === shiftVal)
+        );
+
+        const visibleOrders = showReady ? shiftOrders : shiftOrders.filter(o => o.status !== 'READY');
+        document.getElementById('batchOrderCount').innerText = `${shiftOrders.length} suất trong ca`;
+
+        // Out of stock badge
+        const outCount = db.dishes.filter(d => d.isOutOfStock).length;
+        document.getElementById('outOfStockCountBadge').innerText = outCount;
+
+        // 1. Batch Summary Ingredient Aggregation
+        const ingTotals = {};
+        shiftOrders.filter(o => o.status === 'PENDING' || o.status === 'COOKING').forEach(order => {
+          const ings = FitLabStore.getOrderIngredients(order, db);
+          ings.forEach(i => {
+            if (!ingTotals[i.ingredientId]) {
+              ingTotals[i.ingredientId] = { name: i.name, raw: 0, cooked: 0 };
             }
-          ];
-          localStorage.setItem('fitlab_orders', JSON.stringify(savedOrders));
-        }
-        this.orders = savedOrders;
-      },
-
-      changeShift() {
-        this.currentShift = document.getElementById('shiftFilter').value;
-        const btnText = document.getElementById('startBatchText');
-        btnText.innerText = `Bắt Đầu Nấu Ca [${this.currentShift.split(' - ')[0]}] & Khóa Đổi Món`;
-        this.renderQueue();
-      },
-
-      /**
-       * BẮT ĐẦU CA NẤU (Chuyển toàn bộ đơn trong ca sang COOKING)
-       */
-      startBatchCooking() {
-        this.isCookingBatchStarted = true;
-        let count = 0;
-
-        this.orders.forEach(order => {
-          if (order.status === 'QUEUED' || !order.status) {
-            order.status = 'COOKING';
-            count++;
-          }
+            ingTotals[i.ingredientId].raw += i.rawGram;
+            ingTotals[i.ingredientId].cooked += i.cookedGram;
+          });
         });
 
-        localStorage.setItem('fitlab_orders', JSON.stringify(this.orders));
-        
-        const btn = document.getElementById('btnStartBatch');
-        btn.className = 'w-full bg-emerald-600 text-white font-black py-4 px-4 rounded-xl shadow-lg flex items-center justify-center space-x-2 transition text-sm uppercase tracking-wide';
-        document.getElementById('startBatchText').innerText = `🔥 CA NẤU [${this.currentShift.split(' - ')[0]}] ĐANG DIỄN RA (ĐÃ KHÓA ĐỔI MÓN)`;
-
-        this.playBeepSound();
-        this.showToast(`🔥 Đã bắt đầu ca nấu! Khóa quyền sửa món và chuyển ${count || 1} đơn sang ĐANG CHẾ BIẾN.`);
-        this.renderQueue();
-      },
-
-      /**
-       * NÚT CHUYỂN TRẠNG THÁI 1-CHẠM: HOÀN TẤT ĐÓNG KHAY - RA QUẦY
-       */
-      completeOneTouch(orderId) {
-        const order = this.orders.find(o => o.orderId === orderId);
-        if (!order) return;
-
-        order.status = 'READY';
-        order.readyAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-
-        // Đồng bộ dữ liệu
-        localStorage.setItem('fitlab_orders', JSON.stringify(this.orders));
-
-        // Âm thanh chuông báo chuẩn KDS
-        this.playDingSound();
-
-        // Toast thông báo
-        this.showToast(`✅ ĐÃ RA QUẦY KHAY ĂN #${orderId} THÀNH CÔNG!`);
-
-        // Re-render
-        this.renderQueue();
-      },
-
-      undoStatus(orderId) {
-        const order = this.orders.find(o => o.orderId === orderId);
-        if (order) {
-          order.status = 'COOKING';
-          localStorage.setItem('fitlab_orders', JSON.stringify(this.orders));
-          this.renderQueue();
-          this.showToast(`Đã chuyển lại khay #${orderId} về trạng thái đang chế biến.`);
+        const batchBody = document.getElementById('batchSummaryBody');
+        const totalRows = Object.values(ingTotals);
+        if (totalRows.length === 0) {
+          batchBody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-500">Chưa có đơn Chờ nấu / Đang nấu trong ca này.</td></tr>`;
+        } else {
+          batchBody.innerHTML = totalRows.map(r => `
+            <tr class="hover:bg-slate-800/40">
+              <td class="p-3 font-semibold text-slate-200">${FitLabConst.escapeHtml(r.name)}</td>
+              <td class="p-3 text-center text-slate-400 font-mono">${r.raw.toLocaleString()} g</td>
+              <td class="p-3 text-right font-extrabold text-amber-300 font-mono text-sm">${r.cooked.toLocaleString()} g</td>
+            </tr>
+          `).join('');
         }
+
+        // 2. Render Order Cards
+        const listEl = document.getElementById('kdsOrdersList');
+        if (visibleOrders.length === 0) {
+          listEl.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm bg-slate-950/40 rounded-2xl border border-slate-800">Không còn khay nào đang chờ chế biến trong khung giờ này.</div>`;
+        } else {
+          listEl.innerHTML = visibleOrders.map(o => this.renderOrderCard(o, db)).join('');
+        }
+
+        this.renderOutOfStockList(db);
       },
 
-      renderQueue() {
-        const container = document.getElementById('platingQueueList');
-        container.innerHTML = '';
+      renderOrderCard(order, db) {
+        const meta = FitLabConst.ORDER_STATUS_META[order.status] || { label: order.status, kdsClass: 'bg-slate-700' };
+        const ings = FitLabStore.getOrderIngredients(order, db);
+        const hasAllergy = order.allergens && order.allergens.length > 0;
+        const allergenNames = (order.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+        const isFlashing = this.flashOrderId === order.id;
 
-        const filtered = this.orders;
-        document.getElementById('queueCountBadge').innerText = `Tổng khay: ${filtered.length}`;
+        // Next action button based on status: PENDING -> COOKING -> COOKED -> READY
+        let actionBtnHtml = '';
+        if (order.status === 'PENDING') {
+          actionBtnHtml = `
+            <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKING')" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-fire"></i><span>CHẠM ĐỂ NẤU (Chờ nấu → Đang nấu)</span>
+            </button>`;
+        } else if (order.status === 'COOKING') {
+          actionBtnHtml = `
+            <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-scale-balanced"></i><span>ĐÃ NẤU XONG – CHIA KHAY (Đang nấu → Nấu xong)</span>
+            </button>`;
+        } else if (order.status === 'COOKED') {
+          actionBtnHtml = `
+            <button onclick="KDSPage.advanceStatus('${order.id}', 'READY')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-circle-check"></i><span>HOÀN TẤT ĐÓNG KHAY – RA QUẦY (1 Chạm)</span>
+            </button>`;
+        } else if (order.status === 'READY') {
+          actionBtnHtml = `
+            <div class="flex items-center justify-between bg-emerald-950/70 border border-emerald-700/60 px-4 py-2.5 rounded-xl text-xs">
+              <span class="text-emerald-300 font-bold"><i class="fa-solid fa-check-double mr-1.5"></i>Đã đẩy ra quầy lúc ${order.readyAt || '--:--'}</span>
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="text-slate-400 hover:text-white underline">Hoàn tác</button>
+            </div>`;
+        }
 
-        if (filtered.length === 0) {
-          container.innerHTML = `<div class="text-center text-slate-500 py-12">Không có đơn hàng nào trong ca này.</div>`;
+        return `
+          <article class="p-4 rounded-2xl border-l-4 ${hasAllergy ? 'border-l-red-500 bg-slate-950/90 border-red-800/70' : 'border-l-emerald-500 bg-slate-950/60 border-slate-800'} border ${isFlashing ? 'kds-flash' : ''} space-y-3">
+            <div class="flex flex-wrap justify-between items-start gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-black text-base text-white font-mono">#${order.id}</span>
+                  <span class="font-bold text-sm text-amber-200">${FitLabConst.escapeHtml(order.customerName)}</span>
+                  <span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-lg">${order.shift}</span>
+                  <span class="text-[11px] bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded-lg">
+                    ${order.diningMode === 'takeaway' ? '🥡 Mang về' : '🍽️ Tại Lounge'}
+                  </span>
+                </div>
+                <div class="text-sm font-extrabold text-emerald-300 mt-1">${FitLabConst.escapeHtml(order.dishName)}</div>
+              </div>
+              <span class="text-xs px-3 py-1 rounded-full font-extrabold ${meta.kdsClass}">${meta.label}</span>
+            </div>
+
+            ${hasAllergy ? `
+              <div class="bg-red-700 border-2 border-red-400 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center space-x-2.5 shadow-lg">
+                <i class="fa-solid fa-triangle-exclamation text-amber-300 text-base"></i>
+                <div>
+                  <span>CẢNH BÁO DỊ ỨNG: LOẠI TRỪ ${FitLabConst.escapeHtml(allergenNames.join(', ').toUpperCase())}</span>
+                  ${order.allergyNotes ? `<div class="text-[11px] font-semibold text-red-100 mt-0.5">${FitLabConst.escapeHtml(order.allergyNotes)}</div>` : ''}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- BẢNG ĐỊNH LƯỢNG GRAM THÔ / CHÍN -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-xs">
+              ${ings.map(i => `
+                <div class="p-2 bg-slate-950 rounded-lg border border-slate-800 flex justify-between sm:block text-center">
+                  <div class="text-[11px] text-slate-400 truncate">${FitLabConst.escapeHtml(i.name)}</div>
+                  <div class="font-mono font-black text-amber-300 text-sm sm:mt-0.5">Chín: ${i.cookedGram}g <span class="text-[10px] text-slate-500 font-normal">(Thô ${i.rawGram}g)</span></div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${actionBtnHtml}
+          </article>
+        `;
+      },
+
+      advanceStatus(orderId, newStatus) {
+        const res = FitLabStore.updateOrderStatus(orderId, newStatus, this.session.user);
+        if (!res.ok) {
+          FitLabUI.showToast(res.message, 'error');
           return;
         }
+        if (newStatus === 'READY') this.playDingSound();
+        const label = FitLabConst.ORDER_STATUS_META[newStatus]?.label || newStatus;
+        FitLabUI.showToast(`#${orderId} → ${label}`, 'success');
+        this.render();
+      },
 
-        filtered.forEach(order => {
-          const isReady = (order.status === 'READY' || order.status === 'COMPLETED');
-          const allergenText = Array.isArray(order.allergens) 
-            ? order.allergens.join(' & ') 
-            : (order.allergens || 'Không có dị ứng');
+      startShiftBatch() {
+        const shiftVal = document.getElementById('shiftFilter').value;
+        const today = FitLabConst.todayStr(0);
+        if (shiftVal === 'ALL') {
+          let total = 0;
+          FitLabConst.SHIFTS.forEach(s => {
+            total += FitLabStore.startShiftCooking(s.id, today, this.session.user).count || 0;
+          });
+          FitLabUI.showToast(`Đã chuyển ${total} đơn sang Đang nấu!`, 'success');
+        } else {
+          const res = FitLabStore.startShiftCooking(shiftVal, today, this.session.user);
+          FitLabUI.showToast(`Ca ${shiftVal}: Chuyển ${res.count} đơn sang Đang nấu!`, 'success');
+        }
+        this.playAlertSound();
+        this.render();
+      },
 
-          const chickenWeight = order.macros?.chicken || '165g';
-          const riceWeight = order.macros?.rice || '180g';
-          const veggieWeight = order.macros?.veggie || '120g';
+      toggleOutOfStockDrawer() {
+        document.getElementById('outOfStockModal').classList.toggle('hidden');
+      },
 
-          const card = document.createElement('div');
-          card.className = `p-4 rounded-xl border-l-4 transition ${
-            isReady 
-              ? 'bg-slate-900/60 border-emerald-500 opacity-80' 
-              : 'bg-slate-900 border-amber-500 shadow-md'
-          } border border-slate-800`;
-
-          card.innerHTML = `
-            <div class="flex justify-between items-start mb-2">
-              <div>
-                <span class="font-bold text-base text-white">#${order.orderId} - Khách: ${order.customerName}</span>
-                <span class="ml-2 bg-slate-800 text-slate-300 text-xs px-2.5 py-0.5 rounded border border-slate-700">${order.takeaway || 'Dùng tại chỗ'}</span>
-              </div>
-              <span class="${
-                isReady 
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-              } text-xs px-2.5 py-0.5 rounded-full font-bold">
-                ${isReady ? '✅ Đã ra quầy Lounge' : 'Đang chế biến'}
-              </span>
+      renderOutOfStockList(db) {
+        document.getElementById('outOfStockList').innerHTML = db.dishes.map(d => `
+          <div class="p-3 rounded-xl border ${d.isOutOfStock ? 'border-rose-700 bg-rose-950/40' : 'border-slate-800 bg-slate-950/60'} flex items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-white">${d.emoji || '🍽️'} ${FitLabConst.escapeHtml(d.name)}</div>
+              <div class="text-[11px] text-slate-400">${d.category} • ${d.calories} kcal</div>
             </div>
+            <button onclick="KDSPage.toggleDish('${d.id}')"
+              class="px-3.5 py-2 rounded-xl font-bold text-xs transition shrink-0 ${d.isOutOfStock ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-emerald-700 hover:bg-emerald-600 text-white'}">
+              ${d.isOutOfStock ? 'ĐANG TẠM HẾT (Bấm mở bán)' : 'Đang phục vụ (Bấm báo hết)'}
+            </button>
+          </div>
+        `).join('');
+      },
 
-            <!-- NHÃN CẢNH BÁO AN TOÀN DỊ ỨNG -->
-            <div class="bg-red-950/80 border border-red-600/70 text-red-200 px-3 py-1.5 rounded-lg text-xs font-bold mb-3 flex items-center space-x-2">
-              <i class="fa-solid fa-triangle-exclamation text-red-400"></i>
-              <span>CẢNH BÁO AN TOÀN BẾP: ${allergenText.toUpperCase()}</span>
-            </div>
-
-            <!-- BẢNG ĐỊNH LƯỢNG GRAM THỰC TẾ TRÊN CÂN ĐIỆN TỬ -->
-            <div class="grid grid-cols-3 gap-2 text-xs bg-slate-950 p-3 rounded-lg mb-3 border border-slate-800">
-              <div class="text-center p-1 bg-slate-900 rounded">
-                <div class="text-slate-400 text-[10px]">Ức gà chín</div>
-                <div class="text-base text-amber-300 font-bold font-mono">${chickenWeight}</div>
-              </div>
-              <div class="text-center p-1 bg-slate-900 rounded">
-                <div class="text-slate-400 text-[10px]">Cơm gạo lứt</div>
-                <div class="text-base text-amber-300 font-bold font-mono">${riceWeight}</div>
-              </div>
-              <div class="text-center p-1 bg-slate-900 rounded">
-                <div class="text-slate-400 text-[10px]">Bông cải xanh</div>
-                <div class="text-base text-amber-300 font-bold font-mono">${veggieWeight}</div>
-              </div>
-            </div>
-
-            <!-- NÚT 1-CHẠM RA QUẦY -->
-            ${
-              isReady 
-                ? `
-                  <div class="flex items-center justify-between bg-emerald-950/60 border border-emerald-800/60 p-2.5 rounded-lg text-xs">
-                    <span class="text-emerald-300 font-semibold flex items-center">
-                      <i class="fa-solid fa-check-double mr-1.5"></i> Đã hoàn tất đóng khay lúc ${order.readyAt || '17:42'}
-                    </span>
-                    <button onclick="KDSManager.undoStatus('${order.orderId}')" class="text-slate-400 hover:text-white underline text-[11px]">
-                      Hoàn tác
-                    </button>
-                  </div>
-                `
-                : `
-                  <button onclick="KDSManager.completeOneTouch('${order.orderId}')"
-                          class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs tracking-wider uppercase">
-                    <i class="fa-solid fa-circle-check text-base"></i>
-                    <span>Hoàn Tất Đóng Khay – Ra Quầy (1 Chạm)</span>
-                  </button>
-                `
-            }
-          `;
-
-          container.appendChild(card);
-        });
+      toggleDish(dishId) {
+        const res = FitLabStore.toggleDishOutOfStock(dishId, this.session.user);
+        if (res.ok) {
+          FitLabUI.showToast(
+            `${res.dish.name}: ${res.dish.isOutOfStock ? 'Đã ẩn trên Portal Hội viên' : 'Đã mở bán trở lại'}`,
+            res.dish.isOutOfStock ? 'warning' : 'success'
+          );
+          this.render();
+        }
       },
 
       playDingSound() {
@@ -354,46 +372,35 @@
           const gain = ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
-          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
-          gain.gain.setValueAtTime(0.4, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.35, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start();
-          osc.stop(ctx.currentTime + 0.9);
-        } catch(e) {}
+          osc.stop(ctx.currentTime + 0.7);
+        } catch (e) {}
       },
 
-      playBeepSound() {
+      playAlertSound() {
         try {
           const ctx = new (window.AudioContext || window.webkitAudioContext)();
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(440, ctx.currentTime);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
           gain.gain.setValueAtTime(0.3, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start();
-          osc.stop(ctx.currentTime + 0.4);
-        } catch(e) {}
-      },
-
-      showToast(msg) {
-        const toast = document.getElementById('kdsToast');
-        document.getElementById('kdsToastText').innerText = msg;
-        toast.classList.remove('translate-y-20', 'opacity-0');
-        setTimeout(() => {
-          toast.classList.add('translate-y-20', 'opacity-0');
-        }, 3500);
+          osc.stop(ctx.currentTime + 0.5);
+        } catch (e) {}
       }
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-      KDSManager.init();
-    });
+    document.addEventListener('DOMContentLoaded', () => KDSPage.init());
   </script>
 </body>
 </html>

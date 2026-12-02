@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bán Gói Suất Ăn & Liên Kết Thẻ Tập - FitLab Lounge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
+
+  <div id="counterNavSlot"></div>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- CỘT TRÁI (5 CỘT): BÁN GÓI & LIÊN KẾT THẺ TẬP -->
+      <section class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-5">
+        <div>
+          <h1 class="text-lg font-extrabold text-stone-900 flex items-center">
+            <i class="fa-solid fa-credit-card text-sky-600 mr-2"></i>
+            Bán Gói Suất Ăn & Nạp Lượt Tại Quầy
+          </h1>
+          <p class="text-xs text-stone-500 mt-0.5">Cộng trực tiếp lượt suất ăn vào tài khoản hội viên và ghi nhận doanh thu.</p>
+        </div>
+
+        <form onsubmit="TopupPage.submitSale(event)" class="space-y-4 text-xs">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Chọn Hội viên</label>
+            <select id="memberSelect" onchange="TopupPage.onMemberChange()" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-semibold"></select>
+          </div>
+
+          <div id="selectedMemberInfo" class="p-3.5 bg-sky-50 border border-sky-200 rounded-xl space-y-1"></div>
+
+          <div>
+            <label class="block font-bold text-stone-700 mb-1.5">Chọn Gói Suất Ăn</label>
+            <div id="packagesGrid" class="space-y-2"></div>
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md transition">
+            Xác Nhận Thanh Toán & Cộng Suất Ăn
+          </button>
+        </form>
+
+        <!-- LIÊN KẾT / CẬP NHẬT THẺ TẬP GYM -->
+        <div class="pt-4 border-t border-stone-100 space-y-3 text-xs">
+          <h2 class="font-extrabold text-stone-900">Liên kết / Cập nhật Mã Thẻ Tập Gym</h2>
+          <div class="flex gap-2">
+            <input type="text" id="gymCardInput" placeholder="Ví dụ: GYM-FIT-8899" class="flex-1 p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-mono uppercase">
+            <button type="button" onclick="TopupPage.updateGymCard()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl">Lưu thẻ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI (7 CỘT): LỊCH SỬ BÁN GÓI & DANH SÁCH SỐ DƯ HỘI VIÊN -->
+      <section class="lg:col-span-7 space-y-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+          <h2 class="text-sm font-extrabold text-stone-900">Danh Sách Số Dư Suất Ăn Hội Viên</h2>
+          <div id="membersBalanceList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+          <h2 class="text-sm font-extrabold text-stone-900">Lịch Sử Giao Dịch Bán Gói Gần Đây</h2>
+          <div id="salesHistoryList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const TopupPage = {
+      session: null,
+      selectedPkgId: 'PKG-30',
+
+      init() {
+        this.session = FitLabUI.requireRole(['counter', 'admin']);
+        if (!this.session) return;
+        FitLabUI.renderCounterNav('topup', this.session.user);
+        this.render();
+        FitLabStore.subscribe(() => this.render());
+      },
+
+      render() {
+        const db = FitLabStore.getDB();
+        const members = db.users.filter(u => u.role === 'member');
+        const sel = document.getElementById('memberSelect');
+        const curVal = sel.value || members[0]?.id;
+
+        sel.innerHTML = members.map(m =>
+          `<option value="${m.id}" ${m.id === curVal ? 'selected' : ''}>${FitLabConst.escapeHtml(m.name)} (${m.memberCode || m.phone})</option>`
+        ).join('');
+
+        this.onMemberChange();
+
+        document.getElementById('packagesGrid').innerHTML = db.packages.map(p => {
+          const active = this.selectedPkgId === p.id;
+          return `
+            <div onclick="TopupPage.selectPkg('${p.id}')" class="p-3 rounded-xl border cursor-pointer transition flex justify-between items-center ${active ? 'border-2 border-emerald-600 bg-emerald-50' : 'border-stone-200 hover:border-emerald-400'}">
+              <div>
+                <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(p.name)}</div>
+                <div class="text-[11px] text-stone-500">+${p.credits} suất • Hạn ${p.days} ngày</div>
+              </div>
+              <div class="font-black text-emerald-700 text-sm font-mono">${p.price.toLocaleString()} đ</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('membersBalanceList').innerHTML = members.map(m => `
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(m.name)} <span class="font-mono text-stone-400">(${m.memberCode})</span></div>
+              <div class="text-[11px] text-stone-500">Thẻ Gym: <b class="font-mono">${m.gymCardCode || 'Chưa có'}</b> • Gói: ${FitLabConst.escapeHtml(m.packageName || '--')}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-black text-emerald-700 text-sm font-mono">${m.remainingCredits ?? 0} suất</div>
+              <div class="text-[10px] text-stone-400">HSD: ${FitLabConst.formatDateVN(m.packageExpiresAt)}</div>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('salesHistoryList').innerHTML = db.packageSales.map(s => `
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(s.userName)} — ${FitLabConst.escapeHtml(s.packageName)}</div>
+              <div class="text-[11px] text-stone-500">${FitLabConst.formatDateVN(s.date)} • Nhân viên: ${FitLabConst.escapeHtml(s.soldBy)}</div>
+            </div>
+            <div class="font-black text-emerald-700 font-mono">+${s.amount.toLocaleString()} đ</div>
+          </div>
+        `).join('');
+      },
+
+      selectPkg(id) {
+        this.selectedPkgId = id;
+        this.render();
+      },
+
+      onMemberChange() {
+        const db = FitLabStore.getDB();
+        const m = db.users.find(u => u.id === document.getElementById('memberSelect').value);
+        if (!m) return;
+        document.getElementById('selectedMemberInfo').innerHTML = `
+          <div class="font-bold text-sky-900">${FitLabConst.escapeHtml(m.name)} (${m.memberCode})</div>
+          <div class="text-sky-800">Số dư hiện tại: <b>${m.remainingCredits ?? 0} suất</b> • Thẻ Gym: <b class="font-mono">${m.gymCardCode || 'Chưa liên kết'}</b></div>
+        `;
+        document.getElementById('gymCardInput').value = m.gymCardCode || '';
+      },
+
+      submitSale(e) {
+        e.preventDefault();
+        const memberId = document.getElementById('memberSelect').value;
+        const res = FitLabStore.sellPackageToMember(memberId, this.selectedPkgId, this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        FitLabUI.showToast(`Đã bán ${res.sale.packageName} cho ${res.user.name}!`, 'success');
+        this.render();
+      },
+
+      updateGymCard() {
+        const memberId = document.getElementById('memberSelect').value;
+        const card = document.getElementById('gymCardInput').value.trim().toUpperCase();
+        if (!card) { FitLabUI.showToast('Vui lòng nhập mã thẻ tập.', 'error'); return; }
+        FitLabStore.updateMemberProfile(memberId, { gymCardCode: card });
+        FitLabUI.showToast(`Đã liên kết thẻ ${card} thành công!`, 'success');
+        this.render();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => TopupPage.init());
+  </script>
+</body>
+</html>

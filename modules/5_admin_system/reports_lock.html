@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo Cáo Tiêu Hao, Doanh Thu & Khóa Kỳ Đối Soát - FitLab Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../../assets/js/fitlab-store.js"></script>
+  <script src="../../assets/js/fitlab-layout.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen flex flex-col lg:flex-row">
+
+  <div id="adminSidebarSlot" class="contents"></div>
+
+  <main class="flex-1 p-4 md:p-8 space-y-6">
+    <header class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-xl font-extrabold text-stone-900">Báo Cáo Tiêu Hao Nguyên Liệu, Doanh Thu & Khóa Kỳ</h1>
+        <p class="text-xs text-stone-500 mt-0.5">Tổng hợp định lượng kg nguyên liệu tươi cần nhập theo hệ số hao hụt và khóa sổ đối soát chống gian lận.</p>
+      </div>
+      <div class="flex items-center space-x-2 text-xs">
+        <label class="font-bold text-stone-600">Lọc phạm vi:</label>
+        <select id="reportScope" onchange="ReportsPage.render()" class="bg-stone-50 border border-stone-300 px-3 py-2 rounded-xl font-semibold">
+          <option value="TODAY">Hôm nay</option>
+          <option value="ALL">Toàn bộ dữ liệu hệ thống</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- KPI DOANH THU & SẢN LƯỢNG -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-emerald-900 text-white p-5 rounded-2xl shadow">
+        <div class="text-[11px] text-emerald-300 font-semibold uppercase">Tổng Doanh Thu Bán Gói</div>
+        <div class="text-2xl font-black text-amber-300 mt-1 font-mono" id="kpiRevenue">0 đ</div>
+        <div class="text-[11px] text-emerald-200 mt-1" id="kpiSaleCount">0 giao dịch</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
+        <div class="text-[11px] text-stone-400 font-semibold uppercase">Sản Lượng Suất Ăn</div>
+        <div class="text-2xl font-black text-stone-900 mt-1" id="kpiOrders">0 suất</div>
+        <div class="text-[11px] text-emerald-700 font-semibold mt-1" id="kpiCompleted">0 đã giao / 0 đang xử lý</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
+        <div class="text-[11px] text-stone-400 font-semibold uppercase">Tỷ Lệ Quá Hạn (No-show)</div>
+        <div class="text-2xl font-black text-rose-600 mt-1" id="kpiNoShowRate">0%</div>
+        <div class="text-[11px] text-stone-500 mt-1" id="kpiNoShowCount">0 suất không nhận</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
+        <div class="text-[11px] text-stone-400 font-semibold uppercase">Chi Phí Nguyên Liệu (Ước tính)</div>
+        <div class="text-2xl font-black text-sky-700 mt-1 font-mono" id="kpiCost">0 đ</div>
+        <div class="text-[11px] text-stone-500 mt-1">Tính theo lượng thô &amp; % hao hụt</div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- BÁO CÁO TIÊU HAO NGUYÊN VẬT LIỆU TƯƠI (7 CỘT) -->
+      <section class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+        <div class="flex justify-between items-center border-b border-stone-100 pb-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-stone-900">Báo Cáo Tiêu Hao Nguyên Vật Liệu Tươi</h2>
+            <p class="text-xs text-stone-500">Quy đổi tổng khối lượng (kg) cần nhập kho dựa trên đơn đặt và % hao hụt</p>
+          </div>
+          <span class="text-xs bg-stone-100 text-stone-700 px-2.5 py-1 rounded-lg font-mono font-bold" id="totalRawKgBadge">0 kg</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 uppercase font-bold">
+              <tr>
+                <th class="p-3">Nguyên liệu</th>
+                <th class="p-3 text-center">Hao hụt</th>
+                <th class="p-3 text-right">Tổng chín</th>
+                <th class="p-3 text-right">Tổng thô cần nhập</th>
+                <th class="p-3 text-right">Chi phí (VNĐ)</th>
+              </tr>
+            </thead>
+            <tbody id="materialReportBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- KHÓA KỲ ĐỐI SOÁT CHỐNG GIAN LẬN (5 CỘT) -->
+      <section class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-5">
+        <div class="border-b border-stone-100 pb-3">
+          <h2 class="text-sm font-extrabold text-stone-900 flex items-center">
+            <i class="fa-solid fa-lock text-rose-600 mr-2"></i>
+            Khóa Kỳ Đối Soát Dữ Liệu
+          </h2>
+          <p class="text-xs text-stone-500 mt-0.5">Khi đã khóa sổ ngày hoặc tháng, mọi thao tác sửa/hủy/đổi trạng thái đơn trong kỳ sẽ bị chặn hoàn toàn.</p>
+        </div>
+
+        <form onsubmit="ReportsPage.lockPeriod(event)" class="space-y-3 text-xs bg-stone-50 p-4 rounded-2xl border border-stone-200">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-stone-700 mb-1">Loại kỳ</label>
+              <select id="lockType" onchange="ReportsPage.onLockTypeChange()" class="w-full p-2 bg-white border border-stone-300 rounded-xl font-semibold">
+                <option value="day">Theo Ngày</option>
+                <option value="month">Theo Tháng</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-stone-700 mb-1">Chọn kỳ khóa sổ</label>
+              <input type="date" id="lockKeyInput" required class="w-full p-2 bg-white border border-stone-300 rounded-xl font-mono">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Ghi chú chốt sổ</label>
+            <input type="text" id="lockNotes" placeholder="Đối soát cuối ca / cuối tháng..." class="w-full p-2 bg-white border border-stone-300 rounded-xl">
+          </div>
+          <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow transition">
+            Chốt Sổ & Khóa Kỳ Đối Soát
+          </button>
+        </form>
+
+        <div class="space-y-2 text-xs">
+          <div class="font-bold text-stone-700">Lịch sử các kỳ đã khóa sổ:</div>
+          <div id="lockedPeriodsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const ReportsPage = {
+      session: null,
+
+      init() {
+        this.session = FitLabUI.requireRole(['admin']);
+        if (!this.session) return;
+        FitLabUI.renderAdminShell('reports', this.session.user);
+        document.getElementById('lockKeyInput').value = FitLabConst.todayStr(-1);
+        this.render();
+        FitLabStore.subscribe(() => this.render());
+      },
+
+      onLockTypeChange() {
+        const type = document.getElementById('lockType').value;
+        const inp = document.getElementById('lockKeyInput');
+        if (type === 'month') {
+          inp.type = 'month';
+          inp.value = FitLabConst.todayStr(0).slice(0, 7);
+        } else {
+          inp.type = 'date';
+          inp.value = FitLabConst.todayStr(-1);
+        }
+      },
+
+      render() {
+        const db = FitLabStore.getDB();
+        const scope = document.getElementById('reportScope').value;
+        const today = FitLabConst.todayStr(0);
+
+        const orders = db.orders.filter(o => o.status !== 'CANCELLED' && (scope === 'ALL' || o.date === today));
+        const sales = db.packageSales.filter(s => scope === 'ALL' || s.date === today);
+
+        const totalRev = sales.reduce((sum, s) => sum + s.amount, 0);
+        const completed = orders.filter(o => o.status === 'COMPLETED').length;
+        const noShow = orders.filter(o => o.status === 'NO_SHOW').length;
+        const noShowRate = orders.length ? ((noShow / orders.length) * 100).toFixed(1) : '0.0';
+
+        document.getElementById('kpiRevenue').innerText = `${totalRev.toLocaleString()} đ`;
+        document.getElementById('kpiSaleCount').innerText = `${sales.length} giao dịch bán gói`;
+        document.getElementById('kpiOrders').innerText = `${orders.length} suất`;
+        document.getElementById('kpiCompleted').innerText = `${completed} đã giao • ${orders.length - completed - noShow} đang xử lý`;
+        document.getElementById('kpiNoShowRate').innerText = `${noShowRate}%`;
+        document.getElementById('kpiNoShowCount').innerText = `${noShow} suất quá hạn nhận`;
+
+        // Aggregate material consumption
+        const matMap = {};
+        orders.forEach(o => {
+          const ings = FitLabStore.getOrderIngredients(o, db);
+          ings.forEach(i => {
+            const master = db.ingredients.find(m => m.id === i.ingredientId) || { costPerKg: 0, lossRatePct: 0 };
+            if (!matMap[i.ingredientId]) {
+              matMap[i.ingredientId] = { name: i.name, lossRatePct: master.lossRatePct, costPerKg: master.costPerKg, cookedG: 0, rawG: 0 };
+            }
+            matMap[i.ingredientId].cookedG += i.cookedGram;
+            matMap[i.ingredientId].rawG += i.rawGram;
+          });
+        });
+
+        let grandRawG = 0;
+        let grandCost = 0;
+        const rows = Object.values(matMap).map(m => {
+          const cost = Math.round((m.rawG / 1000) * m.costPerKg);
+          grandRawG += m.rawG;
+          grandCost += cost;
+          return { ...m, cost };
+        });
+
+        document.getElementById('kpiCost').innerText = `${grandCost.toLocaleString()} đ`;
+        document.getElementById('totalRawKgBadge').innerText = `${(grandRawG / 1000).toFixed(2)} kg thô`;
+
+        const tbody = document.getElementById('materialReportBody');
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-stone-400">Chưa có dữ liệu đơn hàng trong phạm vi đã chọn.</td></tr>`;
+        } else {
+          tbody.innerHTML = rows.map(r => `
+            <tr class="hover:bg-stone-50">
+              <td class="p-3 font-bold text-stone-900">${FitLabConst.escapeHtml(r.name)}</td>
+              <td class="p-3 text-center font-mono text-stone-500">${r.lossRatePct}%</td>
+              <td class="p-3 text-right font-mono">${(r.cookedG / 1000).toFixed(2)} kg</td>
+              <td class="p-3 text-right font-mono font-extrabold text-emerald-800">${(r.rawG / 1000).toFixed(2)} kg</td>
+              <td class="p-3 text-right font-mono font-bold text-sky-700">${r.cost.toLocaleString()} đ</td>
+            </tr>
+          `).join('');
+        }
+
+        // Locked periods
+        const lockEl = document.getElementById('lockedPeriodsList');
+        if (db.reconciliationLocks.length === 0) {
+          lockEl.innerHTML = `<div class="text-stone-400 py-4 text-center bg-stone-50 rounded-xl">Chưa có kỳ nào được khóa sổ.</div>`;
+        } else {
+          lockEl.innerHTML = db.reconciliationLocks.map(l => `
+            <div class="p-3 bg-rose-50/70 border border-rose-200 rounded-xl flex justify-between items-center">
+              <div>
+                <div class="font-extrabold text-rose-900"><i class="fa-solid fa-lock mr-1.5"></i>Kỳ ${l.periodKey} (${l.periodType === 'day' ? 'Ngày' : 'Tháng'})</div>
+                <div class="text-[11px] text-rose-700">${l.totalOrders} đơn • Doanh thu: ${l.totalRevenue.toLocaleString()}đ • Khóa bởi ${FitLabConst.escapeHtml(l.lockedBy)}</div>
+              </div>
+              <span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold">Đã khóa</span>
+            </div>
+          `).join('');
+        }
+      },
+
+      lockPeriod(e) {
+        e.preventDefault();
+        const type = document.getElementById('lockType').value;
+        const key = document.getElementById('lockKeyInput').value;
+        const notes = document.getElementById('lockNotes').value.trim();
+        if (!key) return;
+        const res = FitLabStore.lockReconciliationPeriod(type, key, notes, this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        FitLabUI.showToast(`Đã khóa sổ kỳ ${key} thành công!`, 'success');
+        this.render();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => ReportsPage.init());
+  </script>
+</body>
+</html>
