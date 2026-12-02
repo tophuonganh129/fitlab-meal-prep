@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng Nhập & Quản Lý Phiên - FitLab Meal Prep</title>
+  <title>Đăng Nhập - FitLab Meal Prep</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="../../assets/js/fitlab-store.js"></script>
@@ -20,25 +20,25 @@
 
       <div class="relative z-10 space-y-6">
         <a href="../../index.html" class="inline-flex items-center text-xs text-emerald-300 hover:text-white transition font-medium">
-          <i class="fa-solid fa-arrow-left mr-2"></i> Trở về Trang chủ
+          <i class="fa-solid fa-arrow-left mr-2"></i> Trở về Trang chủ FitLab
         </a>
 
         <div class="flex items-center space-x-3.5">
           <div class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-green-400 rounded-2xl flex items-center justify-center text-2xl shadow-lg">🥗</div>
           <div>
             <h1 class="text-xl font-extrabold tracking-tight text-white">FITLAB MEAL PREP</h1>
-            <p class="text-[11px] text-emerald-300 tracking-wider uppercase font-semibold">Cổng Xác Thực & Phân Quyền RBAC</p>
+            <p class="text-[11px] text-emerald-300 tracking-wider uppercase font-semibold">Dinh Dưỡng Thể Hình Cá Nhân Hóa</p>
           </div>
         </div>
 
-        <p class="text-xs text-emerald-100/80 leading-relaxed">
-          Đăng nhập bằng tài khoản được cấp để truy cập đúng phân hệ làm việc: Hội viên, Bếp KDS, Lễ tân Quầy hoặc Quản trị viên.
+        <p class="text-xs text-emerald-100/85 leading-relaxed">
+          Đăng nhập bằng tài khoản Hội viên hoặc Nhân sự FitLab để cập nhật chỉ số InBody, đặt lịch suất ăn tươi hằng ngày hoặc điều phối bếp và quầy Lounge.
         </p>
 
         <!-- Phiên đang hoạt động -->
         <div id="activeSessionBox" class="hidden bg-emerald-900/60 border border-emerald-500/30 p-4 rounded-2xl text-xs space-y-2.5 backdrop-blur-md">
           <div class="flex items-center justify-between text-emerald-200 font-semibold">
-            <span><i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>Phiên đang hoạt động:</span>
+            <span><i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>Bạn đang đăng nhập:</span>
             <span id="sessionRoleBadge" class="bg-emerald-600 px-2 py-0.5 rounded text-[10px] text-white font-bold"></span>
           </div>
           <div class="text-white font-bold text-sm truncate" id="sessionUserName"></div>
@@ -53,25 +53,19 @@
           </div>
         </div>
 
-        <!-- Hộp tra cứu tài khoản thử nghiệm -->
-        <div class="bg-slate-900/60 border border-emerald-500/20 p-4 rounded-2xl text-xs space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-200 flex items-center">
-              <i class="fa-solid fa-id-badge mr-1.5 text-emerald-400"></i> Tài khoản trải nghiệm 4 vai trò
-            </span>
-            <button type="button" onclick="AuthPage.toggleCredentialsDrawer()" class="text-[11px] text-emerald-300 hover:text-white underline font-semibold">
-              Xem danh sách
-            </button>
+        <div class="bg-emerald-900/40 border border-emerald-700/40 p-4 rounded-2xl text-xs space-y-2">
+          <div class="font-bold text-emerald-200 flex items-center">
+            <i class="fa-solid fa-clock mr-2 text-amber-300"></i> Lưu ý đặt suất ăn mỗi ngày
           </div>
-          <p class="text-[11px] text-emerald-200/75 leading-relaxed">
-            Hệ thống kiểm tra chặt chẽ tài khoản, mật khẩu và điều hướng theo đúng vai trò RBAC.
+          <p class="text-[11px] text-emerald-100/75 leading-relaxed">
+            Bếp FitLab tiếp nhận và chốt thực đơn ngày hôm sau vào <b>20:00 mỗi tối</b> để đảm bảo 100% nguyên liệu tươi sạch.
           </p>
         </div>
       </div>
 
       <div class="relative z-10 pt-6 border-t border-emerald-900 text-[11px] text-emerald-300/70 flex justify-between items-center">
-        <span>Bảo mật phiên & Phân quyền RBAC</span>
-        <span class="flex items-center text-emerald-400"><i class="fa-solid fa-shield-halved mr-1"></i> FitLab Security</span>
+        <span>FitLab Fitness &amp; Nutrition Center</span>
+        <span class="flex items-center text-emerald-400"><i class="fa-solid fa-shield-halved mr-1"></i> Bảo mật tài khoản</span>
       </div>
     </div>
 
@@ -87,17 +81,17 @@
               Đăng Ký Hội Viên
             </button>
           </div>
-          <span class="text-[11px] bg-stone-100 text-stone-600 px-2.5 py-1 rounded-full font-medium border border-stone-200">
-            Xác thực 2 lớp logic
+          <span class="text-[11px] bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-semibold border border-emerald-200">
+            Cổng Hội Viên &amp; Nhân Sự
           </span>
         </div>
 
         <!-- Cảnh báo khóa tạm thời khi nhập sai 5 lần -->
         <div id="lockoutBanner" class="hidden mb-4 p-4 bg-rose-950 border border-rose-600 rounded-2xl text-rose-100 text-xs space-y-1">
           <div class="font-bold flex items-center text-sm">
-            <i class="fa-solid fa-shield-halved mr-2 text-rose-400"></i> HỆ THỐNG TẠM KHÓA ĐĂNG NHẬP
+            <i class="fa-solid fa-shield-halved mr-2 text-rose-400"></i> TẠM KHÓA ĐĂNG NHẬP DO NHẬP SAI NHIỀU LẦN
           </div>
-          <div>Bạn đã nhập sai thông tin xác thực 5 lần liên tiếp.</div>
+          <div>Vì lý do bảo mật, tài khoản tạm ngừng xác thực sau 5 lần nhập sai liên tiếp.</div>
           <div class="text-amber-300 font-mono font-bold pt-1">
             Vui lòng thử lại sau: <span id="lockoutTimer">30</span> giây
           </div>
@@ -113,7 +107,7 @@
               <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
                 <i class="fa-regular fa-envelope"></i>
               </span>
-              <input type="text" id="loginAccount" placeholder="Ví dụ: hoivien@fitlab.vn hoặc 0912345678"
+              <input type="text" id="loginAccount" placeholder="Nhập email hoặc số điện thoại của bạn"
                      class="w-full pl-10 pr-3 py-2.5 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none transition">
             </div>
             <div id="loginAccountError" class="text-[11px] text-rose-600 mt-1 hidden font-medium"></div>
@@ -132,7 +126,7 @@
               <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
                 <i class="fa-solid fa-lock"></i>
               </span>
-              <input type="password" id="loginPassword" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
+              <input type="password" id="loginPassword" placeholder="Nhập mật khẩu"
                      class="w-full pl-10 pr-10 py-2.5 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none transition">
               <button type="button" onclick="AuthPage.togglePassword('loginPassword', 'loginPwdIcon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600">
                 <i id="loginPwdIcon" class="fa-regular fa-eye"></i>
@@ -144,7 +138,7 @@
           <div class="flex items-center justify-between text-xs pt-1">
             <label class="flex items-center space-x-2 cursor-pointer select-none">
               <input type="checkbox" id="rememberMe" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
-              <span class="text-stone-600 font-medium">Ghi nhớ phiên làm việc (7 ngày)</span>
+              <span class="text-stone-600 font-medium">Ghi nhớ đăng nhập trên thiết bị này</span>
             </label>
             <span id="attemptCounter" class="text-[11px] text-stone-400"></span>
           </div>
@@ -156,7 +150,7 @@
 
           <button type="submit" id="loginSubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center space-x-2 text-sm">
             <span id="loginSpinner" class="hidden"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
-            <span id="loginBtnText">Đăng Nhập Hệ Thống</span>
+            <span id="loginBtnText">Đăng Nhập</span>
           </button>
         </form>
 
@@ -165,24 +159,24 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1" for="regFullName">Họ và tên <span class="text-rose-500">*</span></label>
-              <input type="text" id="regFullName" placeholder="Trần Minh Đức" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+              <input type="text" id="regFullName" placeholder="Nguyễn Minh Anh" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
               <div id="regFullNameError" class="text-[11px] text-rose-600 mt-1 hidden font-medium"></div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1" for="regGymCard">Mã thẻ tập Gym FitLab</label>
-              <input type="text" id="regGymCard" placeholder="GYM-FIT-XXXX (tùy chọn)" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl font-mono uppercase focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+              <label class="block text-xs font-bold text-stone-700 mb-1" for="regGymCard">Mã thẻ tập FitLab (nếu có)</label>
+              <input type="text" id="regGymCard" placeholder="GYM-FIT-XXXX" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl font-mono uppercase focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1" for="regEmail">Email <span class="text-rose-500">*</span></label>
-              <input type="email" id="regEmail" placeholder="duc.tran@gmail.com" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+              <input type="email" id="regEmail" placeholder="email@gmail.com" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
               <div id="regEmailError" class="text-[11px] text-rose-600 mt-1 hidden font-medium"></div>
             </div>
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1" for="regPhone">Số điện thoại (10 số) <span class="text-rose-500">*</span></label>
-              <input type="tel" id="regPhone" placeholder="0988776655" maxlength="10" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+              <input type="tel" id="regPhone" placeholder="09xxxxxxxx" maxlength="10" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
               <div id="regPhoneError" class="text-[11px] text-rose-600 mt-1 hidden font-medium"></div>
             </div>
           </div>
@@ -210,37 +204,15 @@
             </div>
           </div>
 
-          <div class="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200 text-[11px] text-emerald-900">
-            🌿 Tài khoản mới được cấp quyền <b>Hội viên FitLab</b> kèm gói trải nghiệm 15 suất ăn cá nhân hóa.
-          </div>
-
           <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition text-sm">
-            Đăng Ký & Khởi Tạo Hồ Sơ Hội Viên
+            Đăng Ký Tài Khoản Hội Viên
           </button>
         </form>
       </div>
 
       <div class="mt-6 pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-400 gap-2">
-        <span>FitLab Meal Prep Security & RBAC</span>
-        <span>Hỗ trợ: hotro@fitlab.vn • 1900 8899</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL TRA CỨU TÀI KHOẢN MẪU -->
-  <div id="credentialsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 space-y-4">
-      <div class="flex justify-between items-center border-b border-stone-100 pb-3">
-        <h3 class="font-bold text-stone-900 text-base flex items-center">
-          <i class="fa-solid fa-key text-emerald-600 mr-2"></i>Danh Sách Tài Khoản Kiểm Thử 4 Vai Trò
-        </h3>
-        <button type="button" onclick="AuthPage.toggleCredentialsDrawer()" class="text-stone-400 hover:text-stone-700 p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <div class="space-y-2.5 text-xs max-h-80 overflow-y-auto pr-1" id="credentialsListContainer"></div>
-      <div class="pt-2 border-t border-stone-100 flex justify-end">
-        <button type="button" onclick="AuthPage.toggleCredentialsDrawer()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-bold text-xs">Đóng</button>
+        <span>© 2026 FitLab Fitness &amp; Nutrition</span>
+        <span>Hỗ trợ hội viên: hotro@fitlab.vn • 1900 8899</span>
       </div>
     </div>
   </div>
@@ -253,16 +225,16 @@
         <button type="button" onclick="AuthPage.closeForgotPasswordModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div id="forgotStep1" class="space-y-3">
-        <p class="text-xs text-stone-500">Nhập email hoặc số điện thoại liên kết tài khoản FitLab:</p>
+        <p class="text-xs text-stone-500">Nhập email hoặc số điện thoại đã đăng ký tài khoản FitLab để nhận mã OTP:</p>
         <input type="text" id="forgotInput" placeholder="Email hoặc SĐT đã đăng ký" class="w-full px-3.5 py-2.5 text-sm bg-stone-50 border border-stone-300 rounded-xl">
         <div id="forgotInputError" class="text-[11px] text-rose-600 hidden font-medium"></div>
         <button type="button" onclick="AuthPage.sendForgotOTP()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">Gửi Mã OTP</button>
       </div>
       <div id="forgotStep2" class="space-y-3 hidden">
         <div class="p-3 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl text-xs">
-          Mã OTP xác thực đã được gửi (Mã thử nghiệm: <b>123456</b>).
+          Mã xác thực OTP 6 chữ số đã được gửi tới Email/SĐT của bạn.
         </div>
-        <input type="text" id="otpInput" placeholder="Nhập 6 số (123456)" maxlength="6" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl text-center font-mono tracking-widest font-bold">
+        <input type="text" id="otpInput" placeholder="Nhập mã OTP 6 chữ số" maxlength="6" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl text-center font-mono tracking-widest font-bold">
         <input type="password" id="newPasswordInput" placeholder="Mật khẩu mới (≥ 6 ký tự)" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl">
         <div id="forgotResetError" class="text-[11px] text-rose-600 hidden font-medium"></div>
         <button type="button" onclick="AuthPage.resetPassword()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs">Cập Nhật Mật Khẩu Mới</button>
@@ -280,7 +252,6 @@
 
       init() {
         this.checkExistingSession();
-        this.renderCredentialsList();
         this.checkLockoutState();
       },
 
@@ -299,7 +270,7 @@
       handleLoginSubmit(e) {
         e.preventDefault();
         if (Date.now() < this.lockoutUntil) {
-          FitLabUI.showToast('Hệ thống đang tạm khóa do nhập sai nhiều lần. Vui lòng chờ!', 'error');
+          FitLabUI.showToast('Tài khoản đang tạm khóa do nhập sai nhiều lần. Vui lòng chờ!', 'error');
           return;
         }
 
@@ -349,11 +320,11 @@
           }
 
           this.failedAttempts = 0;
-          FitLabUI.showToast(`Xin chào ${res.session.user.name}! Đang chuyển trang...`, 'success');
+          FitLabUI.showToast(`Xin chào ${res.session.user.name}!`, 'success');
           setTimeout(() => {
             window.location.href = '../../' + res.targetPage;
-          }, 400);
-        }, 350);
+          }, 350);
+        }, 300);
       },
 
       handleRegisterSubmit(e) {
@@ -383,8 +354,7 @@
           this.showFieldError(res.field === 'email' ? 'regEmail' : 'regPhone', res.message);
           return;
         }
-        this.renderCredentialsList();
-        FitLabUI.showToast('Đăng ký hội viên thành công! Vui lòng đăng nhập.', 'success');
+        FitLabUI.showToast('Đăng ký tài khoản hội viên thành công! Vui lòng đăng nhập.', 'success');
         this.switchTab('login');
         document.getElementById('loginAccount').value = res.user.email;
         document.getElementById('loginPassword').value = '';
@@ -401,7 +371,7 @@
           this.showGeneralError('Tài khoản tạm khóa 30 giây do nhập sai quá 5 lần liên tiếp.');
         } else {
           const el = document.getElementById('attemptCounter');
-          el.innerText = `Cảnh báo: Sai ${this.failedAttempts}/${this.maxAttempts} lần`;
+          el.innerText = `Còn ${remaining} lần thử`;
           el.className = 'text-[11px] text-amber-600 font-bold';
           this.showGeneralError(`Thông tin chưa chính xác. Bạn còn ${remaining} lần thử.`);
         }
@@ -442,7 +412,7 @@
         document.getElementById('sessionRoleBadge').innerText = FitLabConst.ROLE_LABELS[s.user.role];
         document.getElementById('sessionUserName').innerText = `${s.user.name} (${s.user.email})`;
         const hours = Math.max(1, Math.round((s.expiresAt - Date.now()) / 3600000));
-        document.getElementById('sessionExpiryText').innerText = `Hiệu lực còn ~${hours} giờ`;
+        document.getElementById('sessionExpiryText').innerText = `Phiên còn hiệu lực ~${hours} giờ`;
       },
 
       resumeSession() {
@@ -472,7 +442,7 @@
         const err = document.getElementById('forgotInputError');
         const user = FitLabStore.getDB().users.find(u => u.email.toLowerCase() === val || u.phone === val);
         if (!user) {
-          err.innerText = 'Không tìm thấy tài khoản khớp với Email/SĐT này.';
+          err.innerText = 'Không tìm thấy tài khoản khớp với Email hoặc SĐT này.';
           err.classList.remove('hidden');
           return;
         }
@@ -485,7 +455,7 @@
         const otp = document.getElementById('otpInput').value.trim();
         const newPwd = document.getElementById('newPasswordInput').value;
         const err = document.getElementById('forgotResetError');
-        if (otp !== '123456') { err.innerText = 'Mã OTP chưa đúng (Mã mẫu: 123456).'; err.classList.remove('hidden'); return; }
+        if (otp.length !== 6) { err.innerText = 'Vui lòng nhập đầy đủ mã OTP 6 chữ số.'; err.classList.remove('hidden'); return; }
         if (newPwd.length < 6) { err.innerText = 'Mật khẩu mới tối thiểu 6 ký tự.'; err.classList.remove('hidden'); return; }
 
         FitLabStore.changePassword(this.currentForgotUser.id, null, newPwd);
@@ -493,39 +463,6 @@
         FitLabUI.showToast('Cập nhật mật khẩu mới thành công! Vui lòng đăng nhập.', 'success');
         document.getElementById('loginAccount').value = this.currentForgotUser.email;
         document.getElementById('loginPassword').value = '';
-      },
-
-      toggleCredentialsDrawer() {
-        document.getElementById('credentialsModal').classList.toggle('hidden');
-      },
-
-      renderCredentialsList() {
-        const users = FitLabStore.getDB().users;
-        document.getElementById('credentialsListContainer').innerHTML = users.map(u => `
-          <div class="p-3 bg-stone-50 hover:bg-emerald-50/50 rounded-2xl border border-stone-200 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-stone-900 flex items-center flex-wrap gap-1.5">
-                <span>${FitLabConst.escapeHtml(u.name)}</span>
-                <span class="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-full font-semibold">${FitLabConst.ROLE_LABELS[u.role]}</span>
-              </div>
-              <div class="text-[11px] text-stone-500 font-mono mt-0.5">
-                Email: <b class="text-stone-800">${FitLabConst.escapeHtml(u.email)}</b> | SĐT: <b>${FitLabConst.escapeHtml(u.phone)}</b>
-              </div>
-              <div class="text-[11px] text-stone-500 font-mono">Mật khẩu mặc định: <span class="bg-amber-100 text-amber-900 px-1.5 rounded font-bold">123456</span></div>
-            </div>
-            <button type="button" onclick="AuthPage.fillLogin('${FitLabConst.escapeHtml(u.email)}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold shrink-0">
-              Điền email →
-            </button>
-          </div>
-        `).join('');
-      },
-
-      fillLogin(email) {
-        this.switchTab('login');
-        document.getElementById('loginAccount').value = email;
-        document.getElementById('loginPassword').value = '123456';
-        this.toggleCredentialsDrawer();
-        FitLabUI.showToast('Đã điền tài khoản mẫu. Nhấn Đăng Nhập để kiểm tra!', 'info');
       },
 
       togglePassword(inputId, iconId) {
@@ -562,7 +499,7 @@
 
       setLoading(loading) {
         document.getElementById('loginSpinner').classList.toggle('hidden', !loading);
-        document.getElementById('loginBtnText').innerText = loading ? 'Đang xác thực...' : 'Đăng Nhập Hệ Thống';
+        document.getElementById('loginBtnText').innerText = loading ? 'Đang xác thực...' : 'Đăng Nhập';
         document.getElementById('loginSubmitBtn').disabled = loading;
       }
     };

@@ -3,264 +3,281 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FitLab Meal Prep - Hệ Thống Dinh Dưỡng Cá Nhân Hóa</title>
+  <title>FitLab Meal Prep - Dinh Dưỡng Thể Hình Cá Nhân Hóa</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="assets/js/fitlab-store.js"></script>
 </head>
-<body class="bg-stone-100 text-stone-800 font-sans min-h-screen flex flex-col justify-between">
+<body class="bg-stone-50 text-stone-800 font-sans min-h-screen flex flex-col">
 
-  <!-- TOP HEADER -->
-  <header class="bg-emerald-950 text-white shadow-lg border-b border-emerald-800">
-    <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
+  <!-- NAVIGATION BAR -->
+  <header class="bg-emerald-950/95 backdrop-blur-md text-white sticky top-0 z-50 border-b border-emerald-900 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center space-x-3">
         <div class="w-10 h-10 bg-gradient-to-tr from-emerald-500 to-green-400 rounded-xl flex items-center justify-center text-xl shadow">🥗</div>
         <div>
-          <h1 class="font-extrabold tracking-tight text-base md:text-lg">FITLAB MEAL PREP</h1>
-          <p class="text-[11px] text-emerald-300 hidden sm:block">Hệ sinh thái Dinh dưỡng Thể thao & Điều phối Bếp Thông minh</p>
+          <span class="font-black tracking-tight text-lg block leading-none">FITLAB MEAL PREP</span>
+          <span class="text-[10px] text-emerald-300 tracking-wider uppercase font-semibold">Fitness & Precision Nutrition</span>
         </div>
-      </div>
+      </a>
 
-      <div class="flex items-center space-x-3 text-xs" id="headerAuthArea">
-        <!-- Render động theo phiên -->
-      </div>
+      <nav class="hidden md:flex items-center space-x-7 text-xs font-semibold text-emerald-100">
+        <a href="#quy-trinh" class="hover:text-white transition">Quy trình dinh dưỡng</a>
+        <a href="#thuc-don" class="hover:text-white transition">Thực đơn hôm nay</a>
+        <a href="#goi-an" class="hover:text-white transition">Gói suất ăn</a>
+        <a href="#lien-he" class="hover:text-white transition">Quầy FitLab Lounge</a>
+      </nav>
+
+      <div class="flex items-center space-x-2.5 text-xs" id="headerAuthArea"></div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="max-w-7xl mx-auto w-full p-4 md:p-8 space-y-8 flex-1">
+  <!-- HERO SECTION -->
+  <section class="bg-gradient-to-br from-emerald-950 via-green-950 to-slate-950 text-white relative overflow-hidden">
+    <div class="absolute -right-24 -top-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -left-24 bottom-0 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- HERO BANNER & LIVE SNAPSHOT -->
-    <section class="bg-gradient-to-br from-emerald-900 via-green-900 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-xl relative overflow-hidden">
-      <div class="absolute -right-12 -top-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div class="lg:col-span-7 space-y-3">
-          <span class="inline-flex items-center space-x-2 bg-emerald-800/80 border border-emerald-600/50 text-emerald-200 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Nền tảng Khép kín: Hội viên • Bếp KDS • Quầy Lounge • Quản trị</span>
-          </span>
-          <h2 class="text-2xl md:text-3xl font-black leading-tight">
-            Dinh dưỡng chuẩn InBody,<br class="hidden sm:block"> Cân chia gram chính xác từng khay ăn
-          </h2>
-          <p class="text-xs md:text-sm text-emerald-100/85 max-w-2xl leading-relaxed">
-            Đồng bộ thời gian thực giữa chỉ số cơ thể hội viên, thực đơn hoán đổi ±5% an toàn dị ứng, quy tắc chốt đơn tươi 20:00 mỗi ngày, trạm điều phối bếp KDS 1-chạm và hệ thống kiểm soát đối soát nguyên liệu.
-          </p>
-          <div class="pt-2 flex flex-wrap gap-3">
-            <a href="modules/1_auth/login.html" class="bg-white text-emerald-950 hover:bg-emerald-50 font-bold px-5 py-2.5 rounded-xl text-xs shadow-lg transition flex items-center space-x-2">
-              <i class="fa-solid fa-right-to-bracket"></i>
-              <span>Đăng Nhập Hệ Thống</span>
-            </a>
-            <button onclick="resetDemo()" class="bg-emerald-800/70 hover:bg-emerald-700 text-emerald-100 border border-emerald-600/50 font-semibold px-4 py-2.5 rounded-xl text-xs transition flex items-center space-x-2">
-              <i class="fa-solid fa-rotate"></i>
-              <span>Khôi phục dữ liệu mẫu</span>
-            </button>
-          </div>
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-20 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center space-x-2 bg-emerald-900/80 border border-emerald-700/60 text-emerald-200 px-3.5 py-1.5 rounded-full text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Bếp Dinh Dưỡng Độc Quyền Tại Trung Tâm Thể Hình FitLab</span>
         </div>
 
-        <!-- THÔNG SỐ VẬN HÀNH TRỰC TIẾP -->
-        <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
-          <div class="bg-black/25 backdrop-blur-sm border border-white/10 p-4 rounded-2xl">
-            <div class="text-emerald-300 text-[11px]">Thực đơn đang phục vụ</div>
-            <div class="text-2xl font-black text-white mt-1" id="statDishes">13 món</div>
-            <div class="text-[10px] text-emerald-200/70 mt-0.5">Đủ công thức gram & hao hụt</div>
-          </div>
-          <div class="bg-black/25 backdrop-blur-sm border border-white/10 p-4 rounded-2xl">
-            <div class="text-amber-300 text-[11px]">Đơn hàng hôm nay</div>
-            <div class="text-2xl font-black text-white mt-1" id="statOrders">0 đơn</div>
-            <div class="text-[10px] text-emerald-200/70 mt-0.5" id="statKdsReady">Sẵn sàng trên KDS</div>
-          </div>
-          <div class="bg-black/25 backdrop-blur-sm border border-white/10 p-4 rounded-2xl">
-            <div class="text-sky-300 text-[11px]">Hội viên đang hoạt động</div>
-            <div class="text-2xl font-black text-white mt-1" id="statMembers">3 hội viên</div>
-            <div class="text-[10px] text-emerald-200/70 mt-0.5">Liên kết thẻ tập FitLab</div>
-          </div>
-          <div class="bg-black/25 backdrop-blur-sm border border-white/10 p-4 rounded-2xl">
-            <div class="text-rose-300 text-[11px]">Chế độ đồng bộ</div>
-            <div class="text-lg font-black text-emerald-400 mt-1" id="statSyncMode">Realtime Live</div>
-            <div class="text-[10px] text-emerald-200/70 mt-0.5">Độ trễ đồng bộ &lt; 1 giây</div>
-          </div>
-        </div>
-      </div>
-    </section>
+        <h1 class="text-3xl md:text-5xl font-black tracking-tight leading-[1.15]">
+          Suất Ăn Chuẩn <span class="text-emerald-400">InBody</span>,<br>
+          Cân Chia Từng Gram Sau Buổi Tập
+        </h1>
 
-    <!-- 4 PHÂN HỆ THEO VAI TRÒ RBAC -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <p class="text-sm md:text-base text-emerald-100/80 max-w-2xl leading-relaxed">
+          Đặt trước bữa ăn theo đúng chỉ số BMR/TDEE và lịch tập của bạn trước <b>20:00 mỗi ngày</b>. Đội ngũ bếp FitLab chế biến tươi mới và trao tận tay khay ăn nóng hổi ngay tại quầy FitLab Lounge.
+        </p>
 
-      <!-- 1. WEB PORTAL HỘI VIÊN -->
-      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 border-t-4 border-t-emerald-600 flex flex-col justify-between space-y-4">
-        <div>
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="text-base font-extrabold text-emerald-900 flex items-center">
-              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2.5">🏋️</span>
-              1. WEB PORTAL - HỘI VIÊN
-            </h3>
-            <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">Mobile-first</span>
-          </div>
-          <ul class="space-y-2 text-xs">
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-emerald-50/60 transition">
-              <span>📊 Dashboard InBody, BMR/TDEE/Macro & Dị ứng</span>
-              <a href="modules/2_member_portal/inbody_allergy.html" class="text-emerald-700 font-bold hover:underline">Mở →</a>
-            </li>
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-emerald-50/60 transition">
-              <span>🥗 Thực đơn cá nhân hóa & Hoán đổi món ±5%</span>
-              <a href="modules/2_member_portal/menu_swap.html" class="text-emerald-700 font-bold hover:underline">Mở →</a>
-            </li>
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-emerald-50/60 transition">
-              <span>📅 Lịch đặt suất ăn theo tuần & Cut-off 20:00</span>
-              <a href="modules/2_member_portal/preorder_calendar.html" class="text-emerald-700 font-bold hover:underline">Mở →</a>
-            </li>
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-emerald-50/60 transition">
-              <span>📱 Tiến độ nấu trực tiếp & Mã QR nhận món</span>
-              <a href="modules/2_member_portal/order_qr_status.html" class="text-emerald-700 font-bold hover:underline">Mở →</a>
-            </li>
-          </ul>
-        </div>
-        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-          <span>Tài khoản mẫu: <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">hoivien@fitlab.vn</code> / <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">123456</code></span>
-        </div>
-      </div>
-
-      <!-- 2. MÀN HÌNH BẾP KDS -->
-      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 border-t-4 border-t-amber-500 flex flex-col justify-between space-y-4">
-        <div>
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="text-base font-extrabold text-amber-800 flex items-center">
-              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mr-2.5">👨‍🍳</span>
-              2. TRẠM ĐIỀU PHỐI BẾP (KDS)
-            </h3>
-            <span class="text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">Tablet / Touch</span>
-          </div>
-          <div class="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-stone-700 space-y-1.5 mb-4">
-            <div>• Gom nhóm suất ăn theo <b>ca & khung giờ nhận</b></div>
-            <div>• Bảng tổng hợp <b>định lượng gram thô / chín</b> của từng mẻ</div>
-            <div>• Nhãn đỏ rực <b>CẢNH BÁO DỊ ỨNG</b> & Nút chuyển trạng thái 1 chạm</div>
-            <div>• Công tắc bật/tắt <b>Tạm hết món trong ngày</b> đồng bộ Portal</div>
-          </div>
-          <a href="modules/3_kitchen_kds/kds_board.html" class="block w-full text-center bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3 rounded-xl text-xs shadow transition">
-            Mở Màn Hình Điều Phối Bếp KDS →
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a href="modules/1_auth/login.html" id="heroPrimaryCta" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl text-sm shadow-lg shadow-emerald-500/20 transition flex items-center space-x-2">
+            <span>Đăng Nhập Hội Viên</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="#thuc-don" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold px-6 py-3.5 rounded-2xl text-sm transition">
+            Xem Thực Đơn Hôm Nay
           </a>
         </div>
-        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-          <span>Tài khoản mẫu: <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">bep@fitlab.vn</code> / <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">123456</code></span>
-        </div>
-      </div>
 
-      <!-- 3. QUẦY FITLAB LOUNGE -->
-      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 border-t-4 border-t-sky-600 flex flex-col justify-between space-y-4">
-        <div>
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="text-base font-extrabold text-sky-900 flex items-center">
-              <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mr-2.5">🛎️</span>
-              3. QUẦY LỄ TÂN FITLAB LOUNGE
-            </h3>
-            <span class="text-[10px] bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full font-bold">Counter POS</span>
+        <div class="pt-4 grid grid-cols-3 gap-4 border-t border-emerald-900/80 max-w-lg text-xs">
+          <div>
+            <div class="text-xl font-black text-amber-300">±5%</div>
+            <div class="text-emerald-200/75">Đổi món chuẩn Macro</div>
           </div>
-          <ul class="space-y-2 text-xs">
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-sky-50/60 transition">
-              <span>🔍 Danh sách chờ bàn giao, Quét QR/PIN & Xử lý No-show</span>
-              <a href="modules/4_counter_lounge/handover_scan.html" class="text-sky-700 font-bold hover:underline">Mở →</a>
-            </li>
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-sky-50/60 transition">
-              <span>💳 Bán gói suất ăn & Liên kết thẻ tập tại quầy</span>
-              <a href="modules/4_counter_lounge/package_topup.html" class="text-sky-700 font-bold hover:underline">Mở →</a>
-            </li>
-          </ul>
-        </div>
-        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-          <span>Tài khoản mẫu: <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">quay@fitlab.vn</code> / <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">123456</code></span>
-        </div>
-      </div>
-
-      <!-- 4. WEB ADMIN & CHUYÊN GIA DINH DƯỠNG -->
-      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 border-t-4 border-t-purple-600 flex flex-col justify-between space-y-4">
-        <div>
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="text-base font-extrabold text-purple-900 flex items-center">
-              <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mr-2.5">⚙️</span>
-              4. WEB ADMIN & DINH DƯỠNG
-            </h3>
-            <span class="text-[10px] bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full font-bold">Backoffice</span>
+          <div>
+            <div class="text-xl font-black text-emerald-400">100%</div>
+            <div class="text-emerald-200/75">Nguyên liệu tươi mỗi ngày</div>
           </div>
-          <ul class="space-y-2 text-xs">
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-purple-50/60 transition">
-              <span>🍲 CRUD Thực đơn, Định lượng gram & % Hao hụt</span>
-              <a href="modules/5_admin_system/dish_recipe.html" class="text-purple-700 font-bold hover:underline">Mở →</a>
-            </li>
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-purple-50/60 transition">
-              <span>⚖️ Cấu hình hệ số PAL & Tỷ lệ Macro theo mục tiêu</span>
-              <a href="modules/5_admin_system/macro_config.html" class="text-purple-700 font-bold hover:underline">Mở →</a>
-            </li>
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-purple-50/60 transition">
-              <span>📈 Báo cáo tiêu hao nguyên liệu, Doanh thu & Khóa kỳ</span>
-              <a href="modules/5_admin_system/reports_lock.html" class="text-purple-700 font-bold hover:underline">Mở →</a>
-            </li>
-            <li class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl hover:bg-purple-50/60 transition">
-              <span>🛡️ Quản lý Tài khoản, RBAC & Nhật ký Audit Log</span>
-              <a href="modules/5_admin_system/user_rbac_audit.html" class="text-purple-700 font-bold hover:underline">Mở →</a>
-            </li>
-          </ul>
-        </div>
-        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-          <span>Tài khoản mẫu: <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">admin@fitlab.vn</code> / <code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">123456</code></span>
+          <div>
+            <div class="text-xl font-black text-sky-300">20:00</div>
+            <div class="text-emerald-200/75">Chốt đơn tươi hằng ngày</div>
+          </div>
         </div>
       </div>
 
-    </section>
+      <!-- HIGHLIGHT CARD: QUẦY PHỤC VỤ TRỰC TIẾP -->
+      <div class="lg:col-span-5">
+        <div class="bg-white/5 backdrop-blur-md border border-white/15 rounded-3xl p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Khung Giờ Phục Vụ Tại Lounge</span>
+            <span class="bg-emerald-500/20 text-emerald-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Đang hoạt động</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex justify-between items-center p-3 bg-white/5 rounded-2xl border border-white/10">
+              <div><b class="text-white">Ca Trưa Phục Hồi</b><div class="text-emerald-200/70">Dùng tại Lounge hoặc mang đi</div></div>
+              <span class="font-mono font-bold text-amber-300">11:30 - 12:30</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-emerald-500/15 rounded-2xl border border-emerald-400/30">
+              <div><b class="text-white">Ca Cao Điểm Chiều 1</b><div class="text-emerald-200/80">Khuyên dùng sau giờ tập</div></div>
+              <span class="font-mono font-bold text-amber-300">17:00 - 18:00</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-emerald-500/15 rounded-2xl border border-emerald-400/30">
+              <div><b class="text-white">Ca Cao Điểm Chiều 2</b><div class="text-emerald-200/80">Khuyên dùng sau giờ tập</div></div>
+              <span class="font-mono font-bold text-amber-300">18:00 - 19:00</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-white/5 rounded-2xl border border-white/10">
+              <div><b class="text-white">Ca Tối Muộn</b><div class="text-emerald-200/70">Giữ ấm khay tại quầy</div></div>
+              <span class="font-mono font-bold text-amber-300">19:00 - 20:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  </main>
+  <!-- QUY TRÌNH 3 BƯỚC -->
+  <section id="quy-trinh" class="max-w-7xl mx-auto w-full px-4 md:px-6 py-12 space-y-6">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">Trải Nghiệm Dinh Dưỡng Khép Kín</span>
+      <h2 class="text-2xl md:text-3xl font-black text-stone-900">Cá Nhân Hóa Từ Phòng Tập Đến Bàn Ăn</h2>
+    </div>
 
-  <footer class="bg-white border-t border-stone-200 py-4 text-center text-xs text-stone-500">
-    FitLab Meal Prep Platform — Hệ thống quản lý suất ăn dinh dưỡng thể hình đồng bộ thời gian thực
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-black">1</div>
+        <h3 class="font-extrabold text-base text-stone-900">Đo InBody & Loại Trừ Dị Ứng</h3>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Cập nhật cân nặng, % mỡ, khối cơ và tiền sử dị ứng. Hệ thống tự động tính BMR, TDEE và định lượng gram Đạm – Tinh bột – Béo phù hợp mục tiêu Tăng cơ / Giảm mỡ.
+        </p>
+      </div>
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-black">2</div>
+        <h3 class="font-extrabold text-base text-stone-900">Chọn Thực Đơn & Đặt Trước 20:00</h3>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Tự do hoán đổi các món ăn tương đương trong biên độ ±5% Calo mà vẫn an toàn dị ứng. Đặt lịch theo tuần và chọn đúng khung giờ kết thúc buổi tập.
+        </p>
+      </div>
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl font-black">3</div>
+        <h3 class="font-extrabold text-base text-stone-900">Nhận Khay Nóng Bằng Mã QR</h3>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Theo dõi trực tiếp tiến độ bếp chế biến trên điện thoại. Ngay khi tập xong, đưa mã QR hoặc thẻ hội viên tại quầy FitLab Lounge để nhận suất ăn tức thì.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- THỰC ĐƠN ĐANG PHỤC VỤ -->
+  <section id="thuc-don" class="bg-white border-y border-stone-200 py-12">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 space-y-6">
+      <div class="flex flex-wrap justify-between items-end gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">Thực Đơn Chuyên Biệt</span>
+          <h2 class="text-2xl font-black text-stone-900 mt-1">Các Món Dinh Dưỡng Phục Vụ Hôm Nay</h2>
+        </div>
+        <a href="modules/1_auth/login.html" class="text-xs font-bold text-emerald-700 hover:underline flex items-center">
+          <span>Đăng nhập để xem gợi ý khớp InBody của bạn</span>
+          <i class="fa-solid fa-arrow-right ml-1.5"></i>
+        </a>
+      </div>
+
+      <div id="publicMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- GÓI SUẤT ĂN HỘI VIÊN -->
+  <section id="goi-an" class="max-w-7xl mx-auto w-full px-4 md:px-6 py-12 space-y-6">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">Gói Thành Viên FitLab</span>
+      <h2 class="text-2xl font-black text-stone-900">Lựa Chọn Gói Suất Ăn Đồng Hành Luyện Tập</h2>
+      <p class="text-xs text-stone-500">Đăng ký trực tiếp tại Quầy Lễ tân FitLab Lounge và liên kết ngay với thẻ tập gym của bạn.</p>
+    </div>
+
+    <div id="publicPackagesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="lien-he" class="bg-slate-950 text-slate-300 mt-auto border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
+      <div class="space-y-2.5">
+        <div class="flex items-center space-x-2 text-white font-extrabold text-base">
+          <span>🥗</span><span>FITLAB MEAL PREP</span>
+        </div>
+        <p class="text-slate-400 leading-relaxed">
+          Hệ thống bếp dinh dưỡng thể hình trực thuộc Trung tâm Thể hình FitLab. Cam kết định lượng chuẩn xác, tươi ngon mỗi ngày.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-white font-bold uppercase tracking-wider">Quầy FitLab Lounge</div>
+        <p class="text-slate-400">Tầng 2, Khu vực Lounge Trung tâm FitLab Fitness</p>
+        <p class="text-slate-400">Giờ phục vụ: 06:00 – 22:00 (Thứ 2 – Chủ nhật)</p>
+        <p class="text-slate-400">Hotline hỗ trợ: <b class="text-white">1900 8899</b> • hotro@fitlab.vn</p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-white font-bold uppercase tracking-wider">Cổng Truy Cập Hệ Thống</div>
+        <div class="flex flex-col space-y-1.5">
+          <a href="modules/1_auth/login.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">→ Cổng Đăng nhập Hội viên</a>
+          <a href="modules/1_auth/login.html" class="text-slate-400 hover:text-white">→ Cổng Vận hành Nội bộ (Bếp KDS / Quầy Lounge / Quản trị)</a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-slate-900 py-4 text-center text-[11px] text-slate-500">
+      © 2026 FitLab Fitness &amp; Precision Nutrition. Bảo lưu mọi quyền.
+    </div>
   </footer>
 
   <script>
-    function renderHub() {
+    function renderPublicHome() {
       const db = FitLabStore.getDB();
       const session = FitLabStore.getSession();
-      const today = FitLabConst.todayStr(0);
 
-      document.getElementById('statDishes').innerText = `${db.dishes.length} món`;
-      const todayOrders = db.orders.filter(o => o.date === today && o.status !== 'CANCELLED');
-      const alertCount = todayOrders.filter(o => o.allergens && o.allergens.length > 0).length;
-      document.getElementById('statOrders').innerText = `${todayOrders.length} đơn`;
-      document.getElementById('statKdsReady').innerText = `${alertCount} đơn có cảnh báo dị ứng đỏ`;
-      document.getElementById('statMembers').innerText = `${db.users.filter(u => u.role === 'member').length} hội viên`;
-      document.getElementById('statSyncMode').innerText = FitLabStore.isServerMode ? 'WebSocket Server' : 'BroadcastChannel Live';
-
+      // Header auth area
       const authArea = document.getElementById('headerAuthArea');
+      const heroCta = document.getElementById('heroPrimaryCta');
       if (session && session.user) {
-        const home = FitLabConst.ROLE_HOME[session.user.role] || 'index.html';
+        const home = FitLabConst.ROLE_HOME[session.user.role] || 'modules/1_auth/login.html';
         authArea.innerHTML = `
-          <div class="hidden sm:block text-right">
-            <div class="font-bold text-white">${FitLabConst.escapeHtml(session.user.name)}</div>
-            <div class="text-[10px] text-emerald-300">${FitLabConst.ROLE_LABELS[session.user.role]}</div>
-          </div>
-          <a href="${home}" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl transition">
-            Vào không gian làm việc →
+          <span class="hidden sm:inline text-emerald-200 font-semibold">${FitLabConst.escapeHtml(session.user.name)}</span>
+          <a href="${home}" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl transition shadow">
+            Vào Trang Cá Nhân →
           </a>
-          <button onclick="FitLabStore.logout(); renderHub();" class="bg-emerald-900 hover:bg-rose-700 text-emerald-200 hover:text-white px-3 py-2 rounded-xl transition">
+          <button onclick="FitLabStore.logout(); renderPublicHome();" class="bg-emerald-900 hover:bg-rose-700 text-emerald-200 hover:text-white px-3 py-2 rounded-xl transition">
             Đăng xuất
           </button>
         `;
+        if (heroCta) {
+          heroCta.href = home;
+          heroCta.querySelector('span').innerText = 'Mở Không Gian Làm Việc';
+        }
       } else {
         authArea.innerHTML = `
-          <a href="modules/1_auth/login.html" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl transition shadow">
-            <i class="fa-solid fa-lock mr-1.5"></i>Đăng nhập
+          <a href="modules/1_auth/login.html" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl transition shadow">
+            Đăng Nhập
           </a>
         `;
       }
-    }
 
-    function resetDemo() {
-      FitLabStore.resetDemoData();
-      FitLabStore.logout();
-      renderHub();
-      alert('Đã khôi phục toàn bộ dữ liệu mẫu ban đầu (4 tài khoản, 13 món ăn, 8 đơn đặt mẫu).');
+      // Public menu showcase (exclude out-of-stock dishes)
+      const activeDishes = db.dishes.filter(d => !d.isOutOfStock).slice(0, 8);
+      document.getElementById('publicMenuGrid').innerHTML = activeDishes.map(d => `
+        <div class="bg-stone-50 rounded-2xl border border-stone-200 p-4 flex flex-col justify-between space-y-3 hover:border-emerald-400 transition">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-2xl">${d.emoji || '🍽️'}</span>
+              <span class="text-[10px] font-bold bg-white border border-stone-200 text-stone-600 px-2.5 py-0.5 rounded-full">${FitLabConst.escapeHtml(d.category)}</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-stone-900 leading-snug">${FitLabConst.escapeHtml(d.name)}</h3>
+            <p class="text-[11px] text-stone-500 mt-1 line-clamp-2">${FitLabConst.escapeHtml(d.description)}</p>
+          </div>
+          <div class="pt-2 border-t border-stone-200/70 grid grid-cols-4 gap-1 text-center text-[11px] font-mono">
+            <div><span class="text-[9px] text-stone-400 block">Calo</span><b>${d.calories}</b></div>
+            <div><span class="text-[9px] text-stone-400 block">Đạm</span><b class="text-blue-700">${d.protein}g</b></div>
+            <div><span class="text-[9px] text-stone-400 block">Carb</span><b class="text-amber-700">${d.carb}g</b></div>
+            <div><span class="text-[9px] text-stone-400 block">Béo</span><b class="text-rose-700">${d.fat}g</b></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Public packages
+      document.getElementById('publicPackagesGrid').innerHTML = db.packages.map((p, idx) => `
+        <div class="bg-white rounded-3xl border ${idx === 1 ? 'border-2 border-emerald-600 shadow-lg relative' : 'border-stone-200 shadow-sm'} p-6 flex flex-col justify-between space-y-4">
+          ${idx === 1 ? '<span class="absolute -top-3 right-6 bg-emerald-600 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase">Phổ biến nhất</span>' : ''}
+          <div>
+            <h3 class="font-extrabold text-base text-stone-900">${FitLabConst.escapeHtml(p.name)}</h3>
+            <div class="text-3xl font-black text-emerald-700 mt-2 font-mono">${p.price.toLocaleString()} <span class="text-sm font-bold text-stone-500">VNĐ</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-stone-600">
+              <li>✓ Bao gồm <b>${p.credits} suất ăn</b> cá nhân hóa</li>
+              <li>✓ Thời hạn sử dụng <b>${p.days} ngày</b></li>
+              <li>✓ Tùy chọn ăn tại Lounge hoặc mang về</li>
+              <li>✓ Miễn phí hoán đổi món ±5% không giới hạn</li>
+            </ul>
+          </div>
+          <a href="modules/1_auth/login.html" class="block w-full text-center py-3 rounded-xl font-bold text-xs transition ${idx === 1 ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-800'}">
+            Đăng Ký Tại Quầy Lounge / Portal
+          </a>
+        </div>
+      `).join('');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderHub();
-      FitLabStore.subscribe(renderHub);
+      renderPublicHome();
+      FitLabStore.subscribe(renderPublicHome);
     });
   </script>
 </body>
