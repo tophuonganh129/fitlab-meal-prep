@@ -163,6 +163,9 @@
                 : `ĐƠN #${payload.order.id} VỪA ĐỔI MÓN!`,
               'warning'
             );
+          } else if (eventName === 'inbody') {
+            this.playAlertSound();
+            FitLabUI.showToast('Hội viên vừa cập nhật hồ sơ dị ứng mới!', 'warning');
           }
           this.render();
         });
@@ -252,8 +255,11 @@
       renderOrderCard(order, db) {
         const meta = FitLabConst.ORDER_STATUS_META[order.status] || { label: order.status, kdsClass: 'bg-slate-700' };
         const ings = FitLabStore.getOrderIngredients(order, db);
-        const hasAllergy = order.allergens && order.allergens.length > 0;
-        const allergenNames = (order.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+        const member = db.users.find(u => u.id === order.userId);
+        const activeAllergens = member ? (member.allergens || []) : (order.allergens || []);
+        const activeAllergyNotes = (member && member.allergyNotes !== undefined ? member.allergyNotes : (order.allergyNotes || '')).trim();
+        const hasAllergy = activeAllergens.length > 0 || activeAllergyNotes.length > 0;
+        const allergenNames = activeAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
         const isFlashing = this.flashOrderId === order.id;
 
         // Next action button based on status: PENDING -> COOKING -> COOKED -> READY
@@ -314,8 +320,11 @@
               <div class="bg-red-700 border-2 border-red-400 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center space-x-2.5 shadow-lg">
                 <i class="fa-solid fa-triangle-exclamation text-amber-300 text-base"></i>
                 <div>
-                  <span>CẢNH BÁO DỊ ỨNG: LOẠI TRỪ ${FitLabConst.escapeHtml(allergenNames.join(', ').toUpperCase())}</span>
-                  ${order.allergyNotes ? `<div class="text-[11px] font-semibold text-red-100 mt-0.5">${FitLabConst.escapeHtml(order.allergyNotes)}</div>` : ''}
+                  ${allergenNames.length > 0
+                    ? `<span>CẢNH BÁO DỊ ỨNG: LOẠI TRỪ ${FitLabConst.escapeHtml(allergenNames.join(', ').toUpperCase())}</span>`
+                    : `<span>CẢNH BÁO DỊ ỨNG KHÁC:</span>`
+                  }
+                  ${activeAllergyNotes ? `<div class="text-[11px] font-semibold text-amber-200 mt-0.5">${allergenNames.length > 0 ? 'Dị ứng khác: ' : ''}${FitLabConst.escapeHtml(activeAllergyNotes)}</div>` : ''}
                 </div>
               </div>
             ` : ''}

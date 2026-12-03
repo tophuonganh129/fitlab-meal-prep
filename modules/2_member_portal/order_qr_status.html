@@ -274,9 +274,13 @@
         `).join('');
 
         const allergyBox = document.getElementById('detailAllergyAlert');
-        if (order.allergens && order.allergens.length > 0) {
-          const names = order.allergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
-          document.getElementById('detailAllergyText').innerText = `LƯU Ý DỊ ỨNG: ${names.join(', ')} ${order.allergyNotes ? '(' + order.allergyNotes + ')' : ''}`;
+        const member = db.users.find(u => u.id === order.userId);
+        const activeAllergens = member ? (member.allergens || []) : (order.allergens || []);
+        const activeNotes = (member && member.allergyNotes !== undefined ? member.allergyNotes : (order.allergyNotes || '')).trim();
+        if (activeAllergens.length > 0 || activeNotes) {
+          const names = activeAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+          const allText = [...names, ...(activeNotes ? [`Khác: ${activeNotes}`] : [])].join(', ');
+          document.getElementById('detailAllergyText').innerText = `LƯU Ý DỊ ỨNG: ${allText}`;
           allergyBox.classList.remove('hidden');
         } else {
           allergyBox.classList.add('hidden');

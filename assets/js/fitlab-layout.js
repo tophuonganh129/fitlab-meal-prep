@@ -102,9 +102,9 @@
       const root = getRootPrefix();
       const links = [
         { id: 'inbody', href: 'inbody_allergy.html', icon: 'fa-heart-pulse', label: 'Dashboard & InBody' },
-        { id: 'swap', href: 'menu_swap.html', icon: 'fa-utensils', label: 'Thực đơn & Đổi món ±5%' },
-        { id: 'calendar', href: 'preorder_calendar.html', icon: 'fa-calendar-days', label: 'Đặt lịch (Cut-off 20h)' },
-        { id: 'qr', href: 'order_qr_status.html', icon: 'fa-qrcode', label: 'Mã QR & Tiến độ' }
+        { id: 'swap', href: 'menu_swap.html', icon: 'fa-utensils', label: 'Thực đơn & Đổi món' },
+        { id: 'calendar', href: 'preorder_calendar.html', icon: 'fa-calendar-days', label: 'Đặt lịch' },
+        { id: 'qr', href: 'order_qr_status.html', icon: 'fa-qrcode', label: 'Tiến độ' }
       ];
 
       const navHtml = `

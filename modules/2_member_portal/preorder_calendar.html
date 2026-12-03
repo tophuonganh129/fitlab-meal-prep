@@ -215,9 +215,11 @@
         document.getElementById('pkgGymCardText').innerText = u.gymCardCode || '';
 
         const banner = document.getElementById('sumAllergyBanner');
-        if (u.allergens && u.allergens.length > 0) {
-          const names = u.allergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
-          banner.innerText = `⚠️ Cảnh báo gửi Bếp KDS: Dị ứng ${names.join(', ')}`;
+        const names = (u.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+        const otherNote = (u.allergyNotes || '').trim();
+        const parts = [...names, ...(otherNote ? [`Khác: ${otherNote}`] : [])];
+        if (parts.length > 0) {
+          banner.innerText = `⚠️ Cảnh báo gửi Bếp KDS: Dị ứng ${parts.join(', ')}`;
           banner.classList.remove('hidden');
         } else {
           banner.classList.add('hidden');

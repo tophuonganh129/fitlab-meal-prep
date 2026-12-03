@@ -146,7 +146,7 @@
         gender: 'male',
         age: 26,
         allergens: ['peanut', 'seafood'],
-        allergyNotes: 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ',
+        allergyNotes: '',
         packageName: 'Gói Fit Pro 30 Suất',
         remainingCredits: 18,
         totalCredits: 30,
@@ -532,10 +532,26 @@
             this._notifyListeners('sync', {});
           }
         });
+        window.addEventListener('focus', () => {
+          this._notifyListeners('sync', {});
+        });
       }
 
       this.ensureInitialized();
+      this._lastRawDB = localStorage.getItem(STORAGE_KEY) || '';
+      this._startSyncWatcher();
       this._tryConnectBackend();
+    }
+
+    _startSyncWatcher() {
+      if (typeof window === 'undefined') return;
+      setInterval(() => {
+        const currentRaw = localStorage.getItem(STORAGE_KEY) || '';
+        if (currentRaw && currentRaw !== this._lastRawDB) {
+          this._lastRawDB = currentRaw;
+          this._notifyListeners('sync', {});
+        }
+      }, 700);
     }
 
     ensureInitialized() {
@@ -565,7 +581,9 @@
     }
 
     saveDB(db, eventName = 'sync', payload = {}) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      const serialized = JSON.stringify(db);
+      this._lastRawDB = serialized;
+      localStorage.setItem(STORAGE_KEY, serialized);
       if (this.channel) {
         this.channel.postMessage({ type: 'DB_UPDATED', event: eventName, payload });
       }
@@ -637,8 +655,16 @@
     // ==================== AUTH & SESSION (R01-R05) ====================
     getSession() {
       try {
-        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        let rawSession = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(SESSION_KEY) : null;
+        if (!rawSession) {
+          rawSession = localStorage.getItem(SESSION_KEY);
+          if (rawSession && typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(SESSION_KEY, rawSession);
+          }
+        }
+        const s = JSON.parse(rawSession || 'null');
         if (!s || !s.expiresAt || Date.now() > s.expiresAt) {
+          if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(SESSION_KEY);
           localStorage.removeItem(SESSION_KEY);
           return null;
         }
@@ -646,6 +672,7 @@
         const db = this.getDB();
         const freshUser = db.users.find(u => u.id === s.user.id);
         if (!freshUser || freshUser.status === 'locked') {
+          if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(SESSION_KEY);
           localStorage.removeItem(SESSION_KEY);
           return null;
         }
@@ -676,7 +703,11 @@
         createdAt: Date.now(),
         expiresAt: Date.now() + duration
       };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      const serializedSession = JSON.stringify(session);
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(SESSION_KEY, serializedSession);
+      }
+      localStorage.setItem(SESSION_KEY, serializedSession);
       this._addAudit(db, user, 'LOGIN', user.email, `Đăng nhập thành công vào vai trò ${ROLE_LABELS[user.role]}`);
       this.saveDB(db, 'auth', {});
       return { ok: true, session, targetPage: ROLE_HOME[user.role] };
@@ -723,6 +754,7 @@
     }
 
     logout() {
+      if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_KEY);
     }
 
@@ -832,11 +864,47 @@
       user.gender = record.gender || user.gender;
       user.age = parseInt(record.age, 10) || user.age;
       user.allergens = Array.isArray(allergens) ? allergens : [];
-      user.allergyNotes = allergyNotes || '';
+      user.allergyNotes = (allergyNotes || '').trim();
 
-      this._addAudit(db, user, 'UPDATE_INBODY', user.memberCode, `Cập nhật InBody (${newEntry.weight}kg, ${newEntry.bodyFat}% mỡ, mục tiêu ${newEntry.goal}) & Dị ứng: ${user.allergens.join(', ') || 'Không'}`);
+      // Đồng bộ tức thì danh sách dị ứng & dị ứng khác sang các đơn hàng chưa hoàn tất để Bếp KDS hiển thị ngay
+      db.orders.forEach(o => {
+        if (o.userId === userId && ['PENDING', 'COOKING', 'COOKED', 'READY'].includes(o.status)) {
+          o.allergens = [...user.allergens];
+          o.allergyNotes = user.allergyNotes;
+        }
+      });
+
+      const allergyLogParts = [
+        user.allergens.length ? user.allergens.join(', ') : '',
+        user.allergyNotes ? `Khác: ${user.allergyNotes}` : ''
+      ].filter(Boolean);
+      this._addAudit(db, user, 'UPDATE_INBODY', user.memberCode, `Cập nhật InBody (${newEntry.weight}kg, ${newEntry.bodyFat}% mỡ, mục tiêu ${newEntry.goal}) & Dị ứng: ${allergyLogParts.join(' | ') || 'Không'}`);
       this.saveDB(db, 'inbody', { userId });
-      return { ok: true, entry: newEntry };
+      return { ok: true, entry: newEntry, user };
+    }
+
+    updateMemberAllergies(userId, allergens, allergyNotes) {
+      const db = this.getDB();
+      const user = db.users.find(u => u.id === userId);
+      if (!user) return { ok: false, message: 'Không tìm thấy hội viên.' };
+
+      user.allergens = Array.isArray(allergens) ? allergens : [];
+      user.allergyNotes = (allergyNotes || '').trim();
+
+      db.orders.forEach(o => {
+        if (o.userId === userId && ['PENDING', 'COOKING', 'COOKED', 'READY'].includes(o.status)) {
+          o.allergens = [...user.allergens];
+          o.allergyNotes = user.allergyNotes;
+        }
+      });
+
+      const allergyLogParts = [
+        user.allergens.length ? user.allergens.join(', ') : '',
+        user.allergyNotes ? `Khác: ${user.allergyNotes}` : ''
+      ].filter(Boolean);
+      this._addAudit(db, user, 'UPDATE_ALLERGY', user.memberCode, `Cập nhật hồ sơ dị ứng: ${allergyLogParts.join(' | ') || 'Không có'}`);
+      this.saveDB(db, 'inbody', { userId });
+      return { ok: true, user };
     }
 
     // ==================== MENU & ±5% SWAP (R13-R14, R20) ====================

@@ -152,7 +152,10 @@
 
         container.innerHTML = targetList.map(o => {
           const meta = FitLabConst.ORDER_STATUS_META[o.status] || { label: o.status, badgeClass: 'bg-stone-200' };
-          const hasAllergy = o.allergens && o.allergens.length > 0;
+          const member = db.users.find(u => u.id === o.userId);
+          const activeAllergens = member ? (member.allergens || []) : (o.allergens || []);
+          const activeNotes = (member && member.allergyNotes !== undefined ? member.allergyNotes : (o.allergyNotes || '')).trim();
+          const hasAllergy = activeAllergens.length > 0 || activeNotes.length > 0;
           const otherShifts = FitLabConst.SHIFTS.filter(s => s.id !== o.shift);
           return `
             <div class="p-4 bg-stone-50 rounded-2xl border ${hasAllergy ? 'border-rose-300' : 'border-stone-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -218,7 +221,13 @@
 
         const prioritized = matches.find(m => m.status === 'READY') || matches[0];
         const meta = FitLabConst.ORDER_STATUS_META[prioritized.status];
-        const algNames = (prioritized.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+        const member = db.users.find(u => u.id === prioritized.userId);
+        const activeAllergens = member ? (member.allergens || []) : (prioritized.allergens || []);
+        const activeNotes = (member && member.allergyNotes !== undefined ? member.allergyNotes : (prioritized.allergyNotes || '')).trim();
+        const algNames = [
+          ...activeAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c),
+          ...(activeNotes ? [`Khác: ${activeNotes}`] : [])
+        ];
         box.className = 'p-4 rounded-2xl border-2 border-sky-500 bg-sky-50/50 space-y-3 text-xs';
         box.innerHTML = `
           <div class="flex justify-between items-center">

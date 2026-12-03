@@ -20,7 +20,6 @@
       <div class="bg-gradient-to-br from-emerald-900 to-green-950 text-white p-5 rounded-2xl shadow-md">
         <div class="text-[11px] text-emerald-300 font-semibold uppercase">Mục tiêu Năng lượng / Ngày</div>
         <div class="text-3xl font-black text-amber-300 mt-1" id="dashTargetCal">0</div>
-        <div class="text-[11px] text-emerald-200 mt-1" id="dashPerMealCal">~0 kcal / bữa (3 bữa/ngày)</div>
       </div>
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
         <div class="text-[11px] text-stone-400 font-semibold uppercase">Chỉ số Chuyển hóa (BMR / TDEE)</div>
@@ -50,11 +49,7 @@
               <i class="fa-solid fa-heart-pulse text-emerald-600 mr-2"></i>
               Cập Nhật Chỉ Số InBody & Khai Báo Dị Ứng
             </h1>
-            <p class="text-xs text-stone-500 mt-0.5">Hệ thống tự động quy đổi ra gram Đạm – Tinh bột – Béo cho từng bữa ăn.</p>
           </div>
-          <span class="text-[11px] bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full font-bold border border-emerald-200">
-            Đồng bộ KDS Bếp
-          </span>
         </div>
 
         <form id="inbodyForm" onsubmit="InBodyPage.save(event)" class="space-y-4">
@@ -113,15 +108,26 @@
                 <i class="fa-solid fa-triangle-exclamation mr-1.5 text-rose-500"></i>
                 Khai báo tiền sử dị ứng thực phẩm
               </h2>
-              <span class="text-[11px] text-stone-400">Tự động lọc món & cảnh báo đỏ tại Bếp</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" id="allergensGrid">
               <!-- Render từ danh mục chuẩn -->
             </div>
 
-            <input type="text" id="allergyNotes" placeholder="Ghi chú dị ứng / thành phần cần kiêng thêm (vd: không hành, ít cay)..."
-                   class="w-full text-xs p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-400 focus:outline-none">
+            <div class="space-y-1">
+              <label for="allergyNotes" class="block text-xs font-bold text-stone-600">Khác (nhập dị ứng ngoài 6 mục trên)</label>
+              <input type="text" id="allergyNotes" lang="vi" spellcheck="true" oninput="InBodyPage.checkOtherAllergySpelling()"
+                     placeholder="Ví dụ: Mè, nấm, hành tây, tiêu đen..."
+                     class="w-full text-xs p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-400 focus:outline-none">
+              <div id="allergySpellError" class="hidden text-[11px] text-rose-600 font-semibold flex items-center gap-1.5"></div>
+            </div>
+
+            <div id="savedAllergyBox" class="p-3 bg-stone-50 border border-stone-200 rounded-xl text-xs space-y-1.5">
+              <div class="font-bold text-stone-700 flex items-center justify-between">
+                <span><i class="fa-solid fa-bookmark text-emerald-600 mr-1.5"></i>Dị ứng đã lưu trong hồ sơ:</span>
+              </div>
+              <div id="savedAllergyTags" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
 
           <div class="pt-2 flex flex-col sm:flex-row gap-3">
@@ -147,7 +153,6 @@
               <i class="fa-solid fa-chart-pie text-emerald-600 mr-2"></i>
               Phân Bổ Macro (Ngày & Từng Bữa)
             </h3>
-            <span class="text-[11px] text-stone-400" id="macroSplitRatio">--% P / --% C / --% F</span>
           </div>
 
           <div class="space-y-3 text-xs">
@@ -159,7 +164,6 @@
               <div class="w-full bg-blue-200 rounded-full h-1.5 overflow-hidden">
                 <div id="barProtein" class="bg-blue-600 h-1.5 rounded-full" style="width: 30%"></div>
               </div>
-              <div class="text-[11px] text-blue-700 mt-1 font-semibold" id="macroProteinMeal">Mỗi bữa ăn: ~0 g</div>
             </div>
 
             <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
@@ -170,7 +174,6 @@
               <div class="w-full bg-amber-200 rounded-full h-1.5 overflow-hidden">
                 <div id="barCarb" class="bg-amber-500 h-1.5 rounded-full" style="width: 45%"></div>
               </div>
-              <div class="text-[11px] text-amber-800 mt-1 font-semibold" id="macroCarbMeal">Mỗi bữa ăn: ~0 g</div>
             </div>
 
             <div class="bg-rose-50/70 p-3 rounded-xl border border-rose-200">
@@ -181,7 +184,6 @@
               <div class="w-full bg-rose-200 rounded-full h-1.5 overflow-hidden">
                 <div id="barFat" class="bg-rose-500 h-1.5 rounded-full" style="width: 25%"></div>
               </div>
-              <div class="text-[11px] text-rose-700 mt-1 font-semibold" id="macroFatMeal">Mỗi bữa ăn: ~0 g</div>
             </div>
           </div>
         </div>
@@ -231,6 +233,7 @@
             this.session = fresh;
             const navCred = document.getElementById('navMemberCredits');
             if (navCred) navCred.innerText = fresh.user.remainingCredits ?? 0;
+            this.renderSavedAllergies();
           }
         });
       },
@@ -256,7 +259,87 @@
             <span>${a.icon} ${a.name}</span>
           </label>
         `).join('');
-        document.getElementById('allergyNotes').value = this.session.user.allergyNotes || '';
+        const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
+        const rawNote = this.session.user.allergyNotes || '';
+        document.getElementById('allergyNotes').value = rawNote === legacyNote ? '' : rawNote;
+        this.checkOtherAllergySpelling();
+        this.renderSavedAllergies();
+      },
+
+      renderSavedAllergies() {
+        const container = document.getElementById('savedAllergyTags');
+        if (!container) return;
+        const user = this.session.user;
+        const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
+        const userAllergens = user.allergens || [];
+        const rawOther = (user.allergyNotes || '').trim();
+        const otherText = rawOther === legacyNote ? '' : rawOther;
+        const otherItems = otherText ? otherText.split(/[,;\/]+/).map(s => s.trim()).filter(Boolean) : [];
+
+        const chips = [];
+        userAllergens.forEach(code => {
+          const item = FitLabConst.ALLERGENS_CATALOG.find(a => a.code === code);
+          if (item) {
+            chips.push(`
+              <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-semibold">
+                <span>${item.icon} ${FitLabConst.escapeHtml(item.name)}</span>
+                <button type="button" onclick="InBodyPage.removeSavedAllergen('${code}')" class="w-4 h-4 rounded-full hover:bg-rose-200 text-rose-700 font-bold flex items-center justify-center leading-none transition" title="Xóa dị ứng này">×</button>
+              </span>
+            `);
+          }
+        });
+        otherItems.forEach((text, idx) => {
+          chips.push(`
+            <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 font-semibold">
+              <span>Khác: ${FitLabConst.escapeHtml(text)}</span>
+              <button type="button" onclick="InBodyPage.removeSavedOtherAllergy(${idx})" class="w-4 h-4 rounded-full hover:bg-amber-200 text-amber-900 font-bold flex items-center justify-center leading-none transition" title="Xóa dị ứng này">×</button>
+            </span>
+          `);
+        });
+
+        container.innerHTML = chips.length
+          ? chips.join('')
+          : '<span class="text-stone-400 italic">Chưa khai báo dị ứng nào.</span>';
+      },
+
+      removeSavedAllergen(code) {
+        const user = this.session.user;
+        const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
+        const currentOther = (user.allergyNotes || '').trim() === legacyNote ? '' : (user.allergyNotes || '').trim();
+        const nextAllergens = (user.allergens || []).filter(c => c !== code);
+
+        const cb = document.querySelector(`input[name="allergen"][value="${code}"]`);
+        if (cb) cb.checked = false;
+
+        const res = FitLabStore.updateMemberAllergies(user.id, nextAllergens, currentOther);
+        if (res.ok) {
+          this.session = FitLabStore.getSession();
+          this.renderSavedAllergies();
+          FitLabUI.showToast('Đã xóa thành phần dị ứng & đồng bộ tới Bếp!', 'success');
+        }
+      },
+
+      removeSavedOtherAllergy(idx) {
+        const user = this.session.user;
+        const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
+        const rawOther = (user.allergyNotes || '').trim();
+        const otherText = rawOther === legacyNote ? '' : rawOther;
+        const items = otherText ? otherText.split(/[,;\/]+/).map(s => s.trim()).filter(Boolean) : [];
+        items.splice(idx, 1);
+        const nextOther = items.join(', ');
+
+        const inp = document.getElementById('allergyNotes');
+        if (inp) {
+          inp.value = nextOther;
+          this.checkOtherAllergySpelling();
+        }
+
+        const res = FitLabStore.updateMemberAllergies(user.id, user.allergens || [], nextOther);
+        if (res.ok) {
+          this.session = FitLabStore.getSession();
+          this.renderSavedAllergies();
+          FitLabUI.showToast('Đã xóa thành phần dị ứng khác & đồng bộ tới Bếp!', 'success');
+        }
       },
 
       loadUserInBody() {
@@ -287,7 +370,6 @@
         const res = FitLabStore.calculateNutrition(payload);
 
         document.getElementById('dashTargetCal').innerText = `${res.targetCalories.toLocaleString()} kcal`;
-        document.getElementById('dashPerMealCal').innerText = `~${res.perMeal.calories.toLocaleString()} kcal / bữa (${res.mealsPerDay} bữa/ngày)`;
         document.getElementById('dashBmrTdee').innerText = `${res.bmr.toLocaleString()} / ${res.tdee.toLocaleString()} kcal`;
         document.getElementById('dashBmiBadge').innerText = `BMI: ${res.bmi} (${res.bmiLabel})`;
 
@@ -296,24 +378,261 @@
         document.getElementById('dashWeightFat').innerText = `${payload.weight} kg • ${fat}% mỡ`;
         document.getElementById('dashMuscle').innerText = `Khối cơ SMM: ${smm} kg`;
 
-        document.getElementById('macroSplitRatio').innerText = `${res.proteinPct}% P / ${res.carbPct}% C / ${res.fatPct}% F`;
         document.getElementById('macroProteinDay').innerText = `${res.proteinGram} g / ngày`;
-        document.getElementById('macroProteinMeal').innerText = `Mỗi bữa ăn: ~${res.perMeal.protein} g Protein`;
         document.getElementById('barProtein').style.width = `${res.proteinPct}%`;
 
         document.getElementById('macroCarbDay').innerText = `${res.carbGram} g / ngày`;
-        document.getElementById('macroCarbMeal').innerText = `Mỗi bữa ăn: ~${res.perMeal.carb} g Carb`;
         document.getElementById('barCarb').style.width = `${res.carbPct}%`;
 
         document.getElementById('macroFatDay').innerText = `${res.fatGram} g / ngày`;
-        document.getElementById('macroFatMeal').innerText = `Mỗi bữa ăn: ~${res.perMeal.fat} g Fat`;
         document.getElementById('barFat').style.width = `${res.fatPct}%`;
+      },
+
+      validateVietnameseSpelling(rawText) {
+        const text = (rawText || '').normalize('NFC').trim();
+        if (!text) return { ok: true, cleaned: '' };
+
+        // Chỉ cho phép chữ cái tiếng Việt, khoảng trắng và dấu phân tách danh sách (, ; / - ( ))
+        const allowedRegex = /^[\p{L}\s,;\/\-()]+$/u;
+        if (!allowedRegex.test(text)) {
+          return { ok: false, message: 'Ô "Dị ứng khác" chỉ được nhập chữ cái tiếng Việt và dấu phẩy, không nhập số hoặc ký tự đặc biệt.' };
+        }
+
+        // Kiểm tra dấu phẩy/chấm phẩy thừa hoặc mục rỗng
+        const segments = text.split(/[,;\/]+/);
+        if (segments.some(s => s.trim().length === 0)) {
+          return { ok: false, message: 'Định dạng chưa đúng (dư dấu phẩy hoặc có mục bị bỏ trống).' };
+        }
+        for (const seg of segments) {
+          const cleanSeg = seg.replace(/[()\-]/g, ' ').trim();
+          if (cleanSeg.length < 2) {
+            return { ok: false, message: `Mục "${seg.trim()}" quá ngắn hoặc không hợp lệ.` };
+          }
+        }
+
+        const KNOWN_LOANWORDS = new Set([
+          'kiwi', 'wasabi', 'pizza', 'cheese', 'mayonnaise', 'ketchup', 'chili',
+          'sauce', 'socola', 'chocolate', 'oat', 'quinoa', 'chia', 'kale',
+          'broccoli', 'salmon', 'bacon', 'ham', 'tofu', 'matcha', 'miso',
+          'shoyu', 'teriyaki', 'curry', 'olive', 'salad', 'steak'
+        ]);
+
+        const COMMON_TYPOS = {
+          thit: 'thịt', hanh: 'hành', toi: 'tỏi', gung: 'gừng', duong: 'đường',
+          muoi: 'muối', nuoc: 'nước', tieu: 'tiêu', nghe: 'nghệ', bot: 'bột',
+          mam: 'mắm', tuong: 'tương', trung: 'trứng', sua: 'sữa', dau: 'đậu / dâu',
+          gao: 'gạo', banh: 'bánh', pho: 'phở', mien: 'miến', ot: 'ớt',
+          nam: 'nấm', tom: 'tôm', muc: 'mực', oc: 'ốc', lac: 'lạc',
+          mat: 'mật', hat: 'hạt', ngot: 'ngọt', kieng: 'kiêng', ung: 'ứng',
+          mach: 'mạch', ngo: 'ngò / ngô', ga: 'gà', ca: 'cá / cà', bo: 'bò / bơ',
+          vit: 'vịt', cuu: 'cừu', buoi: 'bưởi', xoai: 'xoài', dua: 'dứa / dừa',
+          chuoi: 'chuối', tao: 'táo', chanh: 'chanh', quyt: 'quýt', khoai: 'khoai',
+          cai: 'cải', mang: 'măng', rieng: 'riềng', thao: 'thảo', que: 'quế',
+          ngu: 'ngũ', coc: 'cốc', yen: 'yến', lua: 'lúa', hanhnhan: 'hạnh nhân',
+          dieu: 'điều', occho: 'óc chó', su: 'su / sú', hau: 'hàu', ngheu: 'nghêu'
+        };
+
+        const VALID_ONSETS = new Set([
+          '', 'b', 'c', 'ch', 'd', 'đ', 'g', 'gh', 'gi', 'h', 'k', 'kh', 'l', 'm',
+          'n', 'ng', 'ngh', 'nh', 'p', 'ph', 'qu', 'r', 's', 't', 'th', 'tr', 'v', 'x'
+        ]);
+        const VALID_CODAS = new Set(['', 'c', 'ch', 'm', 'n', 'ng', 'nh', 'p', 't']);
+        const VALID_NUCLEI = new Set([
+          'a', 'ă', 'â', 'e', 'ê', 'i', 'y', 'o', 'ô', 'ơ', 'u', 'ư',
+          'ai', 'ao', 'au', 'âu', 'ay', 'ây', 'eo', 'êu', 'ia', 'iê', 'yê', 'iu',
+          'oa', 'oă', 'oe', 'oi', 'oo', 'ôi', 'ơi', 'ua', 'uă', 'uâ', 'uê', 'ui',
+          'uo', 'uô', 'uơ', 'uy', 'ưa', 'ưi', 'ươ', 'ưu',
+          'iêu', 'yêu', 'oai', 'oao', 'oay', 'oeo', 'uây', 'uôi', 'uya', 'uyê', 'uyu', 'ươi', 'ươu'
+        ]);
+        const STOP_CODAS = new Set(['c', 'ch', 'p', 't']);
+        const PALATAL_CODAS = new Set(['ch', 'nh']);
+        const PALATAL_NUCLEI = new Set(['a', 'ê', 'i', 'y', 'oa', 'uê', 'uy']);
+
+        const CHAR_MAP = {
+          'a': ['a', 0], 'á': ['a', 1], 'à': ['a', 2], 'ả': ['a', 3], 'ã': ['a', 4], 'ạ': ['a', 5],
+          'ă': ['ă', 0], 'ắ': ['ă', 1], 'ằ': ['ă', 2], 'ẳ': ['ă', 3], 'ẵ': ['ă', 4], 'ặ': ['ă', 5],
+          'â': ['â', 0], 'ấ': ['â', 1], 'ầ': ['â', 2], 'ẩ': ['â', 3], 'ẫ': ['â', 4], 'ậ': ['â', 5],
+          'e': ['e', 0], 'é': ['e', 1], 'è': ['e', 2], 'ẻ': ['e', 3], 'ẽ': ['e', 4], 'ẹ': ['e', 5],
+          'ê': ['ê', 0], 'ế': ['ê', 1], 'ề': ['ê', 2], 'ể': ['ê', 3], 'ễ': ['ê', 4], 'ệ': ['ê', 5],
+          'i': ['i', 0], 'í': ['i', 1], 'ì': ['i', 2], 'ỉ': ['i', 3], 'ĩ': ['i', 4], 'ị': ['i', 5],
+          'y': ['y', 0], 'ý': ['y', 1], 'ỳ': ['y', 2], 'ỷ': ['y', 3], 'ỹ': ['y', 4], 'ỵ': ['y', 5],
+          'o': ['o', 0], 'ó': ['o', 1], 'ò': ['o', 2], 'ỏ': ['o', 3], 'õ': ['o', 4], 'ọ': ['o', 5],
+          'ô': ['ô', 0], 'ố': ['ô', 1], 'ồ': ['ô', 2], 'ổ': ['ô', 3], 'ỗ': ['ô', 4], 'ộ': ['ô', 5],
+          'ơ': ['ơ', 0], 'ớ': ['ơ', 1], 'ờ': ['ơ', 2], 'ở': ['ơ', 3], 'ỡ': ['ơ', 4], 'ợ': ['ơ', 5],
+          'u': ['u', 0], 'ú': ['u', 1], 'ù': ['u', 2], 'ủ': ['u', 3], 'ũ': ['u', 4], 'ụ': ['u', 5],
+          'ư': ['ư', 0], 'ứ': ['ư', 1], 'ừ': ['ư', 2], 'ử': ['ư', 3], 'ữ': ['ư', 4], 'ự': ['ư', 5]
+        };
+
+        const words = text.split(/[\s,;\/\-()]+/).filter(Boolean);
+        for (const rawWord of words) {
+          const w = rawWord.toLowerCase();
+          if (KNOWN_LOANWORDS.has(w)) continue;
+
+          if (COMMON_TYPOS[w]) {
+            return {
+              ok: false,
+              message: `Từ "${rawWord}" có thể sai chính tả hoặc thiếu dấu tiếng Việt (gợi ý: "${COMMON_TYPOS[w]}").`
+            };
+          }
+
+          // Chặn ký tự không thuộc bảng chữ cái tiếng Việt (f, j, w, z)
+          if (/[fjwz]/.test(w)) {
+            return { ok: false, message: `Từ "${rawWord}" không đúng chính tả tiếng Việt.` };
+          }
+          // Chặn lặp phụ âm hoặc lặp chữ quá mức (vd: nấmm, cáaa)
+          if (/(.)\1{2,}/.test(w) || /([bcdfghklmnpqrstvwxzđ])\1/.test(w)) {
+            return { ok: false, message: `Từ "${rawWord}" bị lặp chữ cái sai chính tả.` };
+          }
+
+          // Tách dấu thanh & vị trí dấu thanh
+          let base = '';
+          let toneCount = 0;
+          let tone = 0;
+          let toneIndexInBase = -1;
+          let invalidTonePos = false;
+          for (let i = 0; i < w.length; i++) {
+            const ch = w[i];
+            if (CHAR_MAP[ch]) {
+              if (CHAR_MAP[ch][1] !== 0) {
+                toneCount++;
+                tone = CHAR_MAP[ch][1];
+                toneIndexInBase = base.length;
+              }
+              base += CHAR_MAP[ch][0];
+            } else if (/^[a-zđ]$/.test(ch)) {
+              base += ch;
+            } else {
+              invalidTonePos = true;
+            }
+          }
+          if (invalidTonePos || toneCount > 1) {
+            return { ok: false, message: `Từ "${rawWord}" có dấu thanh không hợp lệ.` };
+          }
+
+          // Tách phụ âm đầu (onset) - chú ý xử lý "gi" và "qu" khi đi kèm nguyên âm
+          let onset = '';
+          let rest = base;
+          const onsetsSorted = ['ngh', 'ng', 'nh', 'gh', 'kh', 'ph', 'th', 'tr', 'ch', 'qu', 'gi', 'b', 'c', 'd', 'đ', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'x'];
+          for (const cand of onsetsSorted) {
+            if (base.startsWith(cand)) {
+              if ((cand === 'gi' || cand === 'qu') && base.length === cand.length) {
+                // "gi" đứng một mình không hợp lệ; "qu" không đứng một mình
+                continue;
+              }
+              if (cand === 'gi' && !/^[aăâeêioôơuưy]/.test(base.slice(2))) {
+                // vd: "gìn", "giữ" -> "g" là onset, phần vần bắt đầu bằng "i"
+                onset = 'g';
+                rest = base.slice(1);
+                break;
+              }
+              onset = cand;
+              rest = base.slice(cand.length);
+              break;
+            }
+          }
+
+          if (!VALID_ONSETS.has(onset)) {
+            return { ok: false, message: `Từ "${rawWord}" sai chính tả ở phụ âm đầu.` };
+          }
+
+          // Tách phụ âm cuối (coda)
+          let coda = '';
+          let nucleus = rest;
+          const codasSorted = ['ch', 'ng', 'nh', 'c', 'm', 'n', 'p', 't'];
+          for (const cd of codasSorted) {
+            if (rest.endsWith(cd)) {
+              coda = cd;
+              nucleus = rest.slice(0, rest.length - cd.length);
+              break;
+            }
+          }
+
+          if (!nucleus || !VALID_NUCLEI.has(nucleus) || !VALID_CODAS.has(coda)) {
+            return { ok: false, message: `Từ "${rawWord}" sai chính tả cấu trúc vần tiếng Việt.` };
+          }
+
+          // Quy tắc chính tả phụ âm đầu với nguyên âm
+          const firstV = nucleus[0];
+          if ((onset === 'gh' || onset === 'ngh') && !['e', 'ê', 'i'].includes(firstV)) {
+            return { ok: false, message: `Từ "${rawWord}" sai quy tắc chính tả (${onset} chỉ đi với e, ê, i).` };
+          }
+          if (onset === 'k' && !['e', 'ê', 'i', 'y'].includes(firstV)) {
+            return { ok: false, message: `Từ "${rawWord}" sai quy tắc chính tả (k chỉ đi với e, ê, i, y).` };
+          }
+          if (onset === 'c' && ['e', 'ê', 'i', 'y'].includes(firstV)) {
+            return { ok: false, message: `Từ "${rawWord}" sai quy tắc chính tả (c không đứng trước e, ê, i, y).` };
+          }
+
+          // Âm tiết kết thúc bằng c, ch, p, t chỉ được mang thanh sắc (1) hoặc nặng (5)
+          if (STOP_CODAS.has(coda) && tone !== 1 && tone !== 5) {
+            return { ok: false, message: `Từ "${rawWord}" sai chính tả (vần "${coda}" chỉ đi với dấu sắc hoặc dấu nặng).` };
+          }
+
+          // Vần ch/nh chỉ đi sau a, ê, i, y, oa, uê, uy
+          if (PALATAL_CODAS.has(coda) && !PALATAL_NUCLEI.has(nucleus)) {
+            return { ok: false, message: `Từ "${rawWord}" sai chính tả vần "${nucleus}${coda}".` };
+          }
+
+          // Nguyên âm ngắn ă, â và nguyên âm đôi iê, yê, uô, ươ bắt buộc có âm cuối hoặc bán âm cuối
+          if (!coda && ['ă', 'â', 'iê', 'yê', 'uô', 'ươ'].includes(nucleus)) {
+            return { ok: false, message: `Từ "${rawWord}" sai chính tả (vần "${nucleus}" cần có âm cuối).` };
+          }
+
+          // Kiểm tra vị trí đặt dấu thanh trong phần vần (nucleus)
+          if (tone !== 0) {
+            const toneOffset = toneIndexInBase - onset.length;
+            if (toneOffset < 0 || toneOffset >= nucleus.length) {
+              return { ok: false, message: `Từ "${rawWord}" đặt sai vị trí dấu thanh.` };
+            }
+            if (coda) {
+              // Có phụ âm cuối: dấu thanh luôn nằm ở nguyên âm cuối cùng của phần vần (vd: hoàn, tiến, muốn, nướng)
+              if (toneOffset !== nucleus.length - 1) {
+                return { ok: false, message: `Từ "${rawWord}" đặt sai vị trí dấu thanh.` };
+              }
+            } else if (nucleus.length === 2 && !['oa', 'oe', 'uy'].includes(nucleus)) {
+              // Vần 2 chữ cái không có âm cuối (trừ oa/oe/uy): dấu thanh ở nguyên âm đầu (vd: tỏi, đậu, mía, sữa)
+              if (toneOffset !== 0) {
+                return { ok: false, message: `Từ "${rawWord}" đặt sai vị trí dấu thanh.` };
+              }
+            } else if (nucleus.length === 3) {
+              // Vần 3 chữ cái: dấu thanh ở nguyên âm giữa (vd: tiêu, xoài, muối, bưởi, rượu)
+              if (toneOffset !== 1) {
+                return { ok: false, message: `Từ "${rawWord}" đặt sai vị trí dấu thanh.` };
+              }
+            }
+          }
+        }
+
+        return { ok: true, cleaned: text.replace(/\s+/g, ' ') };
+      },
+
+      checkOtherAllergySpelling() {
+        const input = document.getElementById('allergyNotes');
+        const errEl = document.getElementById('allergySpellError');
+        if (!input || !errEl) return { ok: true, cleaned: '' };
+        const res = this.validateVietnameseSpelling(input.value);
+        if (!res.ok) {
+          errEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i><span>${FitLabConst.escapeHtml(res.message)}</span>`;
+          errEl.classList.remove('hidden');
+          input.classList.add('border-rose-500', 'bg-rose-50/40');
+        } else {
+          errEl.classList.add('hidden');
+          input.classList.remove('border-rose-500', 'bg-rose-50/40');
+        }
+        return res;
       },
 
       save(e) {
         e.preventDefault();
+        const spellRes = this.checkOtherAllergySpelling();
+        if (!spellRes.ok) {
+          FitLabUI.showToast(spellRes.message, 'error');
+          document.getElementById('allergyNotes').focus();
+          return;
+        }
+
         const allergens = Array.from(document.querySelectorAll('input[name="allergen"]:checked')).map(c => c.value);
-        const notes = document.getElementById('allergyNotes').value.trim();
+        const notes = spellRes.cleaned;
 
         const record = {
           gender: document.getElementById('gender').value,
@@ -329,6 +648,7 @@
         const res = FitLabStore.saveInBodyAndAllergy(this.session.user.id, record, allergens, notes);
         if (res.ok) {
           this.session = FitLabStore.getSession();
+          this.renderSavedAllergies();
           this.renderChartAndHistory();
           FitLabUI.showToast('Đã lưu chỉ số InBody & đồng bộ cảnh báo dị ứng tới Bếp!', 'success');
         }

@@ -18,13 +18,10 @@
     <!-- HEADER MỤC TIÊU DINH DƯỠNG BỮA ĂN & BỘ LỌC DỊ ỨNG -->
     <section class="bg-gradient-to-r from-emerald-900 to-green-950 text-white p-5 md:p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="space-y-1.5">
-        <div class="text-xs text-emerald-300 font-bold uppercase tracking-wider flex items-center">
-          <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Thực Đơn Cá Nhân Hóa Theo Chỉ Số InBody
-        </div>
-        <h1 class="text-xl md:text-2xl font-extrabold">Gợi Ý Thực Đơn & Hoán Đổi Món Chuẩn Macro (±5%)</h1>
-        <p class="text-xs text-emerald-100/85 max-w-2xl">
-          Hệ thống tự động loại trừ món chứa dị ứng, ẩn món đang tạm hết tại bếp và chỉ cho phép hoán đổi sang món tương đương trong biên độ <b>±5% Calo</b>.
-        </p>
+        <h1 class="text-xl md:text-2xl font-extrabold flex items-center">
+          <i class="fa-solid fa-wand-magic-sparkles mr-2.5 text-emerald-300"></i>
+          Thực đơn cá nhân hóa theo chỉ số InBody
+        </h1>
       </div>
       <div class="bg-black/25 border border-emerald-600/40 rounded-2xl p-4 text-xs space-y-1 min-w-[260px]">
         <div class="text-emerald-300 font-semibold">Mục tiêu chuẩn mỗi bữa của bạn:</div>
@@ -39,9 +36,8 @@
         <div>
           <h2 class="text-sm font-extrabold text-stone-900 flex items-center">
             <i class="fa-solid fa-arrows-rotate text-emerald-600 mr-2"></i>
-            Đơn Đặt Trước Đang Chờ Nấu (Hoán đổi trực tiếp ±5%)
+            Đơn Đặt Trước Đang Chờ Nấu
           </h2>
-          <p class="text-xs text-stone-500">Các đơn ở trạng thái "Chờ nấu" trước giờ Cut-off 20:00 được phép đổi món giữ nguyên số dư gói.</p>
         </div>
         <a href="preorder_calendar.html" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl transition">
           + Đặt thêm suất ăn mới
@@ -58,13 +54,12 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-extrabold text-stone-900">Danh Sách Thực Đơn Gợi Ý Theo Thể Trạng</h2>
-          <p class="text-xs text-stone-500">Các món đang tạm hết tại Bếp sẽ tự động bị ẩn/vô hiệu hóa ngay lập tức.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <div id="categoryFilterBar" class="flex flex-wrap gap-1.5"></div>
           <label class="flex items-center space-x-1.5 bg-white px-3 py-1.5 rounded-xl border border-stone-200 cursor-pointer">
             <input type="checkbox" id="showAllergyDishesToggle" onchange="MenuSwapPage.renderMenu()" class="rounded text-emerald-600">
-            <span class="font-medium text-stone-600">Hiện cả món có cảnh báo dị ứng (để đối chiếu)</span>
+            <span class="font-medium text-stone-600">Hiện cả món có cảnh báo dị ứng</span>
           </label>
         </div>
       </div>
@@ -166,8 +161,10 @@
           const item = FitLabConst.ALLERGENS_CATALOG.find(a => a.code === code);
           return item ? item.name : code;
         });
-        document.getElementById('userAllergySummary').innerText = allergyNames.length
-          ? `🚫 Đang tự động loại trừ: ${allergyNames.join(', ')}`
+        const otherAllergy = (user.allergyNotes || '').trim();
+        const parts = [...allergyNames, ...(otherAllergy ? [`Khác: ${otherAllergy}`] : [])];
+        document.getElementById('userAllergySummary').innerText = parts.length
+          ? `🚫 Đang tự động loại trừ / cảnh báo: ${parts.join(', ')}`
           : '✅ Không có dị ứng thực phẩm nào được khai báo';
       },
 
