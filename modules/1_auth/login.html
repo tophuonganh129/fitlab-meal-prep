@@ -152,6 +152,30 @@
             <span id="loginSpinner" class="hidden"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
             <span id="loginBtnText">Đăng Nhập</span>
           </button>
+
+          <!-- TRUY CẬP NHANH 4 VAI TRÒ TRẢI NGHIỆM -->
+          <div class="pt-3 border-t border-stone-100 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-stone-500"><i class="fa-solid fa-users-gear mr-1 text-emerald-600"></i>Điền nhanh tài khoản 4 vai trò (MK: <code class="font-mono bg-stone-100 px-1 rounded">123456</code>)</span>
+              <button type="button" onclick="AuthPage.resetDemo()" class="text-stone-400 hover:text-rose-600 font-semibold transition" title="Khôi phục dữ liệu mẫu ban đầu">
+                <i class="fa-solid fa-rotate-left mr-1"></i>Reset dữ liệu
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+              <button type="button" onclick="AuthPage.fillDemo('hoivien@fitlab.vn')" class="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 rounded-xl font-bold transition text-center">
+                👤 Hội viên
+              </button>
+              <button type="button" onclick="AuthPage.fillDemo('bep@fitlab.vn')" class="px-2.5 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 rounded-xl font-bold transition text-center">
+                👨‍🍳 Bếp KDS
+              </button>
+              <button type="button" onclick="AuthPage.fillDemo('quay@fitlab.vn')" class="px-2.5 py-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 rounded-xl font-bold transition text-center">
+                🛎️ Quầy Lounge
+              </button>
+              <button type="button" onclick="AuthPage.fillDemo('admin@fitlab.vn')" class="px-2.5 py-2 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 rounded-xl font-bold transition text-center">
+                🛡️ Quản trị
+              </button>
+            </div>
+          </div>
         </form>
 
         <!-- FORM 2: ĐĂNG KÝ HỘI VIÊN -->
@@ -232,7 +256,7 @@
       </div>
       <div id="forgotStep2" class="space-y-3 hidden">
         <div class="p-3 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl text-xs">
-          Mã xác thực OTP 6 chữ số đã được gửi tới Email/SĐT của bạn.
+          Mã xác thực OTP 6 chữ số đã được gửi tới Email/SĐT của bạn (chế độ thử nghiệm nhập <b class="font-mono">123456</b>).
         </div>
         <input type="text" id="otpInput" placeholder="Nhập mã OTP 6 chữ số" maxlength="6" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl text-center font-mono tracking-widest font-bold">
         <input type="password" id="newPasswordInput" placeholder="Mật khẩu mới (≥ 6 ký tự)" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-300 rounded-xl">
@@ -501,6 +525,21 @@
         document.getElementById('loginSpinner').classList.toggle('hidden', !loading);
         document.getElementById('loginBtnText').innerText = loading ? 'Đang xác thực...' : 'Đăng Nhập';
         document.getElementById('loginSubmitBtn').disabled = loading;
+      },
+
+      fillDemo(email) {
+        this.switchTab('login');
+        this.clearLoginErrors();
+        document.getElementById('loginAccount').value = email;
+        document.getElementById('loginPassword').value = '123456';
+      },
+
+      resetDemo() {
+        if (!confirm('Khôi phục toàn bộ dữ liệu đơn hàng, InBody, thực đơn về trạng thái mẫu ban đầu?')) return;
+        FitLabStore.resetDemoData();
+        FitLabStore.logout();
+        FitLabUI.showToast('Đã khôi phục dữ liệu mẫu ban đầu!', 'success');
+        setTimeout(() => window.location.reload(), 400);
       }
     };
 

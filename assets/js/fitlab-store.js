@@ -89,6 +89,7 @@
 
   function createDefaultDatabase() {
     const t0 = todayStr(0);
+    const t1 = todayStr(1);
     const tMinus1 = todayStr(-1);
     const tMinus5 = todayStr(-5);
     const tMinus12 = todayStr(-12);
@@ -449,6 +450,13 @@
         calories: 510, protein: 46, carb: 54, fat: 10, createdAt: new Date().toISOString()
       },
       {
+        id: 'ORD-1031', userId: 'USR-MEM-01', customerName: 'Nguyễn Minh Khôi', memberCode: 'MEM-8899', gymCardCode: 'GYM-FIT-8899',
+        dishId: 'DISH-01', dishName: 'Ức gà áp chảo thảo mộc & Cơm gạo lứt',
+        date: t1, shift: '17:00 - 18:00', diningMode: 'lounge', status: 'PENDING',
+        pickupPin: '5209', allergens: ['peanut', 'seafood'], allergyNotes: 'Tuyệt đối không dùng sốt lạc & hải sản',
+        calories: 520, protein: 48, carb: 55, fat: 11, createdAt: new Date().toISOString()
+      },
+      {
         id: 'ORD-1020', userId: 'USR-MEM-03', customerName: 'Lê Hoàng Nam', memberCode: 'MEM-8902', gymCardCode: 'GYM-FIT-8902',
         dishId: 'DISH-01', dishName: 'Ức gà áp chảo thảo mộc & Cơm gạo lứt',
         date: tMinus1, shift: '17:00 - 18:00', diningMode: 'lounge', status: 'COMPLETED',
@@ -735,9 +743,15 @@
       const db = this.getDB();
       const user = db.users.find(u => u.id === userId);
       if (!user) return { ok: false, message: 'Không tìm thấy tài khoản.' };
+      if (gymCardCode !== undefined) {
+        const cleanCard = gymCardCode.trim().toUpperCase();
+        if (cleanCard && db.users.some(u => u.id !== userId && (u.gymCardCode || '').toUpperCase() === cleanCard)) {
+          return { ok: false, message: `Mã thẻ tập "${cleanCard}" đã được liên kết với hội viên khác.` };
+        }
+        user.gymCardCode = cleanCard;
+      }
       if (name) user.name = name.trim();
       if (phone) user.phone = phone.trim();
-      if (gymCardCode !== undefined) user.gymCardCode = gymCardCode.trim().toUpperCase();
       if (gender) user.gender = gender;
       if (age) user.age = parseInt(age, 10);
       this._addAudit(db, user, 'UPDATE_PROFILE', user.memberCode || user.email, `Cập nhật hồ sơ & thẻ gym (${user.gymCardCode || 'Chưa liên kết'})`);
@@ -948,7 +962,10 @@
       // Trừ ngay 1 suất ăn (ACID)
       user.remainingCredits -= 1;
 
-      const orderId = 'ORD-' + Math.floor(1031 + Math.random() * 8900);
+      let orderId = '';
+      do {
+        orderId = 'ORD-' + Math.floor(1032 + Math.random() * 8900);
+      } while (db.orders.some(o => o.id === orderId));
       const newOrder = {
         id: orderId,
         userId: user.id,
@@ -985,6 +1002,9 @@
       if (order.status !== 'PENDING') return { ok: false, message: 'Bếp đã bắt đầu chế biến, không thể đổi món.' };
 
       const now = this.getCurrentClock();
+      if (order.date <= todayStr(0)) {
+        return { ok: false, message: 'Đơn trong ngày phục vụ đã qua mốc chốt 20:00 hôm trước, không thể đổi món.' };
+      }
       if (order.date === todayStr(1) && now.getHours() >= 20) {
         return { ok: false, message: 'Đã qua giờ Cut-off 20:00, không thể hoán đổi món cho ngày mai.' };
       }
@@ -1039,7 +1059,8 @@
       if (!dish || !dish.recipes) return [];
       return dish.recipes.map(r => {
         const ing = db.ingredients.find(i => i.id === r.ingredientId) || { name: r.ingredientId, lossRatePct: 0 };
-        const rawGram = Math.round(r.cookedGram / (1 - (ing.lossRatePct || 0) / 100));
+        const factor = Math.max(0.05, 1 - (ing.lossRatePct || 0) / 100);
+        const rawGram = Math.round(r.cookedGram / factor);
         return {
           ingredientId: r.ingredientId,
           name: ing.name,
@@ -1087,12 +1108,45 @@
       const db = this.getDB();
       const order = db.orders.find(o => o.id === orderId);
       if (!order) return { ok: false, message: 'Không tìm thấy đơn.' };
+      if (this.isPeriodLocked(order.date)) return { ok: false, message: 'Kỳ đối soát đã khóa.' };
       if (order.status !== 'PENDING') return { ok: false, message: 'Chỉ dời ca được khi Bếp chưa nấu.' };
+      if (order.shift === newShift) return { ok: false, message: 'Đơn đã nằm trong khung giờ này.' };
       const oldShift = order.shift;
       order.shift = newShift;
       this._addAudit(db, actor, 'SHIFT_CHANGE', order.id, `Dời ca nhận từ ${oldShift} -> ${newShift}`);
       this.saveDB(db, 'shift_change', { order });
       return { ok: true, order };
+    }
+
+    autoFlagNoShow(actor) {
+      const db = this.getDB();
+      const today = todayStr(0);
+      const now = this.getCurrentClock();
+      const curMinutes = now.getHours() * 60 + now.getMinutes();
+      let flagged = 0;
+
+      if (this.isPeriodLocked(today)) {
+        return { ok: false, message: 'Kỳ đối soát hôm nay đã khóa sổ.' };
+      }
+
+      db.orders.forEach(o => {
+        if (o.date === today && o.status === 'READY') {
+          const endPart = (o.shift.split('-')[1] || '20:00').trim();
+          const [eh, em] = endPart.split(':').map(n => parseInt(n, 10) || 0);
+          // Quá 30 phút sau khi kết thúc khung giờ nhận
+          if (curMinutes > eh * 60 + em + 30) {
+            o.status = 'NO_SHOW';
+            o.noShowAt = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            this._addAudit(db, actor, 'ORDER_STATUS', o.id, 'Ra quầy -> Quá hạn nhận (No-show) tự động');
+            flagged++;
+          }
+        }
+      });
+
+      if (flagged > 0) {
+        this.saveDB(db, 'status_change', { flagged });
+      }
+      return { ok: true, flagged };
     }
 
     toggleDishOutOfStock(dishId, actor) {
@@ -1144,15 +1198,47 @@
           return { ok: true, dish: db.dishes[idx] };
         }
       }
+      let maxNum = db.dishes.reduce((m, d) => Math.max(m, parseInt((d.id || '').replace('DISH-', ''), 10) || 0), 0);
       const newDish = {
         ...dishInput,
-        id: 'DISH-' + String(db.dishes.length + 1).padStart(2, '0'),
+        id: 'DISH-' + String(maxNum + 1).padStart(2, '0'),
         isOutOfStock: false
       };
       db.dishes.push(newDish);
       this._addAudit(db, actor, 'CREATE_DISH', newDish.id, `Thêm món mới "${newDish.name}" (${newDish.calories} kcal)`);
       this.saveDB(db, 'dish_saved', {});
       return { ok: true, dish: newDish };
+    }
+
+    saveIngredient(ingInput, actor) {
+      const db = this.getDB();
+      const lossRatePct = parseFloat(ingInput.lossRatePct);
+      const costPerKg = parseFloat(ingInput.costPerKg);
+      if (!ingInput.name || Number.isNaN(lossRatePct) || lossRatePct >= 95 || lossRatePct < -300) {
+        return { ok: false, message: 'Tên nguyên liệu hoặc hệ số hao hụt không hợp lệ (-300% đến 94%).' };
+      }
+      if (Number.isNaN(costPerKg) || costPerKg < 0) {
+        return { ok: false, message: 'Giá nhập nguyên liệu không hợp lệ.' };
+      }
+      if (ingInput.id) {
+        const idx = db.ingredients.findIndex(i => i.id === ingInput.id);
+        if (idx >= 0) {
+          db.ingredients[idx] = { ...db.ingredients[idx], name: ingInput.name.trim(), lossRatePct, costPerKg };
+          this._addAudit(db, actor, 'UPDATE_INGREDIENT', ingInput.id, `Cập nhật nguyên liệu "${ingInput.name}" (hao hụt ${lossRatePct}%, ${costPerKg.toLocaleString()}đ/kg)`);
+          this.saveDB(db, 'ingredient_saved', {});
+          return { ok: true, ingredient: db.ingredients[idx] };
+        }
+      }
+      const newIng = {
+        id: 'ING-' + Date.now().toString(36).toUpperCase(),
+        name: ingInput.name.trim(),
+        lossRatePct,
+        costPerKg
+      };
+      db.ingredients.push(newIng);
+      this._addAudit(db, actor, 'CREATE_INGREDIENT', newIng.id, `Thêm nguyên liệu "${newIng.name}" (hao hụt ${lossRatePct}%)`);
+      this.saveDB(db, 'ingredient_saved', {});
+      return { ok: true, ingredient: newIng };
     }
 
     deleteDish(dishId, actor) {
@@ -1206,6 +1292,11 @@
 
     saveUserAccount(userInput, actor) {
       const db = this.getDB();
+      const cleanCard = userInput.gymCardCode !== undefined ? userInput.gymCardCode.trim().toUpperCase() : undefined;
+      if (cleanCard && db.users.some(u => u.id !== userInput.id && (u.gymCardCode || '').toUpperCase() === cleanCard)) {
+        return { ok: false, message: `Mã thẻ gym "${cleanCard}" đã được gán cho tài khoản khác.` };
+      }
+
       if (userInput.id) {
         const u = db.users.find(x => x.id === userInput.id);
         if (!u) return { ok: false, message: 'Không tìm thấy tài khoản.' };
@@ -1213,7 +1304,14 @@
         u.phone = userInput.phone;
         u.role = userInput.role;
         u.status = userInput.status;
-        if (userInput.gymCardCode !== undefined) u.gymCardCode = userInput.gymCardCode;
+        if (cleanCard !== undefined) u.gymCardCode = cleanCard;
+        if (userInput.role === 'member' && !u.memberCode) {
+          u.memberCode = 'MEM-' + Math.floor(1000 + Math.random() * 9000);
+          u.packageName = u.packageName || 'Gói Khởi Động 15 Suất';
+          u.remainingCredits = u.remainingCredits ?? 15;
+          u.totalCredits = u.totalCredits ?? 15;
+          u.packageExpiresAt = u.packageExpiresAt || todayStr(30);
+        }
         if (userInput.password) u.passwordHash = hashPasswordClient(userInput.password);
         this._addAudit(db, actor, 'UPDATE_USER', u.email, `Cập nhật tài khoản (${ROLE_LABELS[u.role]}, trạng thái: ${u.status})`);
         this.saveDB(db, 'user_saved', {});
@@ -1222,7 +1320,14 @@
       if (db.users.some(u => u.email.toLowerCase() === userInput.email.toLowerCase())) {
         return { ok: false, message: 'Email đã tồn tại.' };
       }
-      const num = Math.floor(1000 + Math.random() * 9000);
+      if (db.users.some(u => u.phone === userInput.phone)) {
+        return { ok: false, message: 'Số điện thoại đã tồn tại.' };
+      }
+      let num = 0;
+      do {
+        num = Math.floor(1000 + Math.random() * 9000);
+      } while (db.users.some(u => u.id === 'USR-' + num || u.memberCode === 'MEM-' + num));
+
       const newUser = {
         id: 'USR-' + num,
         name: userInput.name,
@@ -1230,17 +1335,25 @@
         phone: userInput.phone,
         passwordHash: hashPasswordClient(userInput.password || '123456'),
         role: userInput.role,
-        status: 'active',
+        status: userInput.status || 'active',
         memberCode: userInput.role === 'member' ? 'MEM-' + num : null,
-        gymCardCode: userInput.role === 'member' ? (userInput.gymCardCode || 'GYM-FIT-' + num) : null,
+        gymCardCode: userInput.role === 'member' ? (cleanCard || 'GYM-FIT-' + num) : null,
         gender: 'male',
         age: 26,
         allergens: [],
+        allergyNotes: '',
+        packageName: userInput.role === 'member' ? 'Gói Khởi Động 15 Suất' : null,
         remainingCredits: userInput.role === 'member' ? 15 : 0,
         totalCredits: userInput.role === 'member' ? 15 : 0,
+        packageExpiresAt: userInput.role === 'member' ? todayStr(30) : null,
         createdAt: todayStr(0)
       };
       db.users.push(newUser);
+      if (newUser.role === 'member') {
+        db.inbodyHistory[newUser.id] = [
+          { id: 'INB-' + num, date: todayStr(0), height: 170, weight: 68, bodyFat: 18, muscleMass: 31, goal: 'maintain', pal: 1.55 }
+        ];
+      }
       this._addAudit(db, actor, 'CREATE_USER', newUser.email, `Tạo tài khoản mới vai trò ${ROLE_LABELS[newUser.role]}`);
       this.saveDB(db, 'user_saved', {});
       return { ok: true, user: newUser };

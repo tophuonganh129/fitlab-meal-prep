@@ -162,7 +162,8 @@
         const memberId = document.getElementById('memberSelect').value;
         const card = document.getElementById('gymCardInput').value.trim().toUpperCase();
         if (!card) { FitLabUI.showToast('Vui lòng nhập mã thẻ tập.', 'error'); return; }
-        FitLabStore.updateMemberProfile(memberId, { gymCardCode: card });
+        const res = FitLabStore.updateMemberProfile(memberId, { gymCardCode: card });
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
         FitLabUI.showToast(`Đã liên kết thẻ ${card} thành công!`, 'success');
         this.render();
       }

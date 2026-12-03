@@ -201,17 +201,22 @@
         document.getElementById('backupPinCode').innerText = order.pickupPin || '8899';
         document.getElementById('displayGymCard').innerText = order.gymCardCode || order.memberCode || 'MEM';
 
-        // Render QR
+        // Render QR (với fallback Canvas nếu CDN qrcodejs chưa tải được)
         const qrContainer = document.getElementById('qrcodeCanvas');
         qrContainer.innerHTML = '';
-        new QRCode(qrContainer, {
-          text: JSON.stringify({ orderId: order.id, memberCode: order.memberCode, pin: order.pickupPin }),
-          width: 160,
-          height: 160,
-          colorDark: '#064e3b',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
+        const qrPayload = JSON.stringify({ orderId: order.id, memberCode: order.memberCode, pin: order.pickupPin });
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrContainer, {
+            text: qrPayload,
+            width: 160,
+            height: 160,
+            colorDark: '#064e3b',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          this.renderFallbackQR(qrContainer, qrPayload);
+        }
 
         // Banners
         document.getElementById('readyAlertBanner').classList.toggle('hidden', order.status !== 'READY');
@@ -293,6 +298,44 @@
           osc.start();
           osc.stop(ctx.currentTime + 0.8);
         } catch (e) {}
+      },
+
+      renderFallbackQR(container, text) {
+        const size = 21;
+        const cell = 7;
+        const canvas = document.createElement('canvas');
+        canvas.width = size * cell;
+        canvas.height = size * cell;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#064e3b';
+
+        const drawFinder = (ox, oy) => {
+          ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
+          ctx.fillStyle = '#064e3b';
+          ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+        };
+        drawFinder(0, 0);
+        drawFinder(size - 7, 0);
+        drawFinder(0, size - 7);
+
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const inFinder = (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
+            if (inFinder) continue;
+            hash = Math.imul(hash ^ (x * 31 + y * 17), 16777619);
+            if ((hash >>> 0) % 2 === 0) ctx.fillRect(x * cell, y * cell, cell, cell);
+          }
+        }
+        container.appendChild(canvas);
       }
     };
 

@@ -84,13 +84,17 @@
           </div>
           <div>
             <label class="block font-bold text-stone-700 mb-1">Vai trò RBAC</label>
-            <select id="uRole" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+            <select id="uRole" onchange="RbacPage.onRoleSelectChange()" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
               <option value="member">Hội viên</option>
               <option value="kitchen">Bếp trưởng / Bếp</option>
               <option value="counter">Lễ tân Quầy</option>
               <option value="admin">Quản trị viên</option>
             </select>
           </div>
+        </div>
+        <div id="uGymCardWrap">
+          <label class="block font-bold text-stone-700 mb-1">Mã thẻ tập Gym (Dành cho Hội viên)</label>
+          <input type="text" id="uGymCard" placeholder="GYM-FIT-XXXX" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-mono uppercase">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -179,6 +183,11 @@
         `).join('');
       },
 
+      onRoleSelectChange() {
+        const isMem = document.getElementById('uRole').value === 'member';
+        document.getElementById('uGymCardWrap').classList.toggle('hidden', !isMem);
+      },
+
       openCreateUser() {
         document.getElementById('userModalTitle').innerText = 'Thêm Tài Khoản Mới';
         document.getElementById('editUserId').value = '';
@@ -187,14 +196,19 @@
         document.getElementById('uEmail').disabled = false;
         document.getElementById('uPhone').value = '';
         document.getElementById('uRole').value = 'member';
+        document.getElementById('uRole').disabled = false;
         document.getElementById('uStatus').value = 'active';
+        document.getElementById('uStatus').disabled = false;
+        document.getElementById('uGymCard').value = '';
         document.getElementById('uPassword').value = '123456';
+        this.onRoleSelectChange();
         document.getElementById('userModal').classList.remove('hidden');
       },
 
       openEditUser(id) {
         const u = FitLabStore.getDB().users.find(x => x.id === id);
         if (!u) return;
+        const isSelf = u.id === this.session.user.id;
         document.getElementById('userModalTitle').innerText = `Sửa tài khoản: ${u.name}`;
         document.getElementById('editUserId').value = u.id;
         document.getElementById('uName').value = u.name;
@@ -202,8 +216,12 @@
         document.getElementById('uEmail').disabled = true;
         document.getElementById('uPhone').value = u.phone;
         document.getElementById('uRole').value = u.role;
+        document.getElementById('uRole').disabled = isSelf;
         document.getElementById('uStatus').value = u.status;
+        document.getElementById('uStatus').disabled = isSelf;
+        document.getElementById('uGymCard').value = u.gymCardCode || '';
         document.getElementById('uPassword').value = '';
+        this.onRoleSelectChange();
         document.getElementById('userModal').classList.remove('hidden');
       },
 
@@ -213,13 +231,15 @@
 
       saveUser(e) {
         e.preventDefault();
+        const role = document.getElementById('uRole').value;
         const input = {
           id: document.getElementById('editUserId').value || undefined,
           name: document.getElementById('uName').value.trim(),
           email: document.getElementById('uEmail').value.trim(),
           phone: document.getElementById('uPhone').value.trim(),
-          role: document.getElementById('uRole').value,
+          role,
           status: document.getElementById('uStatus').value,
+          gymCardCode: role === 'member' ? document.getElementById('uGymCard').value.trim().toUpperCase() : undefined,
           password: document.getElementById('uPassword').value || undefined
         };
         const res = FitLabStore.saveUserAccount(input, this.session.user);
@@ -232,16 +252,28 @@
       viewInBody(userId) {
         const db = FitLabStore.getDB();
         const u = db.users.find(x => x.id === userId);
+        const history = db.inbodyHistory[userId] || [];
         const latest = FitLabStore.getLatestInBody(userId);
         const nut = FitLabStore.calculateNutrition({ ...latest, gender: u.gender, age: u.age }, db);
         const alg = (u.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c).join(', ');
         document.getElementById('inbodyReadContent').innerHTML = `
-          <div class="p-3 bg-stone-50 rounded-xl space-y-1">
+          <div class="p-3 bg-stone-50 rounded-xl space-y-1 border border-stone-200">
             <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(u.name)} (${u.memberCode})</div>
             <div>Chiều cao: <b>${latest.height} cm</b> • Cân nặng: <b>${latest.weight} kg</b></div>
             <div>Tỷ lệ mỡ: <b>${latest.bodyFat}%</b> • Khối cơ SMM: <b>${latest.muscleMass} kg</b></div>
             <div>Mục tiêu Calo: <b class="text-emerald-700">${nut.targetCalories} kcal/ngày</b> (${nut.proteinGram}P / ${nut.carbGram}C / ${nut.fatGram}F)</div>
             <div class="text-rose-700 font-bold pt-1">Dị ứng: ${alg || 'Không có'}</div>
+          </div>
+          <div class="pt-1">
+            <div class="font-bold text-stone-700 mb-1.5">Lịch sử đo InBody (${history.length} lần):</div>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto">
+              ${[...history].reverse().map(h => `
+                <div class="flex justify-between items-center p-2 bg-stone-50 rounded-lg border border-stone-200 text-[11px]">
+                  <span class="font-semibold">${FitLabConst.formatDateVN(h.date)}</span>
+                  <span class="font-mono">${h.weight}kg • ${h.bodyFat}% mỡ • ${h.muscleMass}kg cơ</span>
+                </div>
+              `).join('') || '<div class="text-stone-400">Chưa có lịch sử đo.</div>'}
+            </div>
           </div>
         `;
         document.getElementById('inbodyReadModal').classList.remove('hidden');

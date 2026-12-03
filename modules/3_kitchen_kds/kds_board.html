@@ -37,8 +37,12 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5 text-xs">
+      <select id="dateFilter" onchange="KDSPage.render()" class="bg-slate-900 border border-slate-700 text-emerald-300 font-bold px-3.5 py-2.5 rounded-xl focus:outline-none">
+        <option value="0" selected>Hôm nay (Chế biến & Ra khay)</option>
+        <option value="1">Ngày mai (Gom mẻ nhập nguyên liệu)</option>
+      </select>
       <select id="shiftFilter" onchange="KDSPage.render()" class="bg-slate-900 border border-slate-700 text-amber-300 font-bold px-3.5 py-2.5 rounded-xl focus:outline-none">
-        <option value="ALL">Tất cả khung giờ hôm nay</option>
+        <option value="ALL">Tất cả khung giờ</option>
         <option value="11:30 - 12:30">Ca Trưa: 11:30 - 12:30</option>
         <option value="17:00 - 18:00" selected>Ca Cao Điểm 1: 17:00 - 18:00</option>
         <option value="18:00 - 19:00">Ca Cao Điểm 2: 18:00 - 19:00</option>
@@ -85,11 +89,11 @@
       </div>
 
       <div class="pt-3 border-t border-slate-800 space-y-2">
-        <button onclick="KDSPage.startShiftBatch()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black py-4 px-4 rounded-xl shadow-lg text-sm uppercase tracking-wide flex items-center justify-center space-x-2 transition">
+        <button id="startBatchBtn" onclick="KDSPage.startShiftBatch()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black py-4 px-4 rounded-xl shadow-lg text-sm uppercase tracking-wide flex items-center justify-center space-x-2 transition">
           <i class="fa-solid fa-fire text-lg"></i>
           <span>Bắt Đầu Nấu Toàn Bộ Ca Đã Chọn</span>
         </button>
-        <p class="text-[11px] text-slate-400 text-center">
+        <p id="batchActionHint" class="text-[11px] text-slate-400 text-center">
           Chuyển tất cả đơn "Chờ nấu" trong ca sang "Đang nấu" và khóa đổi món tại Portal.
         </p>
       </div>
@@ -174,13 +178,26 @@
 
       render() {
         const db = FitLabStore.getDB();
-        const today = FitLabConst.todayStr(0);
+        const offsetDays = parseInt(document.getElementById('dateFilter')?.value || '0', 10);
+        const targetDate = FitLabConst.todayStr(offsetDays);
+        const isTomorrow = offsetDays === 1;
         const shiftVal = document.getElementById('shiftFilter').value;
         const showReady = document.getElementById('showReadyToggle').checked;
 
-        // Filter today's active KDS orders
+        const batchBtn = document.getElementById('startBatchBtn');
+        const batchHint = document.getElementById('batchActionHint');
+        if (batchBtn && batchHint) {
+          batchBtn.disabled = isTomorrow;
+          batchBtn.classList.toggle('opacity-40', isTomorrow);
+          batchBtn.classList.toggle('cursor-not-allowed', isTomorrow);
+          batchHint.innerText = isTomorrow
+            ? 'Đang xem chế độ chuẩn bị nguyên liệu ngày mai (chưa tới ngày nấu).'
+            : 'Chuyển tất cả đơn "Chờ nấu" trong ca sang "Đang nấu" và khóa đổi món tại Portal.';
+        }
+
+        // Filter active KDS orders for selected date
         const shiftOrders = db.orders.filter(o =>
-          o.date === today &&
+          o.date === targetDate &&
           o.status !== 'CANCELLED' &&
           o.status !== 'NO_SHOW' &&
           o.status !== 'COMPLETED' &&
@@ -241,21 +258,33 @@
 
         // Next action button based on status: PENDING -> COOKING -> COOKED -> READY
         let actionBtnHtml = '';
-        if (order.status === 'PENDING') {
+        if (order.date > FitLabConst.todayStr(0)) {
+          actionBtnHtml = `
+            <div class="bg-slate-900 border border-slate-700 px-4 py-2.5 rounded-xl text-xs text-slate-300 flex items-center justify-between">
+              <span><i class="fa-regular fa-calendar mr-1.5 text-emerald-400"></i>Đơn đặt trước cho ngày ${FitLabConst.formatDateVN(order.date)}</span>
+              <span class="text-slate-400 font-semibold">Chỉ sơ chế định lượng</span>
+            </div>`;
+        } else if (order.status === 'PENDING') {
           actionBtnHtml = `
             <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKING')" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
               <i class="fa-solid fa-fire"></i><span>CHẠM ĐỂ NẤU (Chờ nấu → Đang nấu)</span>
             </button>`;
         } else if (order.status === 'COOKING') {
           actionBtnHtml = `
-            <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
-              <i class="fa-solid fa-scale-balanced"></i><span>ĐÃ NẤU XONG – CHIA KHAY (Đang nấu → Nấu xong)</span>
-            </button>`;
+            <div class="flex gap-2">
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-scale-balanced"></i><span>ĐÃ NẤU XONG – CHIA KHAY</span>
+              </button>
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'PENDING')" class="px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs" title="Hoàn tác về Chờ nấu">Hoàn tác</button>
+            </div>`;
         } else if (order.status === 'COOKED') {
           actionBtnHtml = `
-            <button onclick="KDSPage.advanceStatus('${order.id}', 'READY')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
-              <i class="fa-solid fa-circle-check"></i><span>HOÀN TẤT ĐÓNG KHAY – RA QUẦY (1 Chạm)</span>
-            </button>`;
+            <div class="flex gap-2">
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'READY')" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-circle-check"></i><span>HOÀN TẤT ĐÓNG KHAY – RA QUẦY (1 Chạm)</span>
+              </button>
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKING')" class="px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs" title="Hoàn tác về Đang nấu">Hoàn tác</button>
+            </div>`;
         } else if (order.status === 'READY') {
           actionBtnHtml = `
             <div class="flex items-center justify-between bg-emerald-950/70 border border-emerald-700/60 px-4 py-2.5 rounded-xl text-xs">

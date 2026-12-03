@@ -19,9 +19,15 @@
         <h1 class="text-xl font-extrabold text-stone-900">Quản Lý Thực Đơn, Định Lượng Gram & Hao Hụt</h1>
         <p class="text-xs text-stone-500 mt-0.5">Cấu hình danh mục món ăn, tag dị ứng, công thức định lượng gram chín/thô và công tắc tạm hết món.</p>
       </div>
-      <button onclick="DishAdminPage.openCreateModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center space-x-2">
-        <i class="fa-solid fa-plus"></i><span>Thêm Món Ăn Mới</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="text" id="dishSearchInput" oninput="DishAdminPage.render()" placeholder="Tìm món ăn hoặc nhóm..." class="text-xs px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl w-48">
+        <button onclick="DishAdminPage.openIngModal()" class="bg-stone-800 hover:bg-stone-900 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-carrot"></i><span>+ Nguyên Liệu</span>
+        </button>
+        <button onclick="DishAdminPage.openCreateModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center space-x-2">
+          <i class="fa-solid fa-plus"></i><span>Thêm Món Ăn Mới</span>
+        </button>
+      </div>
     </header>
 
     <!-- BẢNG DANH MỤC MÓN ĂN -->
@@ -62,8 +68,24 @@
       </div>
 
       <form onsubmit="DishAdminPage.saveDish(event)" class="space-y-4 text-xs">
+        <!-- form content unchanged below -->
         <input type="hidden" id="editDishId">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Biểu tượng</label>
+            <select id="dishEmoji" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm">
+              <option value="🍗">🍗 Ức gà</option>
+              <option value="🥩">🥩 Thịt bò</option>
+              <option value="🐟">🐟 Cá hồi</option>
+              <option value="🦐">🦐 Hải sản</option>
+              <option value="🥗">🥗 Salad</option>
+              <option value="🍖">🍖 Thịt heo</option>
+              <option value="🦆">🦆 Ức vịt</option>
+              <option value="🥬">🥬 Món chay</option>
+              <option value="🍛">🍛 Cơm/Quinoa</option>
+              <option value="🍽️">🍽️ Món khác</option>
+            </select>
+          </div>
           <div class="sm:col-span-2">
             <label class="block font-bold text-stone-700 mb-1">Tên món ăn <span class="text-rose-500">*</span></label>
             <input type="text" id="dishName" required class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
@@ -119,6 +141,35 @@
     </div>
   </div>
 
+  <!-- MODAL THÊM / SỬA NGUYÊN LIỆU -->
+  <div id="ingModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+      <div class="flex justify-between items-center border-b border-stone-100 pb-3">
+        <h3 class="font-extrabold text-stone-900 text-base" id="ingModalTitle">Thêm Nguyên Liệu</h3>
+        <button onclick="DishAdminPage.closeIngModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="DishAdminPage.saveIngredient(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editIngId">
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Tên nguyên liệu</label>
+          <input type="text" id="ingName" required class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Hao hụt sơ chế (%)</label>
+            <input type="number" id="ingLoss" required min="-300" max="94" step="1" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-stone-700 mb-1">Giá nhập (VNĐ/kg)</label>
+            <input type="number" id="ingCost" required min="0" step="1000" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-mono font-bold">
+          </div>
+        </div>
+        <p class="text-[11px] text-stone-500">Mẹo: Nhập số âm (vd: -120) nếu nguyên liệu nở tăng trọng lượng khi nấu chín.</p>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">Lưu Nguyên Liệu</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const DishAdminPage = {
       session: null,
@@ -134,10 +185,13 @@
 
       render() {
         const db = FitLabStore.getDB();
-        document.getElementById('dishesTableBody').innerHTML = db.dishes.map(d => {
+        const q = (document.getElementById('dishSearchInput')?.value || '').trim().toLowerCase();
+        const filteredDishes = db.dishes.filter(d => !q || d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q));
+        document.getElementById('dishesTableBody').innerHTML = filteredDishes.map(d => {
           const ings = (d.recipes || []).map(r => {
             const ing = db.ingredients.find(i => i.id === r.ingredientId);
-            const raw = ing ? Math.round(r.cookedGram / (1 - ing.lossRatePct / 100)) : r.cookedGram;
+            const factor = ing ? Math.max(0.05, 1 - ing.lossRatePct / 100) : 1;
+            const raw = ing ? Math.round(r.cookedGram / factor) : r.cookedGram;
             return `${ing?.name || r.ingredientId}: ${r.cookedGram}g chín (${raw}g thô)`;
           }).join('<br>');
 
@@ -171,14 +225,17 @@
         }).join('');
 
         document.getElementById('ingredientsGrid').innerHTML = db.ingredients.map(i => `
-          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200 flex justify-between items-center">
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200 flex justify-between items-center gap-2">
             <div>
               <div class="font-bold text-stone-800">${FitLabConst.escapeHtml(i.name)}</div>
               <div class="text-[11px] text-stone-500 font-mono">Giá nhập: ${i.costPerKg.toLocaleString()} đ/kg</div>
             </div>
-            <span class="px-2 py-1 rounded-lg bg-white border border-stone-200 font-mono font-bold ${i.lossRatePct < 0 ? 'text-emerald-700' : 'text-amber-700'}">
-              Hao hụt: ${i.lossRatePct}%
-            </span>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-1 rounded-lg bg-white border border-stone-200 font-mono font-bold ${i.lossRatePct < 0 ? 'text-emerald-700' : 'text-amber-700'}">
+                Hao hụt: ${i.lossRatePct}%
+              </span>
+              <button onclick="DishAdminPage.openIngModal('${i.id}')" class="text-sky-700 hover:underline font-bold text-[11px]">Sửa</button>
+            </div>
           </div>
         `).join('');
       },
@@ -198,6 +255,7 @@
       openCreateModal() {
         document.getElementById('dishModalTitle').innerText = 'Thêm Món Ăn Mới';
         document.getElementById('editDishId').value = '';
+        document.getElementById('dishEmoji').value = '🍗';
         document.getElementById('dishName').value = '';
         document.getElementById('dishCategory').value = 'Ức gà';
         document.getElementById('dishDesc').value = '';
@@ -216,6 +274,10 @@
         if (!d) return;
         document.getElementById('dishModalTitle').innerText = `Chỉnh sửa: ${d.name}`;
         document.getElementById('editDishId').value = d.id;
+        const emojiSel = document.getElementById('dishEmoji');
+        if (emojiSel) {
+          emojiSel.value = Array.from(emojiSel.options).some(o => o.value === d.emoji) ? d.emoji : '🍽️';
+        }
         document.getElementById('dishName').value = d.name;
         document.getElementById('dishCategory').value = d.category;
         document.getElementById('dishDesc').value = d.description || '';
@@ -267,7 +329,7 @@
         const allergens = Array.from(document.querySelectorAll('input[name="dishAlg"]:checked')).map(c => c.value);
         const input = {
           id: document.getElementById('editDishId').value || undefined,
-          emoji: '🍽️',
+          emoji: document.getElementById('dishEmoji')?.value || '🍽️',
           name: document.getElementById('dishName').value.trim(),
           category: document.getElementById('dishCategory').value.trim(),
           description: document.getElementById('dishDesc').value.trim(),
@@ -288,6 +350,43 @@
 
       closeModal() {
         document.getElementById('dishModal').classList.add('hidden');
+      },
+
+      openIngModal(id) {
+        if (id) {
+          const ing = FitLabStore.getDB().ingredients.find(x => x.id === id);
+          if (!ing) return;
+          document.getElementById('ingModalTitle').innerText = `Chỉnh sửa: ${ing.name}`;
+          document.getElementById('editIngId').value = ing.id;
+          document.getElementById('ingName').value = ing.name;
+          document.getElementById('ingLoss').value = ing.lossRatePct;
+          document.getElementById('ingCost').value = ing.costPerKg;
+        } else {
+          document.getElementById('ingModalTitle').innerText = 'Thêm Nguyên Liệu Mới';
+          document.getElementById('editIngId').value = '';
+          document.getElementById('ingName').value = '';
+          document.getElementById('ingLoss').value = 15;
+          document.getElementById('ingCost').value = 80000;
+        }
+        document.getElementById('ingModal').classList.remove('hidden');
+      },
+
+      closeIngModal() {
+        document.getElementById('ingModal').classList.add('hidden');
+      },
+
+      saveIngredient(e) {
+        e.preventDefault();
+        const res = FitLabStore.saveIngredient({
+          id: document.getElementById('editIngId').value || undefined,
+          name: document.getElementById('ingName').value,
+          lossRatePct: document.getElementById('ingLoss').value,
+          costPerKg: document.getElementById('ingCost').value
+        }, this.session.user);
+        if (!res.ok) { FitLabUI.showToast(res.message, 'error'); return; }
+        this.closeIngModal();
+        this.render();
+        FitLabUI.showToast('Đã lưu thông số nguyên liệu & hệ số hao hụt!', 'success');
       }
     };
 

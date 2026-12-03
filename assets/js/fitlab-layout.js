@@ -161,6 +161,14 @@
       const slot = document.getElementById('portalNavSlot');
       if (slot) slot.innerHTML = navHtml;
       this._injectProfileModal(user);
+      if (!this._memberCredSubscribed) {
+        this._memberCredSubscribed = true;
+        FitLabStore.subscribe(() => {
+          const fresh = FitLabStore.getSession();
+          const el = document.getElementById('navMemberCredits');
+          if (fresh && el) el.innerText = fresh.user.remainingCredits ?? 0;
+        });
+      }
     },
 
     renderCounterNav(activePage, user) {
@@ -321,6 +329,8 @@
         showToast('Đã cập nhật hồ sơ cá nhân & mã thẻ tập gym!', 'success');
         document.getElementById('fitlabProfileModal').classList.add('hidden');
         setTimeout(() => window.location.reload(), 500);
+      } else {
+        showToast(res.message || 'Không thể cập nhật hồ sơ.', 'error');
       }
     },
 

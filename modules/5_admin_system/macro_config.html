@@ -52,6 +52,7 @@
         if (!this.session) return;
         FitLabUI.renderAdminShell('macro', this.session.user);
         this.render();
+        FitLabStore.subscribe(() => this.render());
       },
 
       render() {

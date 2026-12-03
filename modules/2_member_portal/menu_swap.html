@@ -60,7 +60,8 @@
           <h2 class="text-base font-extrabold text-stone-900">Danh Sách Thực Đơn Gợi Ý Theo Thể Trạng</h2>
           <p class="text-xs text-stone-500">Các món đang tạm hết tại Bếp sẽ tự động bị ẩn/vô hiệu hóa ngay lập tức.</p>
         </div>
-        <div class="flex items-center space-x-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div id="categoryFilterBar" class="flex flex-wrap gap-1.5"></div>
           <label class="flex items-center space-x-1.5 bg-white px-3 py-1.5 rounded-xl border border-stone-200 cursor-pointer">
             <input type="checkbox" id="showAllergyDishesToggle" onchange="MenuSwapPage.renderMenu()" class="rounded text-emerald-600">
             <span class="font-medium text-stone-600">Hiện cả món có cảnh báo dị ứng (để đối chiếu)</span>
@@ -103,6 +104,7 @@
   <script>
     const MenuSwapPage = {
       session: null,
+      activeCategory: 'ALL',
       activeSwapContext: null, // { mode: 'order' | 'preview', orderId, baseDishId }
 
       init() {
@@ -110,6 +112,16 @@
         if (!this.session) return;
         FitLabUI.renderMemberNav('swap', this.session.user);
         this.renderAll();
+
+        const params = new URLSearchParams(window.location.search);
+        const swapOrderId = params.get('swapOrder');
+        if (swapOrderId) {
+          const order = FitLabStore.getDB().orders.find(o => o.id === swapOrderId && o.status === 'PENDING');
+          if (order && !FitLabStore.isDateLockedByCutoff(order.date)) {
+            this.openSwapForOrder(order.id, order.dishId);
+          }
+        }
+
         FitLabStore.subscribe(() => {
           const fresh = FitLabStore.getSession();
           if (fresh) this.session = fresh;
@@ -120,7 +132,27 @@
       renderAll() {
         this.renderHeaderStats();
         this.renderPendingOrders();
+        this.renderCategoryFilters();
         this.renderMenu();
+      },
+
+      setCategory(cat) {
+        this.activeCategory = cat;
+        this.renderCategoryFilters();
+        this.renderMenu();
+      },
+
+      renderCategoryFilters() {
+        const db = FitLabStore.getDB();
+        const cats = ['ALL', ...Array.from(new Set(db.dishes.map(d => d.category)))];
+        const bar = document.getElementById('categoryFilterBar');
+        if (!bar) return;
+        bar.innerHTML = cats.map(c => `
+          <button type="button" onclick="MenuSwapPage.setCategory('${FitLabConst.escapeHtml(c)}')"
+            class="px-3 py-1.5 rounded-xl font-bold border transition ${this.activeCategory === c ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-200 text-stone-600 hover:border-emerald-400'}">
+            ${c === 'ALL' ? 'Tất cả nhóm' : FitLabConst.escapeHtml(c)}
+          </button>
+        `).join('');
       },
 
       renderHeaderStats() {
@@ -150,7 +182,7 @@
         }
 
         container.innerHTML = myPending.map(o => {
-          const lockedCutoff = FitLabStore.isDateLockedByCutoff(o.date) && o.date !== FitLabConst.todayStr(0);
+          const lockedCutoff = FitLabStore.isDateLockedByCutoff(o.date) || FitLabStore.isPeriodLocked(o.date);
           return `
             <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col justify-between space-y-3">
               <div>
@@ -161,11 +193,16 @@
                 <div class="font-bold text-stone-900 text-xs">${FitLabConst.escapeHtml(o.dishName)}</div>
                 <div class="text-[11px] text-stone-500 mt-1 font-mono">${o.calories} kcal • ${o.protein}g P • ${o.carb}g C • ${o.fat}g F</div>
               </div>
-              <button onclick="MenuSwapPage.openSwapForOrder('${o.id}', '${o.dishId}')"
-                      class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
-                <i class="fa-solid fa-repeat"></i>
-                <span>Hoán đổi món này (±5%)</span>
-              </button>
+              ${lockedCutoff
+                ? `<button disabled class="w-full py-2 bg-stone-200 text-stone-500 font-bold rounded-xl text-xs cursor-not-allowed flex items-center justify-center space-x-1.5">
+                     <i class="fa-solid fa-lock"></i><span>Đã chốt Cut-off 20h (Chờ bếp nấu)</span>
+                   </button>`
+                : `<button onclick="MenuSwapPage.openSwapForOrder('${o.id}', '${o.dishId}')"
+                           class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
+                     <i class="fa-solid fa-repeat"></i>
+                     <span>Hoán đổi món này (±5%)</span>
+                   </button>`
+              }
             </div>
           `;
         }).join('');
@@ -174,7 +211,11 @@
       renderMenu() {
         const showAllergy = document.getElementById('showAllergyDishesToggle').checked;
         const dishes = FitLabStore.getRecommendedDishesForUser(this.session.user.id);
-        const visible = dishes.filter(d => !d.isOutOfStock && (showAllergy || !d.hasAllergy));
+        const visible = dishes.filter(d =>
+          !d.isOutOfStock &&
+          (showAllergy || !d.hasAllergy) &&
+          (this.activeCategory === 'ALL' || d.category === this.activeCategory)
+        );
 
         const grid = document.getElementById('recommendedMenuGrid');
         if (visible.length === 0) {
