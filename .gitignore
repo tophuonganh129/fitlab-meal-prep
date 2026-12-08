@@ -1,0 +1,5 @@
+database/runtime_data.json
+database/*.tmp
+__pycache__/
+*.pyc
+node_modules/

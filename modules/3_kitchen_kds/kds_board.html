@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Màn Hình Điều Phối Bếp (KDS) - FitLab Meal Prep</title>
+  <title>Bảng Điều Phối Bếp - FitLab Meal Prep</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="../../assets/js/fitlab-store.js"></script>
@@ -16,100 +16,108 @@
     .kds-flash { animation: kdsFlash 0.9s ease-in-out 3; }
   </style>
 </head>
-<body class="bg-slate-950 text-white p-4 md:p-6 font-sans min-h-screen">
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
 
   <!-- TOP KDS BAR -->
-  <header id="kdsHeader" class="flex flex-col xl:flex-row justify-between items-start xl:items-center border-b border-slate-800 pb-4 mb-6 gap-4">
-    <div>
-      <div class="flex flex-wrap items-center gap-2.5 mb-1">
-        <a href="../../index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-1.5 rounded-xl transition flex items-center">
-          <i class="fa-solid fa-arrow-left mr-1.5"></i> Trang chủ
-        </a>
-        <span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-3 py-1 rounded-xl font-semibold flex items-center">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span>
-          <span id="kdsSyncLabel">Đồng bộ Realtime &lt; 1s</span>
-        </span>
-        <span class="text-xs bg-slate-900 border border-slate-800 px-3 py-1 rounded-xl font-mono text-slate-300" id="kdsClock">--:--:--</span>
+  <header id="kdsHeader" class="bg-emerald-950 text-white shadow-lg sticky top-0 z-40 border-b border-emerald-800/80">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-3.5 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <a id="kdsAdminBackBtn" href="../5_admin_system/dish_recipe.html" class="hidden text-xs bg-emerald-900 hover:bg-emerald-800 border border-emerald-700 text-amber-300 px-3 py-1 rounded-xl font-bold transition flex items-center">
+            <i class="fa-solid fa-arrow-left mr-1.5"></i> Quay lại Admin
+          </a>
+          <span class="text-xs bg-emerald-900 text-emerald-200 border border-emerald-700/70 px-3 py-1 rounded-xl font-semibold flex items-center">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span>
+            <span id="kdsSyncLabel">Đang trực tuyến</span>
+          </span>
+          <span class="text-xs bg-emerald-900 border border-emerald-800 px-3 py-1 rounded-xl font-mono text-emerald-100" id="kdsClock">--:--:--</span>
+        </div>
+        <h1 class="text-xl md:text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
+          <img src="../../assets/img/fitlab-logo-icon.png" alt="FitLab Logo" class="w-8 h-8 bg-white rounded-lg p-1 object-contain shadow-sm shrink-0">
+          <span>BẢNG ĐIỀU PHỐI BẾP FITLAB</span>
+        </h1>
       </div>
-      <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">
-        👨‍🍳 TRẠM ĐIỀU PHỐI CHẾ BIẾN BẾP (KDS)
-      </h1>
-    </div>
 
-    <div class="flex flex-wrap items-center gap-2.5 text-xs">
-      <select id="dateFilter" onchange="KDSPage.render()" class="bg-slate-900 border border-slate-700 text-emerald-300 font-bold px-3.5 py-2.5 rounded-xl focus:outline-none">
-        <option value="0" selected>Hôm nay (Chế biến & Ra khay)</option>
-        <option value="1">Ngày mai (Gom mẻ nhập nguyên liệu)</option>
-      </select>
-      <select id="shiftFilter" onchange="KDSPage.render()" class="bg-slate-900 border border-slate-700 text-amber-300 font-bold px-3.5 py-2.5 rounded-xl focus:outline-none">
-        <option value="ALL">Tất cả khung giờ</option>
-        <option value="11:30 - 12:30">Ca Trưa: 11:30 - 12:30</option>
-        <option value="17:00 - 18:00" selected>Ca Cao Điểm 1: 17:00 - 18:00</option>
-        <option value="18:00 - 19:00">Ca Cao Điểm 2: 18:00 - 19:00</option>
-        <option value="19:00 - 20:00">Ca Tối: 19:00 - 20:00</option>
-      </select>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <select id="dateFilter" onchange="KDSPage.render()" class="bg-emerald-900 border border-emerald-700 text-white font-bold px-3 py-2 rounded-xl focus:outline-none">
+          <option value="0" selected>Hôm nay</option>
+          <option value="1">Ngày mai</option>
+          <option value="UPCOMING">7 ngày tới</option>
+          <option value="ALL">Tất cả ngày</option>
+        </select>
+        <select id="shiftFilter" onchange="KDSPage.render()" class="bg-emerald-900 border border-emerald-700 text-amber-300 font-bold px-3 py-2 rounded-xl focus:outline-none">
+          <option value="ALL">Tất cả ca</option>
+          <option value="11:30 - 12:30">Ca Trưa: 11:30 - 12:30</option>
+          <option value="17:00 - 18:00" selected>Ca Chiều 1: 17:00 - 18:00</option>
+          <option value="18:00 - 19:00">Ca Chiều 2: 18:00 - 19:00</option>
+          <option value="19:00 - 20:00">Ca Tối: 19:00 - 20:00</option>
+        </select>
 
-      <button onclick="KDSPage.toggleOutOfStockDrawer()" class="bg-rose-900/80 hover:bg-rose-800 border border-rose-600 text-rose-100 font-bold px-4 py-2.5 rounded-xl transition flex items-center space-x-2">
-        <i class="fa-solid fa-ban"></i>
-        <span>Báo Tạm Hết Món (<span id="outOfStockCountBadge">0</span>)</span>
-      </button>
+        <button onclick="KDSPage.toggleOutOfStockDrawer()" class="bg-rose-700 hover:bg-rose-600 border border-rose-500 text-white font-bold px-3 py-2 rounded-xl transition flex items-center space-x-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-ban"></i>
+          <span>Hết món (<span id="outOfStockCountBadge">0</span>)</span>
+        </button>
 
-      <button onclick="FitLabUI.handleLogout()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-2.5 rounded-xl font-semibold">
-        <i class="fa-solid fa-right-from-bracket mr-1"></i>Đăng xuất
-      </button>
+        <button id="kdsAudioBtn" onclick="KDSPage.toggleAudio()" class="bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-emerald-100 px-3 py-2 rounded-xl font-semibold flex items-center space-x-1.5 whitespace-nowrap transition" title="Bật hoặc tắt âm thanh chuông báo đơn mới">
+          <i id="kdsAudioIcon" class="fa-solid fa-volume-high"></i><span id="kdsAudioLabel">Chuông BẬT</span>
+        </button>
+
+        <button onclick="FitLabUI.openProfileModal()" class="bg-emerald-900 hover:bg-emerald-800 border border-emerald-800 text-emerald-100 px-3 py-2 rounded-xl font-semibold whitespace-nowrap transition">
+          <i class="fa-solid fa-user-gear mr-1 text-emerald-300"></i>Hồ sơ
+        </button>
+
+        <button onclick="FitLabUI.handleLogout()" class="bg-emerald-900 hover:bg-rose-700 border border-emerald-800 text-emerald-100 hover:text-white px-3 py-2 rounded-xl font-semibold whitespace-nowrap transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i>Đăng xuất
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- BỐ CỤC 2 CỘT CẢM ỨNG -->
-  <main class="grid grid-cols-12 gap-6">
+  <main class="max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-12 gap-6">
 
     <!-- CỘT TRÁI (5 CỘT): TỔNG HỢP MẺ NẤU THEO CA & ĐỊNH LƯỢNG NGUYÊN LIỆU -->
-    <section class="col-span-12 lg:col-span-5 bg-slate-900 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between shadow-xl space-y-5">
+    <section class="col-span-12 lg:col-span-5 bg-white p-5 rounded-2xl border border-stone-200 flex flex-col justify-between shadow-sm space-y-5">
       <div class="space-y-4">
-        <div class="flex justify-between items-center">
+        <div class="flex justify-between items-center gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-amber-400">1. GOM MẺ NẤU THEO CA</h2>
-            <p class="text-xs text-slate-400">Tổng lượng nguyên liệu thô/chín tự động cộng dồn từ các đơn</p>
+            <h2 class="text-base font-extrabold text-amber-700">1. GOM MẺ NẤU THEO CA</h2>
           </div>
-          <span class="text-xs bg-amber-500/15 text-amber-300 px-2.5 py-1 rounded-lg font-bold" id="batchOrderCount">0 suất</span>
+          <span class="text-xs bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap" id="batchOrderCount">0 suất</span>
         </div>
 
-        <div class="overflow-hidden rounded-xl border border-slate-800">
+        <div class="overflow-hidden rounded-xl border border-stone-200">
           <table class="w-full text-xs text-left">
-            <thead class="bg-slate-800 text-slate-300 uppercase font-bold">
+            <thead class="bg-stone-100 text-stone-600 uppercase font-bold">
               <tr>
                 <th class="p-3">Nguyên liệu</th>
                 <th class="p-3 text-center">Lượng thô</th>
                 <th class="p-3 text-right">Lượng chín</th>
               </tr>
             </thead>
-            <tbody id="batchSummaryBody" class="divide-y divide-slate-800 bg-slate-900/50"></tbody>
+            <tbody id="batchSummaryBody" class="divide-y divide-stone-100 bg-white"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="pt-3 border-t border-slate-800 space-y-2">
-        <button id="startBatchBtn" onclick="KDSPage.startShiftBatch()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black py-4 px-4 rounded-xl shadow-lg text-sm uppercase tracking-wide flex items-center justify-center space-x-2 transition">
+      <div class="pt-3 border-t border-stone-200">
+        <button id="startBatchBtn" onclick="KDSPage.startShiftBatch()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-4 px-4 rounded-xl shadow-md text-sm uppercase tracking-wide flex items-center justify-center space-x-2 transition">
           <i class="fa-solid fa-fire text-lg"></i>
           <span>Bắt Đầu Nấu Toàn Bộ Ca Đã Chọn</span>
         </button>
-        <p id="batchActionHint" class="text-[11px] text-slate-400 text-center">
-          Chuyển tất cả đơn "Chờ nấu" trong ca sang "Đang nấu" và khóa đổi món tại Portal.
-        </p>
       </div>
     </section>
 
     <!-- CỘT PHẢI (7 CỘT): HÀNG ĐỢI SUẤT ĂN & CẢNH BÁO DỊ ỨNG -->
-    <section class="col-span-12 lg:col-span-7 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+    <section class="col-span-12 lg:col-span-7 bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
-          <h2 class="text-base font-extrabold text-emerald-400">2. THẺ CHẾ BIẾN & CÂN CHIA KHAY (1 CHẠM)</h2>
-          <p class="text-xs text-slate-400">Luồng trạng thái: Chờ nấu → Đang nấu → Nấu xong → Ra quầy</p>
+          <h2 class="text-base font-extrabold text-emerald-800">2. DANH SÁCH KHAY CHẾ BIẾN & CHIA ĐỊNH LƯỢNG</h2>
         </div>
         <div class="flex items-center space-x-2 text-xs">
-          <label class="flex items-center space-x-1.5 bg-slate-800 px-3 py-1.5 rounded-xl cursor-pointer">
-            <input type="checkbox" id="showReadyToggle" onchange="KDSPage.render()" class="rounded text-emerald-500">
-            <span class="text-slate-300">Hiện cả đơn Đã ra quầy</span>
+          <label class="flex items-center space-x-1.5 bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-xl cursor-pointer">
+            <input type="checkbox" id="showReadyToggle" onchange="KDSPage.render()" class="rounded text-emerald-600">
+            <span class="text-stone-700 font-medium">Hiện cả đơn Đã ra quầy</span>
           </label>
         </div>
       </div>
@@ -120,14 +128,14 @@
   </main>
 
   <!-- MODAL: CÔNG TẮC BẬT/TẮT TẠM HẾT MÓN TRONG NGÀY -->
-  <div id="outOfStockModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+  <div id="outOfStockModal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-200 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-stone-200 pb-3">
         <div>
-          <h3 class="text-base font-extrabold text-white">Công Tắc Báo Tạm Hết Món Trong Ngày</h3>
-          <p class="text-xs text-slate-400">Gạt tắt để ẩn món ngay lập tức khỏi Web Portal Hội viên.</p>
+          <h3 class="text-base font-extrabold text-stone-900">Báo Tạm Hết Món Trong Ngày</h3>
+          <p class="text-xs text-stone-500">Tắt món để tạm ngừng nhận đặt món đó từ hội viên trong hôm nay.</p>
         </div>
-        <button onclick="KDSPage.toggleOutOfStockDrawer()" class="text-slate-400 hover:text-white p-1">
+        <button onclick="KDSPage.toggleOutOfStockDrawer()" class="text-stone-400 hover:text-stone-700 p-1">
           <i class="fa-solid fa-xmark text-xl"></i>
         </button>
       </div>
@@ -139,30 +147,55 @@
     const KDSPage = {
       session: null,
       flashOrderId: null,
+      knownOrderIds: null,
+      audioCtx: null,
+      soundEnabled: true,
 
       init() {
         this.session = FitLabUI.requireRole(['kitchen', 'admin']);
         if (!this.session) return;
+        FitLabUI._injectProfileModal(this.session.user);
+        if (this.session.user.role === 'admin') {
+          document.getElementById('kdsAdminBackBtn')?.classList.remove('hidden');
+        }
+
+        const savedSound = localStorage.getItem('fitlab_kds_sound');
+        this.soundEnabled = savedSound === null ? true : savedSound === 'true';
+        this.updateAudioButton();
+
+        document.addEventListener('pointerdown', () => this.resumeAudioContextOnly(), { once: true });
 
         document.getElementById('kdsSyncLabel').innerText = FitLabStore.isServerMode
-          ? 'WebSocket Realtime (< 1s)'
-          : 'Realtime Channel (< 1s)';
+          ? 'Bếp trực tuyến'
+          : 'Đang hoạt động';
 
+        this.knownOrderIds = new Set(FitLabStore.getDB().orders.map(o => o.id));
         this.render();
         this.startClock();
 
-        FitLabStore.subscribe((eventName, payload) => {
-          if (eventName === 'new_order' || eventName === 'order_swapped') {
+        FitLabStore.subscribe((eventName, payload, latestDb) => {
+          const db = latestDb || FitLabStore.getDB();
+          const newlyAdded = db.orders.filter(o => !this.knownOrderIds.has(o.id) && o.status !== 'CANCELLED');
+          this.knownOrderIds = new Set(db.orders.map(o => o.id));
+
+          if (eventName === 'new_order' || newlyAdded.length > 0) {
+            const newOrd = payload?.order || newlyAdded[0];
+            this.flashOrderId = newOrd?.id || null;
+            this.playAlertSound();
+            document.getElementById('kdsHeader').classList.add('kds-flash');
+            setTimeout(() => document.getElementById('kdsHeader').classList.remove('kds-flash'), 3000);
+            if (newOrd) {
+              FitLabUI.showToast(
+                `ĐƠN MỚI #${newOrd.id} (${FitLabConst.formatDateVN(newOrd.date)} • ${newOrd.shift}): ${newOrd.dishName}`,
+                'warning'
+              );
+            }
+          } else if (eventName === 'order_swapped') {
             this.flashOrderId = payload?.order?.id || null;
             this.playAlertSound();
             document.getElementById('kdsHeader').classList.add('kds-flash');
             setTimeout(() => document.getElementById('kdsHeader').classList.remove('kds-flash'), 3000);
-            FitLabUI.showToast(
-              eventName === 'new_order'
-                ? `ĐƠN MỚI #${payload.order.id}: ${payload.order.dishName}`
-                : `ĐƠN #${payload.order.id} VỪA ĐỔI MÓN!`,
-              'warning'
-            );
+            FitLabUI.showToast(`ĐƠN #${payload.order.id} VỪA ĐỔI MÓN!`, 'warning');
           } else if (eventName === 'inbody') {
             this.playAlertSound();
             FitLabUI.showToast('Hội viên vừa cập nhật hồ sơ dị ứng mới!', 'warning');
@@ -180,32 +213,36 @@
       },
 
       render() {
+        const syncLbl = document.getElementById('kdsSyncLabel');
+        if (syncLbl) {
+          syncLbl.innerText = FitLabStore.isServerMode
+            ? 'Bếp trực tuyến'
+            : 'Đang hoạt động';
+        }
         const db = FitLabStore.getDB();
-        const offsetDays = parseInt(document.getElementById('dateFilter')?.value || '0', 10);
-        const targetDate = FitLabConst.todayStr(offsetDays);
-        const isTomorrow = offsetDays === 1;
+        const dateFilterVal = document.getElementById('dateFilter')?.value || '0';
+        const today = FitLabConst.todayStr(0);
+        const tomorrow = FitLabConst.todayStr(1);
+        const isFutureOnly = dateFilterVal === '1' || dateFilterVal === 'UPCOMING';
         const shiftVal = document.getElementById('shiftFilter').value;
         const showReady = document.getElementById('showReadyToggle').checked;
 
         const batchBtn = document.getElementById('startBatchBtn');
-        const batchHint = document.getElementById('batchActionHint');
-        if (batchBtn && batchHint) {
-          batchBtn.disabled = isTomorrow;
-          batchBtn.classList.toggle('opacity-40', isTomorrow);
-          batchBtn.classList.toggle('cursor-not-allowed', isTomorrow);
-          batchHint.innerText = isTomorrow
-            ? 'Đang xem chế độ chuẩn bị nguyên liệu ngày mai (chưa tới ngày nấu).'
-            : 'Chuyển tất cả đơn "Chờ nấu" trong ca sang "Đang nấu" và khóa đổi món tại Portal.';
+        if (batchBtn) {
+          batchBtn.disabled = isFutureOnly;
+          batchBtn.classList.toggle('opacity-40', isFutureOnly);
+          batchBtn.classList.toggle('cursor-not-allowed', isFutureOnly);
         }
 
-        // Filter active KDS orders for selected date
-        const shiftOrders = db.orders.filter(o =>
-          o.date === targetDate &&
-          o.status !== 'CANCELLED' &&
-          o.status !== 'NO_SHOW' &&
-          o.status !== 'COMPLETED' &&
-          (shiftVal === 'ALL' || o.shift === shiftVal)
-        );
+        // Filter active KDS orders for selected date scope
+        const shiftOrders = db.orders.filter(o => {
+          if (o.status === 'CANCELLED' || o.status === 'NO_SHOW' || o.status === 'COMPLETED') return false;
+          if (shiftVal !== 'ALL' && o.shift !== shiftVal) return false;
+          if (dateFilterVal === '0') return o.date === today;
+          if (dateFilterVal === '1') return o.date === tomorrow;
+          if (dateFilterVal === 'UPCOMING') return o.date >= tomorrow;
+          return o.date >= today;
+        });
 
         const visibleOrders = showReady ? shiftOrders : shiftOrders.filter(o => o.status !== 'READY');
         document.getElementById('batchOrderCount').innerText = `${shiftOrders.length} suất trong ca`;
@@ -230,30 +267,60 @@
         const batchBody = document.getElementById('batchSummaryBody');
         const totalRows = Object.values(ingTotals);
         if (totalRows.length === 0) {
-          batchBody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-500">Chưa có đơn Chờ nấu / Đang nấu trong ca này.</td></tr>`;
+          batchBody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-stone-400">Chưa có đơn Chờ nấu / Đang nấu trong ca này.</td></tr>`;
         } else {
           batchBody.innerHTML = totalRows.map(r => `
-            <tr class="hover:bg-slate-800/40">
-              <td class="p-3 font-semibold text-slate-200">${FitLabConst.escapeHtml(r.name)}</td>
-              <td class="p-3 text-center text-slate-400 font-mono">${r.raw.toLocaleString()} g</td>
-              <td class="p-3 text-right font-extrabold text-amber-300 font-mono text-sm">${r.cooked.toLocaleString()} g</td>
+            <tr class="hover:bg-stone-50">
+              <td class="p-3 font-semibold text-stone-800">${FitLabConst.escapeHtml(r.name)}</td>
+              <td class="p-3 text-center text-stone-500 font-mono">${r.raw.toLocaleString()} g</td>
+              <td class="p-3 text-right font-extrabold text-emerald-700 font-mono text-sm">${r.cooked.toLocaleString()} g</td>
             </tr>
           `).join('');
         }
 
-        // 2. Render Order Cards
+        // 2. Render Order Cards (Grouped by Date & Shift, with Dish Batch Summary)
         const listEl = document.getElementById('kdsOrdersList');
         if (visibleOrders.length === 0) {
-          listEl.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm bg-slate-950/40 rounded-2xl border border-slate-800">Không còn khay nào đang chờ chế biến trong khung giờ này.</div>`;
+          listEl.innerHTML = `<div class="text-center py-12 text-stone-500 text-sm bg-stone-50 rounded-2xl border border-stone-200">Không còn khay nào đang chờ chế biến trong khung giờ này.</div>`;
         } else {
-          listEl.innerHTML = visibleOrders.map(o => this.renderOrderCard(o, db)).join('');
+          // Summary pill bar by dish name
+          const dishCounts = {};
+          visibleOrders.forEach(o => { dishCounts[o.dishName] = (dishCounts[o.dishName] || 0) + 1; });
+          const summaryBar = `
+            <div class="flex flex-wrap gap-1.5 pb-2 border-b border-stone-200">
+              ${Object.entries(dishCounts).map(([dName, cnt]) =>
+                `<span class="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg font-bold">${cnt}× ${FitLabConst.escapeHtml(dName)}</span>`
+              ).join('')}
+            </div>
+          `;
+
+          // Group by Date -> Shift
+          const groups = {};
+          visibleOrders.forEach(o => {
+            const gKey = `${o.date}__${o.shift}`;
+            if (!groups[gKey]) groups[gKey] = { date: o.date, shift: o.shift, items: [] };
+            groups[gKey].items.push(o);
+          });
+          const sortedGroups = Object.values(groups).sort((a, b) => (a.date + a.shift).localeCompare(b.date + b.shift));
+
+          listEl.innerHTML = summaryBar + sortedGroups.map(grp => `
+            <div class="space-y-3 pt-1">
+              <div class="flex items-center justify-between bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200 text-xs">
+                <span class="font-extrabold text-amber-800">
+                  <i class="fa-regular fa-clock mr-1.5"></i>${FitLabConst.formatDateVN(grp.date)} • Khung giờ ${FitLabConst.escapeHtml(grp.shift)}
+                </span>
+                <span class="bg-white border border-amber-200 text-amber-900 px-2 py-0.5 rounded-lg font-mono font-bold">${grp.items.length} khay</span>
+              </div>
+              ${grp.items.map(o => this.renderOrderCard(o, db)).join('')}
+            </div>
+          `).join('');
         }
 
         this.renderOutOfStockList(db);
       },
 
       renderOrderCard(order, db) {
-        const meta = FitLabConst.ORDER_STATUS_META[order.status] || { label: order.status, kdsClass: 'bg-slate-700' };
+        const meta = FitLabConst.ORDER_STATUS_META[order.status] || { label: order.status, badgeClass: 'bg-stone-200 text-stone-700' };
         const ings = FitLabStore.getOrderIngredients(order, db);
         const member = db.users.find(u => u.id === order.userId);
         const activeAllergens = member ? (member.allergens || []) : (order.allergens || []);
@@ -266,75 +333,83 @@
         let actionBtnHtml = '';
         if (order.date > FitLabConst.todayStr(0)) {
           actionBtnHtml = `
-            <div class="bg-slate-900 border border-slate-700 px-4 py-2.5 rounded-xl text-xs text-slate-300 flex items-center justify-between">
-              <span><i class="fa-regular fa-calendar mr-1.5 text-emerald-400"></i>Đơn đặt trước cho ngày ${FitLabConst.formatDateVN(order.date)}</span>
-              <span class="text-slate-400 font-semibold">Chỉ sơ chế định lượng</span>
+            <div class="bg-stone-100 border border-stone-200 px-4 py-2.5 rounded-xl text-xs text-stone-700 flex items-center justify-between">
+              <span><i class="fa-regular fa-calendar mr-1.5 text-emerald-600"></i>Đơn đặt trước cho ngày ${FitLabConst.formatDateVN(order.date)}</span>
+              <span class="text-stone-500 font-semibold">Chỉ sơ chế định lượng</span>
             </div>`;
         } else if (order.status === 'PENDING') {
           actionBtnHtml = `
-            <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKING')" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+            <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKING')" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-3.5 rounded-xl text-sm shadow transition flex items-center justify-center space-x-2">
               <i class="fa-solid fa-fire"></i><span>CHẠM ĐỂ NẤU (Chờ nấu → Đang nấu)</span>
             </button>`;
         } else if (order.status === 'COOKING') {
           actionBtnHtml = `
             <div class="flex gap-2">
-              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-black py-3.5 rounded-xl text-sm shadow transition flex items-center justify-center space-x-2">
                 <i class="fa-solid fa-scale-balanced"></i><span>ĐÃ NẤU XONG – CHIA KHAY</span>
               </button>
-              <button onclick="KDSPage.advanceStatus('${order.id}', 'PENDING')" class="px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs" title="Hoàn tác về Chờ nấu">Hoàn tác</button>
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'PENDING')" class="px-3.5 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-xl text-xs" title="Hoàn tác về Chờ nấu">Hoàn tác</button>
             </div>`;
         } else if (order.status === 'COOKED') {
           actionBtnHtml = `
             <div class="flex gap-2">
-              <button onclick="KDSPage.advanceStatus('${order.id}', 'READY')" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-circle-check"></i><span>HOÀN TẤT ĐÓNG KHAY – RA QUẦY (1 Chạm)</span>
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'READY')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-xl text-sm shadow transition flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-circle-check"></i><span>HOÀN TẤT ĐÓNG KHAY – RA QUẦY</span>
               </button>
-              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKING')" class="px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs" title="Hoàn tác về Đang nấu">Hoàn tác</button>
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKING')" class="px-3.5 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-xl text-xs" title="Hoàn tác về Đang nấu">Hoàn tác</button>
             </div>`;
         } else if (order.status === 'READY') {
           actionBtnHtml = `
-            <div class="flex items-center justify-between bg-emerald-950/70 border border-emerald-700/60 px-4 py-2.5 rounded-xl text-xs">
-              <span class="text-emerald-300 font-bold"><i class="fa-solid fa-check-double mr-1.5"></i>Đã đẩy ra quầy lúc ${order.readyAt || '--:--'}</span>
-              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="text-slate-400 hover:text-white underline">Hoàn tác</button>
+            <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-xl text-xs">
+              <span class="text-emerald-800 font-bold"><i class="fa-solid fa-check-double mr-1.5"></i>Đã đẩy ra quầy lúc ${order.readyAt || '--:--'}</span>
+              <button onclick="KDSPage.advanceStatus('${order.id}', 'COOKED')" class="text-stone-500 hover:text-stone-900 underline">Hoàn tác</button>
             </div>`;
         }
 
         return `
-          <article class="p-4 rounded-2xl border-l-4 ${hasAllergy ? 'border-l-red-500 bg-slate-950/90 border-red-800/70' : 'border-l-emerald-500 bg-slate-950/60 border-slate-800'} border ${isFlashing ? 'kds-flash' : ''} space-y-3">
+          <article class="p-4 rounded-2xl border-l-4 ${hasAllergy ? 'border-l-rose-600 bg-rose-50/70 border-rose-200' : 'border-l-emerald-600 bg-stone-50 border-stone-200'} border ${isFlashing ? 'kds-flash' : ''} space-y-3 shadow-sm">
             <div class="flex flex-wrap justify-between items-start gap-2">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-black text-base text-white font-mono">#${order.id}</span>
-                  <span class="font-bold text-sm text-amber-200">${FitLabConst.escapeHtml(order.customerName)}</span>
-                  <span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-lg">${order.shift}</span>
-                  <span class="text-[11px] bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded-lg">
+                  <span class="font-black text-base text-stone-900 font-mono">#${order.id}</span>
+                  <span class="font-bold text-sm text-stone-700">${FitLabConst.escapeHtml(order.customerName)}</span>
+                  <span class="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-700 px-2 py-0.5 rounded-lg font-mono font-semibold">${FitLabConst.formatDateVN(order.date)}</span>
+                  <span class="text-[11px] bg-stone-200/80 text-stone-700 px-2 py-0.5 rounded-lg font-medium">${order.shift}</span>
+                  <span class="text-[11px] bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-lg font-medium">
                     ${order.diningMode === 'takeaway' ? '🥡 Mang về' : '🍽️ Tại Lounge'}
                   </span>
                 </div>
-                <div class="text-sm font-extrabold text-emerald-300 mt-1">${FitLabConst.escapeHtml(order.dishName)}</div>
+                <div class="text-sm font-extrabold text-emerald-800 mt-1">${FitLabConst.escapeHtml(order.dishName)}</div>
               </div>
-              <span class="text-xs px-3 py-1 rounded-full font-extrabold ${meta.kdsClass}">${meta.label}</span>
+              <span class="text-xs px-3 py-1 rounded-full font-extrabold ${meta.badgeClass}">${meta.label}</span>
             </div>
 
+            ${order.hasAllergyConflict ? `
+              <div class="bg-amber-100 border-2 border-amber-400 text-amber-900 px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-2">
+                <i class="fa-solid fa-hand text-base text-amber-700"></i>
+                <span>TẠM DỪNG CHẾ BIẾN: Món này xung đột với dị ứng mới cập nhật của hội viên! Liên hệ Quầy/Hội viên đổi món.</span>
+              </div>
+            ` : ''}
+
             ${hasAllergy ? `
-              <div class="bg-red-700 border-2 border-red-400 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center space-x-2.5 shadow-lg">
+              <div class="bg-rose-600 border border-rose-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center space-x-2.5 shadow-sm">
                 <i class="fa-solid fa-triangle-exclamation text-amber-300 text-base"></i>
                 <div>
                   ${allergenNames.length > 0
                     ? `<span>CẢNH BÁO DỊ ỨNG: LOẠI TRỪ ${FitLabConst.escapeHtml(allergenNames.join(', ').toUpperCase())}</span>`
                     : `<span>CẢNH BÁO DỊ ỨNG KHÁC:</span>`
                   }
-                  ${activeAllergyNotes ? `<div class="text-[11px] font-semibold text-amber-200 mt-0.5">${allergenNames.length > 0 ? 'Dị ứng khác: ' : ''}${FitLabConst.escapeHtml(activeAllergyNotes)}</div>` : ''}
+                  ${activeAllergyNotes ? `<div class="text-[11px] font-semibold text-rose-100 mt-0.5">${allergenNames.length > 0 ? 'Dị ứng khác: ' : ''}${FitLabConst.escapeHtml(activeAllergyNotes)}</div>` : ''}
                 </div>
               </div>
             ` : ''}
 
             <!-- BẢNG ĐỊNH LƯỢNG GRAM THÔ / CHÍN -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-stone-100/90 p-2.5 rounded-xl border border-stone-200 text-xs">
               ${ings.map(i => `
-                <div class="p-2 bg-slate-950 rounded-lg border border-slate-800 flex justify-between sm:block text-center">
-                  <div class="text-[11px] text-slate-400 truncate">${FitLabConst.escapeHtml(i.name)}</div>
-                  <div class="font-mono font-black text-amber-300 text-sm sm:mt-0.5">Chín: ${i.cookedGram}g <span class="text-[10px] text-slate-500 font-normal">(Thô ${i.rawGram}g)</span></div>
+                <div class="p-2 bg-white rounded-lg border border-stone-200 flex justify-between sm:block text-center">
+                  <div class="text-[11px] text-stone-600 font-medium truncate">${FitLabConst.escapeHtml(i.name)}</div>
+                  <div class="font-mono font-black text-emerald-700 text-sm sm:mt-0.5">Chín: ${i.cookedGram}g <span class="text-[10px] text-stone-400 font-normal">(Thô ${i.rawGram}g)</span></div>
                 </div>
               `).join('')}
             </div>
@@ -379,13 +454,13 @@
 
       renderOutOfStockList(db) {
         document.getElementById('outOfStockList').innerHTML = db.dishes.map(d => `
-          <div class="p-3 rounded-xl border ${d.isOutOfStock ? 'border-rose-700 bg-rose-950/40' : 'border-slate-800 bg-slate-950/60'} flex items-center justify-between gap-3">
+          <div class="p-3 rounded-xl border ${d.isOutOfStock ? 'border-rose-200 bg-rose-50' : 'border-stone-200 bg-stone-50'} flex items-center justify-between gap-3">
             <div>
-              <div class="font-bold text-white">${d.emoji || '🍽️'} ${FitLabConst.escapeHtml(d.name)}</div>
-              <div class="text-[11px] text-slate-400">${d.category} • ${d.calories} kcal</div>
+              <div class="font-bold text-stone-900">${d.emoji || '🍽️'} ${FitLabConst.escapeHtml(d.name)}</div>
+              <div class="text-[11px] text-stone-500">${d.category} • ${d.calories} kcal</div>
             </div>
             <button onclick="KDSPage.toggleDish('${d.id}')"
-              class="px-3.5 py-2 rounded-xl font-bold text-xs transition shrink-0 ${d.isOutOfStock ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-emerald-700 hover:bg-emerald-600 text-white'}">
+              class="px-3.5 py-2 rounded-xl font-bold text-xs transition shrink-0 ${d.isOutOfStock ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
               ${d.isOutOfStock ? 'ĐANG TẠM HẾT (Bấm mở bán)' : 'Đang phục vụ (Bấm báo hết)'}
             </button>
           </div>
@@ -396,16 +471,55 @@
         const res = FitLabStore.toggleDishOutOfStock(dishId, this.session.user);
         if (res.ok) {
           FitLabUI.showToast(
-            `${res.dish.name}: ${res.dish.isOutOfStock ? 'Đã ẩn trên Portal Hội viên' : 'Đã mở bán trở lại'}`,
+            `${res.dish.name}: ${res.dish.isOutOfStock ? 'Đã tạm ẩn khỏi thực đơn hội viên' : 'Đã mở bán trở lại'}`,
             res.dish.isOutOfStock ? 'warning' : 'success'
           );
           this.render();
         }
       },
 
-      playDingSound() {
+      resumeAudioContextOnly() {
         try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!this.audioCtx) this.audioCtx = new Ctx();
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+        } catch (e) {}
+      },
+
+      updateAudioButton() {
+        const lbl = document.getElementById('kdsAudioLabel');
+        const btn = document.getElementById('kdsAudioBtn');
+        const ico = document.getElementById('kdsAudioIcon');
+        if (this.soundEnabled) {
+          if (lbl) lbl.innerText = 'Chuông BẬT';
+          if (ico) ico.className = 'fa-solid fa-volume-high';
+          if (btn) btn.className = 'bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-emerald-100 px-3 py-2 rounded-xl font-semibold flex items-center space-x-1.5 whitespace-nowrap transition';
+        } else {
+          if (lbl) lbl.innerText = 'Chuông TẮT';
+          if (ico) ico.className = 'fa-solid fa-volume-xmark';
+          if (btn) btn.className = 'bg-emerald-900 hover:bg-emerald-800 border border-emerald-700 text-emerald-300/80 px-3 py-2 rounded-xl font-semibold flex items-center space-x-1.5 whitespace-nowrap transition';
+        }
+      },
+
+      toggleAudio() {
+        this.soundEnabled = !this.soundEnabled;
+        localStorage.setItem('fitlab_kds_sound', String(this.soundEnabled));
+        this.updateAudioButton();
+        if (this.soundEnabled) {
+          this.resumeAudioContextOnly();
+          this.playDingSound();
+          FitLabUI.showToast('Đã bật chuông báo Bếp!', 'success');
+        } else {
+          FitLabUI.showToast('Đã tắt chuông báo Bếp.', 'info');
+        }
+      },
+
+      playDingSound() {
+        if (!this.soundEnabled) return;
+        try {
+          const ctx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'suspended') ctx.resume();
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
@@ -421,8 +535,10 @@
       },
 
       playAlertSound() {
+        if (!this.soundEnabled) return;
         try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const ctx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'suspended') ctx.resume();
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';

@@ -8,6 +8,7 @@ INSERT INTO users (id, full_name, email, phone, password_hash, role, member_code
 ('USR-ADMIN-01', 'Quản Trị Viên FitLab', 'admin@fitlab.vn', '0900112233', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'admin', NULL, NULL, 'male', 32),
 ('USR-KITCHEN-01', 'Trần Bếp Trưởng', 'bep@fitlab.vn', '0987654321', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'kitchen', NULL, NULL, 'male', 35),
 ('USR-COUNTER-01', 'Lê Thu Ngân Quầy', 'quay@fitlab.vn', '0933445566', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'counter', NULL, NULL, 'female', 24),
+('USR-COACH-01', 'Nguyễn Gia Bảo (HLV Dinh dưỡng)', 'hlv@fitlab.vn', '0944556677', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'coach', NULL, NULL, 'male', 28),
 ('USR-MEM-01', 'Nguyễn Minh Khôi', 'hoivien@fitlab.vn', '0912345678', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'member', 'MEM-8899', 'GYM-FIT-8899', 'male', 26),
 ('USR-MEM-02', 'Phạm Thảo Vy', 'thaovy@fitlab.vn', '0918765432', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'member', 'MEM-8901', 'GYM-FIT-8901', 'female', 24),
 ('USR-MEM-03', 'Lê Hoàng Nam', 'hoangnam@fitlab.vn', '0915556677', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'member', 'MEM-8902', 'GYM-FIT-8902', 'male', 29);

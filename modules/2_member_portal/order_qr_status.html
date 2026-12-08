@@ -23,9 +23,6 @@
           <i class="fa-solid fa-qrcode text-emerald-600 mr-2.5"></i>
           Mã QR Nhận Món & Tiến Độ Chế Biến Thời Gian Thực
         </h1>
-        <p class="text-xs text-stone-500 mt-0.5">
-          Trạng thái cập nhật tức thì từ Bếp KDS. Đưa mã QR hoặc đọc mã PIN cho nhân viên Quầy FitLab Lounge để nhận đồ.
-        </p>
       </div>
 
       <div class="flex items-center space-x-2 text-xs">
@@ -225,7 +222,11 @@
           special.className = 'p-4 rounded-2xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-800';
           special.innerText = order.status === 'NO_SHOW'
             ? '⚠️ Suất ăn này đã bị đánh dấu Quá hạn nhận (No-show) tại quầy Lounge.'
-            : 'ℹ️ Suất ăn này đã được hủy trước giờ Cut-off và hoàn lại 1 lượt ăn.';
+            : 'ℹ️ Suất ăn này đã được hủy trước giờ chốt đơn 20:00 và đã hoàn lại 1 lượt ăn.';
+          special.classList.remove('hidden');
+        } else if (order.hasAllergyConflict) {
+          special.className = 'p-4 rounded-2xl text-xs font-bold bg-rose-50 border border-rose-300 text-rose-800';
+          special.innerText = '⚠️ CẢNH BÁO DỊ ỨNG: Món ăn trong đơn này xung đột với dị ứng mới cập nhật của bạn! Hãy đổi món hoặc hủy trước 20h00.';
           special.classList.remove('hidden');
         } else {
           special.classList.add('hidden');
@@ -233,7 +234,7 @@
 
         // 5-step Timeline
         const steps = [
-          { num: 1, title: 'Chờ nấu', desc: 'Đơn đã chốt & gửi về hàng đợi Bếp KDS', icon: '📋' },
+          { num: 1, title: 'Chờ nấu', desc: 'Đơn đã xác nhận và chuyển tới Bếp FitLab', icon: '📋' },
           { num: 2, title: 'Đang nấu', desc: 'Đầu bếp đang chế biến theo mẻ ca nhận', icon: '🔥' },
           { num: 3, title: 'Nấu xong', desc: 'Hoàn tất nấu & đang cân chia gram vào khay', icon: '⚖️' },
           { num: 4, title: 'Ra quầy', desc: 'Đã đóng khay hoàn chỉnh, giữ nóng tại Quầy Lounge', icon: '🛎️' },
@@ -269,7 +270,7 @@
         document.getElementById('detailIngredientsGrid').innerHTML = ings.map(i => `
           <div class="bg-stone-50 p-2.5 rounded-xl border border-stone-200 text-center">
             <div class="text-[10px] text-stone-500 truncate">${FitLabConst.escapeHtml(i.name)}</div>
-            <div class="font-black text-stone-900 font-mono text-sm mt-0.5">${i.cookedGram}g</div>
+            <div class="font-black text-stone-900 font-mono text-sm mt-0.5">${i.cookedGram}g <span class="text-[10px] text-stone-400 font-normal">(${i.rawGram}g thô)</span></div>
           </div>
         `).join('');
 

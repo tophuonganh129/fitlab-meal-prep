@@ -69,7 +69,14 @@ const server = http.createServer((req, res) => {
   // Healthcheck
   if (urlPath === '/api/health' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, service: 'FitLab Meal Prep Server', wsClients: wsClients.size }));
+    res.end(JSON.stringify({ ok: true, service: 'FitLab Meal Prep Server', wsClients: wsClients.size, serverTime: Date.now() }));
+    return;
+  }
+
+  // Server authoritative clock
+  if (urlPath === '/api/time' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, now: Date.now(), iso: new Date().toISOString() }));
     return;
   }
 
@@ -83,20 +90,31 @@ const server = http.createServer((req, res) => {
   // Sync state & broadcast via WebSocket
   if (urlPath === '/api/state' && req.method === 'POST') {
     let body = '';
-    req.on('data', chunk => { body += chunk; });
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 10 * 1024 * 1024) {
+        req.destroy();
+      }
+    });
     req.on('end', () => {
       try {
         const parsed = JSON.parse(body);
-        if (parsed && parsed.db) {
-          memoryState = parsed.db;
-          fs.writeFileSync(DB_FILE, JSON.stringify(memoryState, null, 2), 'utf8');
-          broadcastWebSocket({ type: 'STATE_SYNC', db: memoryState, event: parsed.event, payload: parsed.payload });
+        const db = parsed && parsed.db;
+        const isValidDb = db && typeof db === 'object' && db.version === 2 &&
+          Array.isArray(db.users) && Array.isArray(db.dishes) && Array.isArray(db.orders);
+        if (!isValidDb) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Dữ liệu đồng bộ không hợp lệ.' }));
+          return;
         }
+        memoryState = db;
+        fs.writeFileSync(DB_FILE, JSON.stringify(memoryState, null, 2), 'utf8');
+        broadcastWebSocket({ type: 'STATE_SYNC', db: memoryState, event: parsed.event, payload: parsed.payload });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true }));
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false, error: err.message }));
+        res.end(JSON.stringify({ ok: false, error: 'Không thể xử lý dữ liệu JSON.' }));
       }
     });
     return;

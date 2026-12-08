@@ -15,9 +15,21 @@
 
   <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
 
+    <!-- THANH CHỌN HỘI VIÊN CHO HLV / ADMIN -->
+    <section id="coachMemberBar" class="hidden bg-emerald-950 text-white p-4 rounded-2xl shadow flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center space-x-2">
+        <i class="fa-solid fa-user-doctor text-emerald-400 text-base"></i>
+        <span class="font-bold">Chế độ HLV / Quản trị: Đang xem & cập nhật InBody cho hội viên:</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="coachMemberSelect" onchange="InBodyPage.selectTargetMember(this.value)" class="bg-slate-900 border border-emerald-700 text-white px-3 py-2 rounded-xl font-semibold"></select>
+        <a id="coachBackLink" href="../5_admin_system/macro_config.html" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-2 rounded-xl transition">← Về Trang HLV / Admin</a>
+      </div>
+    </section>
+
     <!-- DASHBOARD SUMMARY TOP CARDS -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-gradient-to-br from-emerald-900 to-green-950 text-white p-5 rounded-2xl shadow-md">
+      <div class="bg-emerald-900 text-white p-5 rounded-2xl shadow-md">
         <div class="text-[11px] text-emerald-300 font-semibold uppercase">Mục tiêu Năng lượng / Ngày</div>
         <div class="text-3xl font-black text-amber-300 mt-1" id="dashTargetCal">0</div>
       </div>
@@ -185,6 +197,19 @@
                 <div id="barFat" class="bg-rose-500 h-1.5 rounded-full" style="width: 25%"></div>
               </div>
             </div>
+
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+              <div class="flex justify-between items-center text-[11px]">
+                <span class="font-bold text-emerald-900" id="perMealHeader">Mục tiêu mỗi bữa (3 bữa/ngày):</span>
+                <span class="font-mono text-[10px] bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-800 font-bold" id="formulaBadge">Mifflin-St Jeor</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center font-mono text-[11px]">
+                <div class="bg-white p-1.5 rounded-lg border border-emerald-100"><span class="text-[9px] text-stone-400 block">Calo</span><b id="perMealCal">0</b></div>
+                <div class="bg-white p-1.5 rounded-lg border border-emerald-100"><span class="text-[9px] text-stone-400 block">Đạm</span><b class="text-blue-700" id="perMealPro">0g</b></div>
+                <div class="bg-white p-1.5 rounded-lg border border-emerald-100"><span class="text-[9px] text-stone-400 block">Carb</span><b class="text-amber-700" id="perMealCarb">0g</b></div>
+                <div class="bg-white p-1.5 rounded-lg border border-emerald-100"><span class="text-[9px] text-stone-400 block">Béo</span><b class="text-rose-700" id="perMealFat">0g</b></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -216,11 +241,35 @@
   <script>
     const InBodyPage = {
       session: null,
+      targetUserId: null,
+
+      getTargetUser() {
+        const db = FitLabStore.getDB();
+        return db.users.find(u => u.id === this.targetUserId) || this.session.user;
+      },
 
       init() {
-        this.session = FitLabUI.requireRole(['member', 'admin']);
+        this.session = FitLabUI.requireRole(['member', 'coach', 'admin']);
         if (!this.session) return;
         FitLabUI.renderMemberNav('inbody', this.session.user);
+
+        if (['coach', 'admin'].includes(this.session.user.role)) {
+          const members = FitLabStore.getDB().users.filter(u => u.role === 'member');
+          const params = new URLSearchParams(window.location.search);
+          const qUid = params.get('userId');
+          this.targetUserId = (qUid && members.some(m => m.id === qUid)) ? qUid : (members[0]?.id || this.session.user.id);
+          const bar = document.getElementById('coachMemberBar');
+          const sel = document.getElementById('coachMemberSelect');
+          if (bar && sel && members.length > 0) {
+            sel.innerHTML = members.map(m =>
+              `<option value="${m.id}" ${m.id === this.targetUserId ? 'selected' : ''}>${FitLabConst.escapeHtml(m.name)} (${m.memberCode || m.phone})</option>`
+            ).join('');
+            bar.classList.remove('hidden');
+          }
+        } else {
+          this.targetUserId = this.session.user.id;
+        }
+
         this.populateSelectOptions();
         this.renderAllergenCheckboxes();
         this.loadUserInBody();
@@ -238,6 +287,14 @@
         });
       },
 
+      selectTargetMember(uid) {
+        this.targetUserId = uid;
+        this.renderAllergenCheckboxes();
+        this.loadUserInBody();
+        this.previewCalc();
+        this.renderChartAndHistory();
+      },
+
       populateSelectOptions() {
         const cfg = FitLabStore.getDB().nutritionConfig;
         const goalSel = document.getElementById('fitnessGoal');
@@ -252,15 +309,16 @@
       },
 
       renderAllergenCheckboxes() {
-        const userAllergens = this.session.user.allergens || [];
+        const target = this.getTargetUser();
+        const userAllergens = target.allergens || [];
         document.getElementById('allergensGrid').innerHTML = FitLabConst.ALLERGENS_CATALOG.map(a => `
           <label class="flex items-center space-x-2 p-2.5 bg-stone-50 hover:bg-rose-50 border border-stone-200 hover:border-rose-300 rounded-xl cursor-pointer transition">
-            <input type="checkbox" name="allergen" value="${a.code}" ${userAllergens.includes(a.code) ? 'checked' : ''} class="text-rose-600 rounded focus:ring-rose-500">
-            <span>${a.icon} ${a.name}</span>
+            <input type="checkbox" name="allergen" value="${FitLabConst.escapeHtml(a.code)}" ${userAllergens.includes(a.code) ? 'checked' : ''} class="text-rose-600 rounded focus:ring-rose-500">
+            <span>${a.icon} ${FitLabConst.escapeHtml(a.name)}</span>
           </label>
         `).join('');
         const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
-        const rawNote = this.session.user.allergyNotes || '';
+        const rawNote = target.allergyNotes || '';
         document.getElementById('allergyNotes').value = rawNote === legacyNote ? '' : rawNote;
         this.checkOtherAllergySpelling();
         this.renderSavedAllergies();
@@ -269,7 +327,7 @@
       renderSavedAllergies() {
         const container = document.getElementById('savedAllergyTags');
         if (!container) return;
-        const user = this.session.user;
+        const user = this.getTargetUser();
         const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
         const userAllergens = user.allergens || [];
         const rawOther = (user.allergyNotes || '').trim();
@@ -303,7 +361,7 @@
       },
 
       removeSavedAllergen(code) {
-        const user = this.session.user;
+        const user = this.getTargetUser();
         const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
         const currentOther = (user.allergyNotes || '').trim() === legacyNote ? '' : (user.allergyNotes || '').trim();
         const nextAllergens = (user.allergens || []).filter(c => c !== code);
@@ -311,7 +369,7 @@
         const cb = document.querySelector(`input[name="allergen"][value="${code}"]`);
         if (cb) cb.checked = false;
 
-        const res = FitLabStore.updateMemberAllergies(user.id, nextAllergens, currentOther);
+        const res = FitLabStore.updateMemberAllergies(user.id, nextAllergens, currentOther, this.session.user);
         if (res.ok) {
           this.session = FitLabStore.getSession();
           this.renderSavedAllergies();
@@ -320,7 +378,7 @@
       },
 
       removeSavedOtherAllergy(idx) {
-        const user = this.session.user;
+        const user = this.getTargetUser();
         const legacyNote = 'Tuyệt đối không dùng sốt đậu phộng và hải sản có vỏ';
         const rawOther = (user.allergyNotes || '').trim();
         const otherText = rawOther === legacyNote ? '' : rawOther;
@@ -334,7 +392,7 @@
           this.checkOtherAllergySpelling();
         }
 
-        const res = FitLabStore.updateMemberAllergies(user.id, user.allergens || [], nextOther);
+        const res = FitLabStore.updateMemberAllergies(user.id, user.allergens || [], nextOther, this.session.user);
         if (res.ok) {
           this.session = FitLabStore.getSession();
           this.renderSavedAllergies();
@@ -343,7 +401,7 @@
       },
 
       loadUserInBody() {
-        const user = this.session.user;
+        const user = this.getTargetUser();
         const latest = FitLabStore.getLatestInBody(user.id);
         document.getElementById('gender').value = user.gender || 'male';
         document.getElementById('age').value = user.age || 25;
@@ -364,6 +422,7 @@
           age: document.getElementById('age').value,
           height: document.getElementById('height').value,
           weight: document.getElementById('weight').value,
+          bodyFat: document.getElementById('bodyFat').value,
           goal: document.getElementById('fitnessGoal').value,
           pal: document.getElementById('palLevel').value
         };
@@ -378,14 +437,21 @@
         document.getElementById('dashWeightFat').innerText = `${payload.weight} kg • ${fat}% mỡ`;
         document.getElementById('dashMuscle').innerText = `Khối cơ SMM: ${smm} kg`;
 
-        document.getElementById('macroProteinDay').innerText = `${res.proteinGram} g / ngày`;
+        document.getElementById('macroProteinDay').innerText = `${res.proteinGram} g / ngày (${res.proteinPct}%)`;
         document.getElementById('barProtein').style.width = `${res.proteinPct}%`;
 
-        document.getElementById('macroCarbDay').innerText = `${res.carbGram} g / ngày`;
+        document.getElementById('macroCarbDay').innerText = `${res.carbGram} g / ngày (${res.carbPct}%)`;
         document.getElementById('barCarb').style.width = `${res.carbPct}%`;
 
-        document.getElementById('macroFatDay').innerText = `${res.fatGram} g / ngày`;
+        document.getElementById('macroFatDay').innerText = `${res.fatGram} g / ngày (${res.fatPct}%)`;
         document.getElementById('barFat').style.width = `${res.fatPct}%`;
+
+        document.getElementById('perMealHeader').innerText = `Mục tiêu mỗi bữa (${res.mealsPerDay} bữa/ngày):`;
+        document.getElementById('formulaBadge').innerText = res.formulaUsed;
+        document.getElementById('perMealCal').innerText = `${res.perMeal.calories}`;
+        document.getElementById('perMealPro').innerText = `${res.perMeal.protein}g`;
+        document.getElementById('perMealCarb').innerText = `${res.perMeal.carb}g`;
+        document.getElementById('perMealFat').innerText = `${res.perMeal.fat}g`;
       },
 
       validateVietnameseSpelling(rawText) {
@@ -414,7 +480,10 @@
           'kiwi', 'wasabi', 'pizza', 'cheese', 'mayonnaise', 'ketchup', 'chili',
           'sauce', 'socola', 'chocolate', 'oat', 'quinoa', 'chia', 'kale',
           'broccoli', 'salmon', 'bacon', 'ham', 'tofu', 'matcha', 'miso',
-          'shoyu', 'teriyaki', 'curry', 'olive', 'salad', 'steak'
+          'shoyu', 'teriyaki', 'curry', 'olive', 'salad', 'steak',
+          'beef', 'shrimp', 'fish', 'gluten', 'lactose', 'peanut', 'sesame',
+          'cashew', 'walnut', 'almond', 'mustard', 'celery', 'lupin', 'soy',
+          'milk', 'egg', 'wheat', 'butter', 'honey', 'ginger', 'pepper', 'onion', 'garlic'
         ]);
 
         const COMMON_TYPOS = {
@@ -645,25 +714,27 @@
           pal: document.getElementById('palLevel').value
         };
 
-        const res = FitLabStore.saveInBodyAndAllergy(this.session.user.id, record, allergens, notes);
-        if (res.ok) {
-          this.session = FitLabStore.getSession();
-          this.renderSavedAllergies();
-          this.renderChartAndHistory();
-          FitLabUI.showToast('Đã lưu chỉ số InBody & đồng bộ cảnh báo dị ứng tới Bếp!', 'success');
+        const res = FitLabStore.saveInBodyAndAllergy(this.targetUserId, record, allergens, notes, this.session.user);
+        if (!res.ok) {
+          FitLabUI.showToast(res.message || 'Dữ liệu InBody không hợp lệ.', 'error');
+          return;
         }
+        this.session = FitLabStore.getSession();
+        this.renderSavedAllergies();
+        this.renderChartAndHistory();
+        FitLabUI.showToast('Đã lưu chỉ số InBody & đồng bộ cảnh báo dị ứng tới Bếp!', 'success');
       },
 
       renderChartAndHistory() {
         const db = FitLabStore.getDB();
-        const history = db.inbodyHistory[this.session.user.id] || [];
+        const history = db.inbodyHistory[this.targetUserId] || [];
 
         // History list (newest first)
         const listEl = document.getElementById('inbodyHistoryList');
         listEl.innerHTML = [...history].reverse().map(item => `
           <div class="flex justify-between items-center p-2.5 bg-stone-50 rounded-xl border border-stone-200">
             <div>
-              <span class="font-bold text-stone-800">${FitLabConst.formatDateVN(item.date)}</span>
+              <span class="font-bold text-stone-800">${FitLabConst.formatDateVN(item.date)}${item.time ? ` <span class="text-[10px] text-stone-400 font-normal">${FitLabConst.escapeHtml(item.time)}</span>` : ''}</span>
               <span class="ml-2 text-stone-600">Nặng: <b>${item.weight} kg</b></span>
             </div>
             <div class="flex items-center space-x-1.5 text-[11px]">
@@ -673,33 +744,47 @@
           </div>
         `).join('');
 
-        // SVG Progress Chart
+        // SVG Progress Chart (Per-series normalized Y so % Fat isn't squashed by Weight)
         const wrap = document.getElementById('inbodyChartWrap');
         if (history.length === 0) {
           wrap.innerHTML = '<div class="text-xs text-stone-400 text-center py-6">Chưa có dữ liệu biểu đồ</div>';
           return;
         }
-        const pts = history.slice(-6);
-        const w = 360, h = 130, pad = 22;
-        const maxVal = Math.max(...pts.map(p => Math.max(p.weight, p.bodyFat, p.muscleMass)), 80);
-        const minVal = Math.min(...pts.map(p => Math.min(p.weight, p.bodyFat, p.muscleMass)), 10) - 3;
+        const pts = history.slice(-8);
+        const w = 360, h = 140, padX = 24, padTop = 18, padBot = 22;
+        const mapX = (i) => pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2);
 
-        const mapX = (i) => pts.length === 1 ? w / 2 : pad + (i / (pts.length - 1)) * (w - pad * 2);
-        const mapY = (val) => h - pad - ((val - minVal) / (maxVal - minVal || 1)) * (h - pad * 2);
+        const buildSeries = (key) => {
+          const vals = pts.map(p => Number(p[key]) || 0);
+          const minV = Math.min(...vals);
+          const maxV = Math.max(...vals);
+          const span = maxV - minV;
+          const lo = minV - Math.max(1, span * 0.25);
+          const hi = maxV + Math.max(1, span * 0.25);
+          return pts.map((p, i) => ({
+            x: mapX(i),
+            y: h - padBot - (((Number(p[key]) || 0) - lo) / (hi - lo || 1)) * (h - padTop - padBot),
+            val: p[key]
+          }));
+        };
 
-        const buildPath = (key) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${mapX(i).toFixed(1)} ${mapY(p[key]).toFixed(1)}`).join(' ');
+        const sWeight = buildSeries('weight');
+        const sMuscle = buildSeries('muscleMass');
+        const sFat = buildSeries('bodyFat');
+        const toPath = (arr) => arr.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
 
         wrap.innerHTML = `
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-36 overflow-visible">
-            <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#e7e5e4" stroke-width="1"/>
-            <path d="${buildPath('weight')}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="${buildPath('muscleMass')}" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="${buildPath('bodyFat')}" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="${padX}" y1="${h - padBot}" x2="${w - padX}" y2="${h - padBot}" stroke="#e7e5e4" stroke-width="1"/>
+            <path d="${toPath(sWeight)}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="${toPath(sMuscle)}" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="${toPath(sFat)}" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
             ${pts.map((p, i) => `
-              <circle cx="${mapX(i)}" cy="${mapY(p.weight)}" r="3.5" fill="#059669"/>
-              <circle cx="${mapX(i)}" cy="${mapY(p.muscleMass)}" r="3.5" fill="#0284c7"/>
-              <circle cx="${mapX(i)}" cy="${mapY(p.bodyFat)}" r="3.5" fill="#d97706"/>
-              <text x="${mapX(i)}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#78716c">${FitLabConst.formatDateVN(p.date).slice(0, 5)}</text>
+              <circle cx="${sWeight[i].x}" cy="${sWeight[i].y}" r="3.5" fill="#059669"><title>Cân nặng: ${sWeight[i].val}kg</title></circle>
+              <circle cx="${sMuscle[i].x}" cy="${sMuscle[i].y}" r="3.5" fill="#0284c7"><title>Cơ SMM: ${sMuscle[i].val}kg</title></circle>
+              <circle cx="${sFat[i].x}" cy="${sFat[i].y}" r="3.5" fill="#d97706"><title>Mỡ: ${sFat[i].val}%</title></circle>
+              <text x="${sWeight[i].x}" y="${sWeight[i].y - 6}" text-anchor="middle" font-size="8" font-weight="bold" fill="#059669">${sWeight[i].val}</text>
+              <text x="${sWeight[i].x}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#78716c">${FitLabConst.formatDateVN(p.date).slice(0, 5)}</text>
             `).join('')}
           </svg>
         `;

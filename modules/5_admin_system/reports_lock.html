@@ -17,14 +17,24 @@
     <header class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex flex-wrap justify-between items-center gap-4">
       <div>
         <h1 class="text-xl font-extrabold text-stone-900">Báo Cáo Tiêu Hao Nguyên Liệu, Doanh Thu & Khóa Kỳ</h1>
-        <p class="text-xs text-stone-500 mt-0.5">Tổng hợp định lượng kg nguyên liệu tươi cần nhập theo hệ số hao hụt và khóa sổ đối soát chống gian lận.</p>
       </div>
-      <div class="flex flex-wrap items-center space-x-2 text-xs">
-        <label class="font-bold text-stone-600">Lọc phạm vi:</label>
-        <select id="reportScope" onchange="ReportsPage.render()" class="bg-stone-50 border border-stone-300 px-3 py-2 rounded-xl font-semibold">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="font-bold text-stone-600">Kỳ:</label>
+        <select id="reportScope" onchange="ReportsPage.onScopeChange()" class="bg-stone-50 border border-stone-300 px-3 py-2 rounded-xl font-semibold">
           <option value="TODAY">Hôm nay</option>
-          <option value="TOMORROW">Ngày mai (Nhập nguyên liệu sau 20h)</option>
-          <option value="ALL">Toàn bộ dữ liệu hệ thống</option>
+          <option value="TOMORROW">Ngày mai (Nhập NVL sau 20h)</option>
+          <option value="DATE">Chọn ngày cụ thể</option>
+          <option value="MONTH">Chọn tháng</option>
+          <option value="ALL">Toàn bộ dữ liệu</option>
+        </select>
+        <input type="date" id="reportDateInput" onchange="ReportsPage.render()" class="hidden bg-stone-50 border border-stone-300 px-2.5 py-1.5 rounded-xl font-mono">
+        <input type="month" id="reportMonthInput" onchange="ReportsPage.render()" class="hidden bg-stone-50 border border-stone-300 px-2.5 py-1.5 rounded-xl font-mono">
+        <select id="reportShiftFilter" onchange="ReportsPage.render()" class="bg-stone-50 border border-stone-300 px-3 py-2 rounded-xl font-semibold">
+          <option value="ALL">Tất cả ca phục vụ</option>
+          <option value="11:30 - 12:30">11:30 - 12:30</option>
+          <option value="17:00 - 18:00">17:00 - 18:00</option>
+          <option value="18:00 - 19:00">18:00 - 19:00</option>
+          <option value="19:00 - 20:00">19:00 - 20:00</option>
         </select>
         <button onclick="ReportsPage.exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl transition flex items-center space-x-1.5">
           <i class="fa-solid fa-file-csv"></i><span>Xuất CSV</span>
@@ -35,7 +45,7 @@
     <!-- KPI DOANH THU & SẢN LƯỢNG -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-emerald-900 text-white p-5 rounded-2xl shadow">
-        <div class="text-[11px] text-emerald-300 font-semibold uppercase">Tổng Doanh Thu Bán Gói</div>
+        <div class="text-[11px] text-emerald-300 font-semibold uppercase">Doanh Thu Bán Gói / Ghi Nhận Suất</div>
         <div class="text-2xl font-black text-amber-300 mt-1 font-mono" id="kpiRevenue">0 đ</div>
         <div class="text-[11px] text-emerald-200 mt-1" id="kpiSaleCount">0 giao dịch</div>
       </div>
@@ -50,9 +60,9 @@
         <div class="text-[11px] text-stone-500 mt-1" id="kpiNoShowCount">0 suất không nhận</div>
       </div>
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200">
-        <div class="text-[11px] text-stone-400 font-semibold uppercase">Chi Phí Nguyên Liệu (Ước tính)</div>
+        <div class="text-[11px] text-stone-400 font-semibold uppercase">Chi Phí NVL & Lãi Gộp Ước Tính</div>
         <div class="text-2xl font-black text-sky-700 mt-1 font-mono" id="kpiCost">0 đ</div>
-        <div class="text-[11px] text-stone-500 mt-1">Tính theo lượng thô &amp; % hao hụt</div>
+        <div class="text-[11px] text-emerald-700 font-semibold mt-1" id="kpiMargin">Lãi gộp: 0 đ</div>
       </div>
     </section>
 
@@ -63,7 +73,6 @@
         <div class="flex justify-between items-center border-b border-stone-100 pb-3">
           <div>
             <h2 class="text-sm font-extrabold text-stone-900">Báo Cáo Tiêu Hao Nguyên Vật Liệu Tươi</h2>
-            <p class="text-xs text-stone-500">Quy đổi tổng khối lượng (kg) cần nhập kho dựa trên đơn đặt và % hao hụt</p>
           </div>
           <span class="text-xs bg-stone-100 text-stone-700 px-2.5 py-1 rounded-lg font-mono font-bold" id="totalRawKgBadge">0 kg</span>
         </div>
@@ -91,7 +100,6 @@
             <i class="fa-solid fa-lock text-rose-600 mr-2"></i>
             Khóa Kỳ Đối Soát Dữ Liệu
           </h2>
-          <p class="text-xs text-stone-500 mt-0.5">Khi đã khóa sổ ngày hoặc tháng, mọi thao tác sửa/hủy/đổi trạng thái đơn trong kỳ sẽ bị chặn hoàn toàn.</p>
         </div>
 
         <form onsubmit="ReportsPage.lockPeriod(event)" class="space-y-3 text-xs bg-stone-50 p-4 rounded-2xl border border-stone-200">
@@ -135,8 +143,43 @@
         if (!this.session) return;
         FitLabUI.renderAdminShell('reports', this.session.user);
         document.getElementById('lockKeyInput').value = FitLabConst.todayStr(-1);
+        document.getElementById('reportDateInput').value = FitLabConst.todayStr(0);
+        document.getElementById('reportMonthInput').value = FitLabConst.todayStr(0).slice(0, 7);
         this.render();
         FitLabStore.subscribe(() => this.render());
+      },
+
+      onScopeChange() {
+        const scope = document.getElementById('reportScope').value;
+        document.getElementById('reportDateInput').classList.toggle('hidden', scope !== 'DATE');
+        document.getElementById('reportMonthInput').classList.toggle('hidden', scope !== 'MONTH');
+        this.render();
+      },
+
+      _getFilteredData(db) {
+        const scope = document.getElementById('reportScope').value;
+        const shiftVal = document.getElementById('reportShiftFilter')?.value || 'ALL';
+        const today = FitLabConst.todayStr(0);
+        const tomorrow = FitLabConst.todayStr(1);
+        const pickedDate = document.getElementById('reportDateInput')?.value || today;
+        const pickedMonth = document.getElementById('reportMonthInput')?.value || today.slice(0, 7);
+
+        const matchPeriod = (dStr) => {
+          if (scope === 'ALL') return true;
+          if (scope === 'TODAY') return dStr === today;
+          if (scope === 'TOMORROW') return dStr === tomorrow;
+          if (scope === 'DATE') return dStr === pickedDate;
+          if (scope === 'MONTH') return (dStr || '').startsWith(pickedMonth);
+          return true;
+        };
+
+        const orders = db.orders.filter(o =>
+          o.status !== 'CANCELLED' &&
+          matchPeriod(o.date) &&
+          (shiftVal === 'ALL' || o.shift === shiftVal)
+        );
+        const sales = db.packageSales.filter(s => matchPeriod(s.date));
+        return { scope, shiftVal, today, orders, sales };
       },
 
       onLockTypeChange() {
@@ -153,53 +196,50 @@
 
       render() {
         const db = FitLabStore.getDB();
-        const scope = document.getElementById('reportScope').value;
-        const today = FitLabConst.todayStr(0);
-        const tomorrow = FitLabConst.todayStr(1);
-
-        const orders = db.orders.filter(o => o.status !== 'CANCELLED' && (
-          scope === 'ALL' || (scope === 'TODAY' && o.date === today) || (scope === 'TOMORROW' && o.date === tomorrow)
-        ));
-        const sales = db.packageSales.filter(s =>
-          scope === 'ALL' || (scope === 'TODAY' && s.date === today) || (scope === 'TOMORROW' && s.date === tomorrow)
-        );
+        const { orders, sales } = this._getFilteredData(db);
 
         const totalRev = sales.reduce((sum, s) => sum + s.amount, 0);
+        const earnedRev = orders.reduce((sum, o) => sum + (o.creditUnitPrice || 70000), 0);
         const completed = orders.filter(o => o.status === 'COMPLETED').length;
         const noShow = orders.filter(o => o.status === 'NO_SHOW').length;
         const noShowRate = orders.length ? ((noShow / orders.length) * 100).toFixed(1) : '0.0';
 
         document.getElementById('kpiRevenue').innerText = `${totalRev.toLocaleString()} đ`;
-        document.getElementById('kpiSaleCount').innerText = `${sales.length} giao dịch bán gói`;
+        document.getElementById('kpiSaleCount').innerText = `${sales.length} giao dịch • Ghi nhận suất: ${earnedRev.toLocaleString()} đ`;
         document.getElementById('kpiOrders').innerText = `${orders.length} suất`;
         document.getElementById('kpiCompleted').innerText = `${completed} đã giao • ${orders.length - completed - noShow} đang xử lý`;
         document.getElementById('kpiNoShowRate').innerText = `${noShowRate}%`;
         document.getElementById('kpiNoShowCount').innerText = `${noShow} suất quá hạn nhận`;
 
-        // Aggregate material consumption
+        // Aggregate material consumption (sử dụng snapshot cho đơn đã khóa/đã nấu để bất biến)
         const matMap = {};
+        let grandCost = 0;
         orders.forEach(o => {
           const ings = FitLabStore.getOrderIngredients(o, db);
+          const orderCost = FitLabStore.getOrderMaterialCost(o, db);
+          grandCost += orderCost;
           ings.forEach(i => {
             const master = db.ingredients.find(m => m.id === i.ingredientId) || { costPerKg: 0, lossRatePct: 0 };
+            const unitCost = i.costPerKg !== undefined ? i.costPerKg : master.costPerKg;
+            const lossPct = i.lossRatePct !== undefined ? i.lossRatePct : master.lossRatePct;
             if (!matMap[i.ingredientId]) {
-              matMap[i.ingredientId] = { name: i.name, lossRatePct: master.lossRatePct, costPerKg: master.costPerKg, cookedG: 0, rawG: 0 };
+              matMap[i.ingredientId] = { name: i.name, lossRatePct: lossPct, cookedG: 0, rawG: 0, cost: 0 };
             }
             matMap[i.ingredientId].cookedG += i.cookedGram;
             matMap[i.ingredientId].rawG += i.rawGram;
+            matMap[i.ingredientId].cost += Math.round((i.rawGram / 1000) * unitCost);
           });
         });
 
         let grandRawG = 0;
-        let grandCost = 0;
         const rows = Object.values(matMap).map(m => {
-          const cost = Math.round((m.rawG / 1000) * m.costPerKg);
           grandRawG += m.rawG;
-          grandCost += cost;
-          return { ...m, cost };
+          return m;
         });
 
+        const grossProfit = earnedRev - grandCost;
         document.getElementById('kpiCost').innerText = `${grandCost.toLocaleString()} đ`;
+        document.getElementById('kpiMargin').innerText = `Lãi gộp suất ăn: ${grossProfit.toLocaleString()} đ`;
         document.getElementById('totalRawKgBadge').innerText = `${(grandRawG / 1000).toFixed(2)} kg thô`;
 
         const tbody = document.getElementById('materialReportBody');
@@ -248,27 +288,32 @@
 
       exportCSV() {
         const db = FitLabStore.getDB();
-        const scope = document.getElementById('reportScope').value;
-        const today = FitLabConst.todayStr(0);
-        const tomorrow = FitLabConst.todayStr(1);
-        const orders = db.orders.filter(o => o.status !== 'CANCELLED' && (
-          scope === 'ALL' || (scope === 'TODAY' && o.date === today) || (scope === 'TOMORROW' && o.date === tomorrow)
-        ));
+        const { scope, today, orders, sales } = this._getFilteredData(db);
+        const totalRev = sales.reduce((sum, s) => sum + s.amount, 0);
+        const earnedRev = orders.reduce((sum, o) => sum + (o.creditUnitPrice || 70000), 0);
+        let grandCost = 0;
         const matMap = {};
         orders.forEach(o => {
+          grandCost += FitLabStore.getOrderMaterialCost(o, db);
           FitLabStore.getOrderIngredients(o, db).forEach(i => {
             const master = db.ingredients.find(m => m.id === i.ingredientId) || { costPerKg: 0, lossRatePct: 0 };
+            const unitCost = i.costPerKg !== undefined ? i.costPerKg : master.costPerKg;
+            const lossPct = i.lossRatePct !== undefined ? i.lossRatePct : master.lossRatePct;
             if (!matMap[i.ingredientId]) {
-              matMap[i.ingredientId] = { name: i.name, lossRatePct: master.lossRatePct, costPerKg: master.costPerKg, cookedG: 0, rawG: 0 };
+              matMap[i.ingredientId] = { name: i.name, lossRatePct: lossPct, cookedG: 0, rawG: 0, cost: 0 };
             }
             matMap[i.ingredientId].cookedG += i.cookedGram;
             matMap[i.ingredientId].rawG += i.rawGram;
+            matMap[i.ingredientId].cost += Math.round((i.rawGram / 1000) * unitCost);
           });
         });
-        const lines = ['Nguyen lieu,Hao hut (%),Tong chin (kg),Tong tho can nhap (kg),Chi phi uoc tinh (VND)'];
+        const lines = [
+          `Bao cao ky,${scope},San luong suat,${orders.length},Doanh thu ban goi,${totalRev},Doanh thu suat phuc vu,${earnedRev},Chi phi NVL,${grandCost},Lai gop,${earnedRev - grandCost}`,
+          '',
+          'Nguyen lieu,Hao hut (%),Tong chin (kg),Tong tho can nhap (kg),Chi phi uoc tinh (VND)'
+        ];
         Object.values(matMap).forEach(m => {
-          const cost = Math.round((m.rawG / 1000) * m.costPerKg);
-          lines.push(`"${m.name.replace(/"/g, '""')}",${m.lossRatePct},${(m.cookedG / 1000).toFixed(2)},${(m.rawG / 1000).toFixed(2)},${cost}`);
+          lines.push(`"${m.name.replace(/"/g, '""')}",${m.lossRatePct},${(m.cookedG / 1000).toFixed(2)},${(m.rawG / 1000).toFixed(2)},${m.cost}`);
         });
         const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);

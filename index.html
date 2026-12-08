@@ -14,7 +14,7 @@
   <header class="bg-emerald-950/95 backdrop-blur-md text-white sticky top-0 z-50 border-b border-emerald-900 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center space-x-3">
-        <div class="w-10 h-10 bg-gradient-to-tr from-emerald-500 to-green-400 rounded-xl flex items-center justify-center text-xl shadow">🥗</div>
+        <img src="assets/img/fitlab-logo-icon.png" alt="FitLab Logo" class="w-10 h-10 bg-white p-1 rounded-xl shadow object-contain">
         <div>
           <span class="font-black tracking-tight text-lg block leading-none">FITLAB MEAL PREP</span>
           <span class="text-[10px] text-emerald-300 tracking-wider uppercase font-semibold">Fitness & Precision Nutrition</span>
@@ -33,11 +33,9 @@
   </header>
 
   <!-- HERO SECTION -->
-  <section class="bg-gradient-to-br from-emerald-950 via-green-950 to-slate-950 text-white relative overflow-hidden">
-    <div class="absolute -right-24 -top-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -left-24 bottom-0 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
+  <section class="bg-emerald-900 text-white">
 
-    <div class="max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-20 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
       <div class="lg:col-span-7 space-y-5">
         <div class="inline-flex items-center space-x-2 bg-emerald-900/80 border border-emerald-700/60 text-emerald-200 px-3.5 py-1.5 rounded-full text-xs font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -149,7 +147,7 @@
           <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">Thực Đơn Chuyên Biệt</span>
           <h2 class="text-2xl font-black text-stone-900 mt-1">Các Món Dinh Dưỡng Phục Vụ Hôm Nay</h2>
         </div>
-        <a href="modules/1_auth/login.html" class="text-xs font-bold text-emerald-700 hover:underline flex items-center">
+        <a href="modules/1_auth/login.html" id="menuInbodyCta" class="text-xs font-bold text-emerald-700 hover:underline flex items-center">
           <span>Đăng nhập để xem gợi ý khớp InBody của bạn</span>
           <i class="fa-solid fa-arrow-right ml-1.5"></i>
         </a>
@@ -172,10 +170,10 @@
 
   <!-- FOOTER -->
   <footer id="lien-he" class="bg-slate-950 text-slate-300 mt-auto border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 md:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-10 grid grid-cols-1 md:grid-cols-2 gap-8 text-xs">
       <div class="space-y-2.5">
-        <div class="flex items-center space-x-2 text-white font-extrabold text-base">
-          <span>🥗</span><span>FITLAB MEAL PREP</span>
+        <div class="flex items-center space-x-2.5 text-white font-extrabold text-base">
+          <img src="assets/img/fitlab-logo-icon.png" alt="FitLab Logo" class="w-8 h-8 bg-white p-1 rounded-lg object-contain"><span>FITLAB MEAL PREP</span>
         </div>
         <p class="text-slate-400 leading-relaxed">
           Hệ thống bếp dinh dưỡng thể hình trực thuộc Trung tâm Thể hình FitLab. Cam kết định lượng chuẩn xác, tươi ngon mỗi ngày.
@@ -188,14 +186,6 @@
         <p class="text-slate-400">Giờ phục vụ: 06:00 – 22:00 (Thứ 2 – Chủ nhật)</p>
         <p class="text-slate-400">Hotline hỗ trợ: <b class="text-white">1900 8899</b> • hotro@fitlab.vn</p>
       </div>
-
-      <div class="space-y-2">
-        <div class="text-white font-bold uppercase tracking-wider">Cổng Truy Cập Hệ Thống</div>
-        <div class="flex flex-col space-y-1.5">
-          <a href="modules/1_auth/login.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">→ Cổng Đăng nhập Hội viên</a>
-          <a href="modules/1_auth/login.html" class="text-slate-400 hover:text-white">→ Cổng Vận hành Nội bộ (Bếp KDS / Quầy Lounge / Quản trị)</a>
-        </div>
-      </div>
     </div>
     <div class="border-t border-slate-900 py-4 text-center text-[11px] text-slate-500">
       © 2026 FitLab Fitness &amp; Precision Nutrition. Bảo lưu mọi quyền.
@@ -207,15 +197,24 @@
       const db = FitLabStore.getDB();
       const session = FitLabStore.getSession();
 
-      // Header auth area
+      // Header auth area & role-aware CTAs
+      const ROLE_CTA_LABELS = {
+        member: 'Vào Trang Cá Nhân →',
+        kitchen: 'Vào Bảng Điều Phối Bếp →',
+        counter: 'Vào Quầy Lounge →',
+        coach: 'Vào Quản Lý Dinh Dưỡng →',
+        admin: 'Vào Quản Trị Hệ Thống →'
+      };
       const authArea = document.getElementById('headerAuthArea');
       const heroCta = document.getElementById('heroPrimaryCta');
+      const menuInbodyCta = document.getElementById('menuInbodyCta');
       if (session && session.user) {
         const home = FitLabConst.ROLE_HOME[session.user.role] || 'modules/1_auth/login.html';
+        const ctaLabel = ROLE_CTA_LABELS[session.user.role] || 'Mở Không Gian Làm Việc →';
         authArea.innerHTML = `
           <span class="hidden sm:inline text-emerald-200 font-semibold">${FitLabConst.escapeHtml(session.user.name)}</span>
           <a href="${home}" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl transition shadow">
-            Vào Trang Cá Nhân →
+            ${ctaLabel}
           </a>
           <button onclick="FitLabStore.logout(); renderPublicHome();" class="bg-emerald-900 hover:bg-rose-700 text-emerald-200 hover:text-white px-3 py-2 rounded-xl transition">
             Đăng xuất
@@ -223,7 +222,18 @@
         `;
         if (heroCta) {
           heroCta.href = home;
-          heroCta.querySelector('span').innerText = 'Mở Không Gian Làm Việc';
+          heroCta.querySelector('span').innerText = session.user.role === 'member'
+            ? 'Vào Cổng Hội Viên'
+            : 'Mở Không Gian Làm Việc';
+        }
+        if (menuInbodyCta) {
+          if (session.user.role === 'member') {
+            menuInbodyCta.classList.remove('hidden');
+            menuInbodyCta.href = 'modules/2_member_portal/menu_swap.html';
+            menuInbodyCta.querySelector('span').innerText = 'Xem gợi ý thực đơn khớp InBody của bạn';
+          } else {
+            menuInbodyCta.classList.add('hidden');
+          }
         }
       } else {
         authArea.innerHTML = `
@@ -231,10 +241,19 @@
             Đăng Nhập
           </a>
         `;
+        if (heroCta) {
+          heroCta.href = 'modules/1_auth/login.html';
+          heroCta.querySelector('span').innerText = 'Đăng Nhập Hội Viên';
+        }
+        if (menuInbodyCta) {
+          menuInbodyCta.classList.remove('hidden');
+          menuInbodyCta.href = 'modules/1_auth/login.html';
+          menuInbodyCta.querySelector('span').innerText = 'Đăng nhập để xem gợi ý khớp InBody của bạn';
+        }
       }
 
-      // Public menu showcase (exclude out-of-stock dishes)
-      const activeDishes = db.dishes.filter(d => !d.isOutOfStock).slice(0, 8);
+      // Public menu showcase (exclude out-of-stock and soft-deleted dishes)
+      const activeDishes = db.dishes.filter(d => d.isActive !== false && !d.isOutOfStock).slice(0, 8);
       document.getElementById('publicMenuGrid').innerHTML = activeDishes.map(d => `
         <div class="bg-stone-50 rounded-2xl border border-stone-200 p-4 flex flex-col justify-between space-y-3 hover:border-emerald-400 transition">
           <div>

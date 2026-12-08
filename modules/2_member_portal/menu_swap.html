@@ -16,7 +16,7 @@
   <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
 
     <!-- HEADER MỤC TIÊU DINH DƯỠNG BỮA ĂN & BỘ LỌC DỊ ỨNG -->
-    <section class="bg-gradient-to-r from-emerald-900 to-green-950 text-white p-5 md:p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <section class="bg-emerald-900 text-white p-5 md:p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="space-y-1.5">
         <h1 class="text-xl md:text-2xl font-extrabold flex items-center">
           <i class="fa-solid fa-wand-magic-sparkles mr-2.5 text-emerald-300"></i>
@@ -76,7 +76,7 @@
     <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[90vh] flex flex-col">
       <div class="flex justify-between items-start border-b border-stone-100 pb-3">
         <div>
-          <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Bộ lọc Hoán đổi Thông minh ±5%</span>
+          <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Đổi Món Tương Đương Dinh Dưỡng (±5%)</span>
           <h3 class="text-lg font-extrabold text-stone-900 mt-0.5" id="swapModalTitle">Đổi món tương đương</h3>
           <p class="text-xs text-stone-500" id="swapModalBaseInfo"></p>
         </div>
@@ -87,7 +87,7 @@
 
       <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center space-x-2">
         <i class="fa-solid fa-shield-check text-emerald-600 text-base"></i>
-        <span>Quy tắc an toàn: Chỉ các món chênh lệch Calo trong khoảng <b>[-5.0% đến +5.0%]</b>, không chứa dị ứng và còn hàng mới được phép hoán đổi.</span>
+        <span>Quy tắc an toàn: Chỉ các món chênh lệch <b>cả Calo lẫn Protein, Carb, Fat trong biên độ [-5.0% đến +5.0%]</b>, không chứa dị ứng và còn hàng mới được phép hoán đổi.</span>
       </div>
 
       <div id="swapCandidatesList" class="space-y-2.5 overflow-y-auto pr-1 flex-1">
@@ -181,20 +181,21 @@
         container.innerHTML = myPending.map(o => {
           const lockedCutoff = FitLabStore.isDateLockedByCutoff(o.date) || FitLabStore.isPeriodLocked(o.date);
           return `
-            <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 flex flex-col justify-between space-y-3">
+            <div class="p-4 ${o.hasAllergyConflict ? 'bg-rose-50 border-rose-400' : 'bg-stone-50 border-stone-200'} rounded-2xl border flex flex-col justify-between space-y-3">
               <div>
                 <div class="flex justify-between items-center text-[11px] mb-1">
-                  <span class="font-mono font-bold text-emerald-800">#${o.id}</span>
-                  <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">${FitLabConst.formatDateVN(o.date)} • ${o.shift}</span>
+                  <span class="font-mono font-bold text-emerald-800">#${FitLabConst.escapeHtml(o.id)}</span>
+                  <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">${FitLabConst.formatDateVN(o.date)} • ${FitLabConst.escapeHtml(o.shift)}</span>
                 </div>
                 <div class="font-bold text-stone-900 text-xs">${FitLabConst.escapeHtml(o.dishName)}</div>
                 <div class="text-[11px] text-stone-500 mt-1 font-mono">${o.calories} kcal • ${o.protein}g P • ${o.carb}g C • ${o.fat}g F</div>
+                ${o.hasAllergyConflict ? `<div class="mt-2 p-2 bg-rose-100 border border-rose-300 text-rose-800 rounded-lg text-[11px] font-bold">⚠️ Món này xung đột với dị ứng mới cập nhật của bạn! Hãy đổi món trước 20h.</div>` : ''}
               </div>
               ${lockedCutoff
                 ? `<button disabled class="w-full py-2 bg-stone-200 text-stone-500 font-bold rounded-xl text-xs cursor-not-allowed flex items-center justify-center space-x-1.5">
-                     <i class="fa-solid fa-lock"></i><span>Đã chốt Cut-off 20h (Chờ bếp nấu)</span>
+                     <i class="fa-solid fa-lock"></i><span>Đã chốt đơn 20:00 (Chờ bếp nấu)</span>
                    </button>`
-                : `<button onclick="MenuSwapPage.openSwapForOrder('${o.id}', '${o.dishId}')"
+                : `<button onclick="MenuSwapPage.openSwapForOrder('${FitLabConst.escapeHtml(o.id)}', '${FitLabConst.escapeHtml(o.dishId)}')"
                            class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
                      <i class="fa-solid fa-repeat"></i>
                      <span>Hoán đổi món này (±5%)</span>
@@ -221,7 +222,10 @@
         }
 
         grid.innerHTML = visible.map((d, idx) => {
-          const allergenLabels = d.matchedAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);
+          const allergenLabels = [
+            ...d.matchedAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c),
+            ...((d.matchedOtherTerms || []).map(t => `Khác: ${t}`))
+          ];
           return `
             <div class="bg-white rounded-2xl shadow-sm border ${d.hasAllergy ? 'border-rose-300 bg-rose-50/20' : idx === 0 ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-stone-200'} p-5 flex flex-col justify-between space-y-4">
               <div>
@@ -233,8 +237,8 @@
                   ${d.hasAllergy
                     ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">⚠️ Dị ứng: ${FitLabConst.escapeHtml(allergenLabels.join(', '))}</span>`
                     : idx < 3
-                      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Khớp InBody (${d.diffPct > 0 ? '+' : ''}${d.diffPct}%)</span>`
-                      : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">${d.diffPct > 0 ? '+' : ''}${d.diffPct}% mục tiêu</span>`
+                      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Khớp ${d.macroMatchPct ?? 95}% InBody (${d.diffPct > 0 ? '+' : ''}${d.diffPct}%)</span>`
+                      : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">Khớp ${d.macroMatchPct ?? 85}% • ${d.diffPct > 0 ? '+' : ''}${d.diffPct}% Calo</span>`
                   }
                 </div>
 
@@ -292,14 +296,22 @@
         const candidates = FitLabStore.getSwapCandidates(baseDishId, this.session.user.id);
         const listEl = document.getElementById('swapCandidatesList');
 
+        const pctBadge = (lbl, val) => {
+          const ok = Math.abs(val) <= 5.0;
+          return `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${lbl} ${val > 0 ? '+' : ''}${val}%</span>`;
+        };
+
         listEl.innerHTML = candidates.map(c => `
           <div class="p-3.5 rounded-2xl border ${c.eligible ? 'border-emerald-200 bg-emerald-50/40' : 'border-stone-200 bg-stone-50 opacity-75'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex items-center flex-wrap gap-2">
+            <div class="space-y-1.5">
+              <div class="flex items-center flex-wrap gap-1.5">
                 <span class="font-bold text-stone-900 text-xs">${c.emoji || '🍽️'} ${FitLabConst.escapeHtml(c.name)}</span>
-                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${c.within5Pct ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
-                  ${c.calDiffPct > 0 ? '+' : ''}${c.calDiffPct}% Calo
-                </span>
+              </div>
+              <div class="flex flex-wrap gap-1">
+                ${pctBadge('Calo', c.calDiffPct)}
+                ${pctBadge('Đạm', c.proteinDiffPct)}
+                ${pctBadge('Carb', c.carbDiffPct)}
+                ${pctBadge('Béo', c.fatDiffPct)}
               </div>
               <div class="text-[11px] text-stone-500 font-mono">
                 ${c.calories} kcal • ${c.protein}g P • ${c.carb}g C • ${c.fat}g F
@@ -309,8 +321,8 @@
 
             ${c.eligible
               ? (this.activeSwapContext.mode === 'order'
-                  ? `<button onclick="MenuSwapPage.confirmSwapOrder('${c.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shrink-0 transition">Chọn đổi món này</button>`
-                  : `<a href="preorder_calendar.html?dish=${c.id}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shrink-0 transition">Đặt món này →</a>`)
+                  ? `<button onclick="MenuSwapPage.confirmSwapOrder('${FitLabConst.escapeHtml(c.id)}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shrink-0 transition">Chọn đổi món này</button>`
+                  : `<a href="preorder_calendar.html?dish=${encodeURIComponent(c.id)}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shrink-0 transition">Đặt món này →</a>`)
               : `<button disabled class="px-3.5 py-2 bg-stone-200 text-stone-500 font-bold rounded-xl text-xs shrink-0 cursor-not-allowed">Không hợp lệ</button>`
             }
           </div>

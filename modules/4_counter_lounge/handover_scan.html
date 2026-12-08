@@ -23,7 +23,7 @@
       </div>
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
         <div class="text-[11px] text-stone-400 font-semibold uppercase">Đang làm tại Bếp</div>
-        <div class="text-3xl font-black text-sky-700 mt-1" id="statInKitchen">0</div>
+        <div class="text-3xl font-black text-amber-600 mt-1" id="statInKitchen">0</div>
       </div>
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
         <div class="text-[11px] text-stone-400 font-semibold uppercase">Đã giao hôm nay</div>
@@ -41,10 +41,9 @@
       <section class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-stone-200 space-y-5">
         <div>
           <h1 class="text-lg font-extrabold text-stone-900 flex items-center">
-            <i class="fa-solid fa-barcode text-sky-600 mr-2"></i>
+            <i class="fa-solid fa-barcode text-emerald-700 mr-2"></i>
             Quét / Nhập Mã Bàn Giao Suất Ăn
           </h1>
-          <p class="text-xs text-stone-500 mt-0.5">Hỗ trợ mã đơn (`ORD-...`), mã PIN 4 số, mã hội viên (`MEM-...`) hoặc mã thẻ tập Gym.</p>
         </div>
 
         <form onsubmit="HandoverPage.scanSearch(event)" class="space-y-3">
@@ -52,30 +51,27 @@
             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
               <i class="fa-solid fa-magnifying-glass"></i>
             </span>
-            <input type="text" id="scanInput" placeholder="Nhập ORD-1027, 9102, MEM-8899 hoặc GYM-FIT-8899..."
-                   class="w-full pl-10 pr-3 py-3 text-sm bg-stone-50 border border-stone-300 rounded-xl font-mono focus:ring-2 focus:ring-sky-500 focus:bg-white focus:outline-none">
+            <input type="text" id="scanInput" placeholder="Quét QR hoặc nhập mã đơn, PIN, thẻ gym..."
+                   class="w-full pl-10 pr-3 py-3 text-sm bg-stone-50 border border-stone-300 rounded-xl font-mono focus:ring-2 focus:ring-emerald-600 focus:bg-white focus:outline-none">
           </div>
           <div class="flex gap-2">
-            <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow">
+            <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow">
               Kiểm Tra & Tìm Suất Ăn
             </button>
-            <button type="button" onclick="HandoverPage.simulateCameraScan()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition">
-              <i class="fa-solid fa-camera mr-1"></i> Quét QR mẫu
+            <button type="button" onclick="HandoverPage.openCameraScanner()" class="px-4 py-2.5 bg-emerald-900 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs transition">
+              <i class="fa-solid fa-camera mr-1"></i> Mở Camera Quét QR
             </button>
           </div>
         </form>
 
         <!-- KẾT QUẢ TÌM THẤY -->
-        <div id="scanResultBox" class="hidden p-4 rounded-2xl border-2 border-sky-500 bg-sky-50/50 space-y-3"></div>
+        <div id="scanResultBox" class="hidden p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/60 space-y-3"></div>
 
         <!-- XỬ LÝ NO-SHOW TỰ ĐỘNG -->
         <div class="pt-4 border-t border-stone-100 space-y-2.5">
           <h2 class="text-xs font-extrabold text-rose-700 uppercase flex items-center">
             <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Xử lý đơn quá hạn nhận (No-show)
           </h2>
-          <p class="text-[11px] text-stone-500">
-            Các suất ăn đã Ra quầy nhưng quá 30 phút sau khung giờ mà hội viên không tới nhận sẽ được ghi nhận No-show để đối soát nguyên liệu cuối ngày.
-          </p>
           <button onclick="HandoverPage.autoFlagNoShow()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-bold rounded-xl text-xs transition">
             Kiểm tra & Đánh dấu các đơn quá giờ trong ngày
           </button>
@@ -99,6 +95,23 @@
     </div>
   </main>
 
+  <!-- MODAL CAMERA QUÉT QR -->
+  <div id="qrCameraModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-stone-200 space-y-3">
+      <div class="flex justify-between items-center border-b border-stone-100 pb-2.5">
+        <h3 class="font-extrabold text-stone-900 text-sm flex items-center">
+          <i class="fa-solid fa-camera text-emerald-700 mr-2"></i>Quét Mã QR Nhận Suất Ăn
+        </h3>
+        <button onclick="HandoverPage.closeCameraScanner()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-video flex items-center justify-center">
+        <video id="qrVideo" class="w-full h-full object-cover" autoplay playsinline muted></video>
+        <div id="qrCameraStatus" class="hidden absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-white bg-slate-900/90"></div>
+      </div>
+      <p class="text-[11px] text-stone-500 text-center">Đưa mã QR của hội viên vào khung hình camera hoặc dùng đầu đọc mã vạch USB nhập trực tiếp vào ô tìm kiếm.</p>
+    </div>
+  </div>
+
   <script>
     const HandoverPage = {
       session: null,
@@ -108,7 +121,15 @@
         this.session = FitLabUI.requireRole(['counter', 'admin']);
         if (!this.session) return;
         FitLabUI.renderCounterNav('handover', this.session.user);
+        FitLabStore.autoFlagNoShow(this.session.user);
         this.render();
+        setInterval(() => {
+          const res = FitLabStore.autoFlagNoShow(this.session.user);
+          if (res.ok && res.flagged > 0) {
+            FitLabUI.showToast(`Tự động chuyển ${res.flagged} đơn quá hạn sang No-show!`, 'warning');
+            this.render();
+          }
+        }, 60000);
         FitLabStore.subscribe((ev) => {
           if (ev === 'status_change') {
             FitLabUI.showToast('Có suất ăn mới vừa được Bếp chuyển Ra quầy!', 'info');
@@ -161,33 +182,33 @@
             <div class="p-4 bg-stone-50 rounded-2xl border ${hasAllergy ? 'border-rose-300' : 'border-stone-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-mono font-black text-stone-900">#${o.id}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${meta.badgeClass}">${meta.label}</span>
+                  <span class="font-mono font-black text-stone-900">#${FitLabConst.escapeHtml(o.id)}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${meta.badgeClass}">${FitLabConst.escapeHtml(meta.label)}</span>
                   <span class="text-xs font-bold text-emerald-800">${FitLabConst.escapeHtml(o.customerName)}</span>
-                  <span class="text-[11px] font-mono text-stone-500">(${o.memberCode} • PIN: <b>${o.pickupPin}</b>)</span>
+                  <span class="text-[11px] font-mono text-stone-500">(${FitLabConst.escapeHtml(o.memberCode)} • PIN: <b>${FitLabConst.escapeHtml(o.pickupPin)}</b>)</span>
                 </div>
                 <div class="text-xs font-semibold text-stone-800">${FitLabConst.escapeHtml(o.dishName)}</div>
                 <div class="text-[11px] text-stone-500 flex flex-wrap items-center gap-2">
-                  <span>Ca: <b>${o.shift}</b> • ${o.diningMode === 'takeaway' ? '🥡 Mang về' : '🍽️ Tại Lounge'}</span>
+                  <span>Ca: <b>${FitLabConst.escapeHtml(o.shift)}</b> • ${o.diningMode === 'takeaway' ? '🥡 Mang về' : '🍽️ Tại Lounge'}</span>
                   ${hasAllergy ? `<span class="text-[10px] bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold">⚠️ Khay dị ứng</span>` : ''}
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
                 ${o.status === 'READY' ? `
-                  <button onclick="HandoverPage.confirmHandover('${o.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition">
+                  <button onclick="HandoverPage.confirmHandover('${FitLabConst.escapeHtml(o.id)}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition">
                     ✓ Xác nhận trả đồ
                   </button>
-                  <button onclick="HandoverPage.markNoShow('${o.id}')" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold rounded-xl transition">
+                  <button onclick="HandoverPage.markNoShow('${FitLabConst.escapeHtml(o.id)}')" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold rounded-xl transition">
                     No-show
                   </button>
                 ` : ''}
                 ${o.status === 'PENDING' ? `
                   <div class="flex items-center gap-1.5">
-                    <select id="shiftSel_${o.id}" class="p-1.5 bg-white border border-stone-300 rounded-lg text-[11px] font-semibold">
-                      ${otherShifts.map(s => `<option value="${s.id}">${s.id}</option>`).join('')}
+                    <select id="shiftSel_${FitLabConst.escapeHtml(o.id)}" class="p-1.5 bg-white border border-stone-300 rounded-lg text-[11px] font-semibold">
+                      ${otherShifts.map(s => `<option value="${FitLabConst.escapeHtml(s.id)}">${FitLabConst.escapeHtml(s.id)}</option>`).join('')}
                     </select>
-                    <button onclick="HandoverPage.shiftOrderSlot('${o.id}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-[11px] transition">
+                    <button onclick="HandoverPage.shiftOrderSlot('${FitLabConst.escapeHtml(o.id)}')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-[11px] transition">
                       Dời ca
                     </button>
                   </div>
@@ -200,17 +221,36 @@
 
       scanSearch(e) {
         if (e) e.preventDefault();
-        const q = document.getElementById('scanInput').value.trim().toUpperCase();
+        const rawInput = document.getElementById('scanInput').value.trim();
         const box = document.getElementById('scanResultBox');
-        if (!q) return;
+        if (!rawInput) return;
+
+        // Hỗ trợ parse cả chuỗi JSON từ mã QR hội viên ({ orderId, memberCode, pin }) lẫn mã đơn/PIN/thẻ gym
+        let q = rawInput.toUpperCase();
+        let qrObj = null;
+        if (rawInput.startsWith('{') && rawInput.endsWith('}')) {
+          try {
+            qrObj = JSON.parse(rawInput);
+            if (qrObj && qrObj.orderId) q = String(qrObj.orderId).trim().toUpperCase();
+          } catch (err) {}
+        }
 
         const db = FitLabStore.getDB();
         const today = FitLabConst.todayStr(0);
-        const matches = db.orders.filter(o =>
-          o.date === today &&
-          o.status !== 'CANCELLED' &&
-          (o.id.toUpperCase() === q || o.pickupPin === q || (o.memberCode || '').toUpperCase() === q || (o.gymCardCode || '').toUpperCase() === q)
-        );
+        const matches = db.orders.filter(o => {
+          if (o.date !== today || o.status === 'CANCELLED') return false;
+          if (qrObj && qrObj.orderId) {
+            const idOk = o.id.toUpperCase() === String(qrObj.orderId).trim().toUpperCase();
+            const pinOk = !qrObj.pin || o.pickupPin === String(qrObj.pin).trim();
+            return idOk && pinOk;
+          }
+          return (
+            o.id.toUpperCase() === q ||
+            o.pickupPin === q ||
+            (o.memberCode || '').toUpperCase() === q ||
+            (o.gymCardCode || '').toUpperCase() === q
+          );
+        });
 
         if (matches.length === 0) {
           box.className = 'p-4 rounded-2xl border border-rose-300 bg-rose-50 text-rose-800 text-xs font-semibold';
@@ -219,41 +259,92 @@
           return;
         }
 
-        const prioritized = matches.find(m => m.status === 'READY') || matches[0];
-        const meta = FitLabConst.ORDER_STATUS_META[prioritized.status];
-        const member = db.users.find(u => u.id === prioritized.userId);
-        const activeAllergens = member ? (member.allergens || []) : (prioritized.allergens || []);
-        const activeNotes = (member && member.allergyNotes !== undefined ? member.allergyNotes : (prioritized.allergyNotes || '')).trim();
-        const algNames = [
-          ...activeAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c),
-          ...(activeNotes ? [`Khác: ${activeNotes}`] : [])
-        ];
-        box.className = 'p-4 rounded-2xl border-2 border-sky-500 bg-sky-50/50 space-y-3 text-xs';
+        const sorted = [...matches].sort((a, b) => (a.status === 'READY' ? -1 : 1) - (b.status === 'READY' ? -1 : 1));
+        box.className = 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/60 space-y-3 text-xs';
         box.innerHTML = `
-          <div class="flex justify-between items-center">
-            <span class="font-mono font-black text-sm text-sky-900">#${prioritized.id} — ${FitLabConst.escapeHtml(prioritized.customerName)}</span>
-            <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${meta.badgeClass}">${meta.label}</span>
-          </div>
-          <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(prioritized.dishName)}</div>
-          <div class="text-stone-600">Ca: ${prioritized.shift} • Thẻ: ${prioritized.gymCardCode || prioritized.memberCode} • ${prioritized.diningMode === 'takeaway' ? '🥡 Mang về' : '🍽️ Tại Lounge'}</div>
-          ${algNames.length > 0 ? `<div class="p-2 bg-rose-100 border border-rose-300 text-rose-800 rounded-lg font-bold">⚠️ Kiểm tra nhãn dị ứng: ${FitLabConst.escapeHtml(algNames.join(', '))}</div>` : ''}
-          ${prioritized.status === 'READY'
-            ? `<button onclick="HandoverPage.confirmHandover('${prioritized.id}')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition">Xác Nhận Bàn Giao Hoàn Tất</button>`
-            : `<div class="p-2 bg-amber-100 text-amber-900 rounded-lg font-semibold">Đơn hiện đang ở trạng thái "${meta.label}", chưa sẵn sàng tại quầy.</div>`
-          }
+          ${sorted.length > 1 ? `<div class="text-[11px] font-bold text-emerald-900">Tìm thấy ${sorted.length} suất ăn hôm nay khớp mã tra cứu:</div>` : ''}
+          ${sorted.map(item => {
+            const meta = FitLabConst.ORDER_STATUS_META[item.status] || { label: item.status, badgeClass: 'bg-stone-200' };
+            const member = db.users.find(u => u.id === item.userId);
+            const activeAllergens = member ? (member.allergens || []) : (item.allergens || []);
+            const activeNotes = (member && member.allergyNotes !== undefined ? member.allergyNotes : (item.allergyNotes || '')).trim();
+            const algNames = [
+              ...activeAllergens.map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c),
+              ...(activeNotes ? [`Khác: ${activeNotes}`] : [])
+            ];
+            return `
+              <div class="p-3 bg-white rounded-xl border border-emerald-200 space-y-2">
+                <div class="flex justify-between items-center gap-2">
+                  <span class="font-mono font-black text-sm text-emerald-900">#${FitLabConst.escapeHtml(item.id)} — ${FitLabConst.escapeHtml(item.customerName)}</span>
+                  <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${meta.badgeClass}">${FitLabConst.escapeHtml(meta.label)}</span>
+                </div>
+                <div class="font-bold text-stone-900">${FitLabConst.escapeHtml(item.dishName)}</div>
+                <div class="text-stone-600">Ca: ${FitLabConst.escapeHtml(item.shift)} • Thẻ: ${FitLabConst.escapeHtml(item.gymCardCode || item.memberCode)} • ${item.diningMode === 'takeaway' ? '🥡 Mang về' : '🍽️ Tại Lounge'}</div>
+                ${algNames.length > 0 ? `<div class="p-2 bg-rose-100 border border-rose-300 text-rose-800 rounded-lg font-bold">⚠️ Kiểm tra nhãn dị ứng: ${FitLabConst.escapeHtml(algNames.join(', '))}</div>` : ''}
+                ${item.status === 'READY'
+                  ? `<button onclick="HandoverPage.confirmHandover('${FitLabConst.escapeHtml(item.id)}')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition">Xác Nhận Bàn Giao Hoàn Tất</button>`
+                  : `<div class="p-2 bg-amber-100 text-amber-900 rounded-lg font-semibold">Đơn hiện đang ở trạng thái "${FitLabConst.escapeHtml(meta.label)}", chưa sẵn sàng tại quầy.</div>`
+                }
+              </div>
+            `;
+          }).join('')}
         `;
         box.classList.remove('hidden');
       },
 
-      simulateCameraScan() {
-        const db = FitLabStore.getDB();
-        const ready = db.orders.find(o => o.date === FitLabConst.todayStr(0) && o.status === 'READY');
-        if (!ready) {
-          FitLabUI.showToast('Hiện không có đơn nào ở trạng thái Ra quầy để quét.', 'warning');
+      cameraStream: null,
+      scanLoopTimer: null,
+
+      async openCameraScanner() {
+        const modal = document.getElementById('qrCameraModal');
+        const video = document.getElementById('qrVideo');
+        const statusEl = document.getElementById('qrCameraStatus');
+        modal.classList.remove('hidden');
+        statusEl.classList.add('hidden');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusEl.innerText = 'Trình duyệt không hỗ trợ truy cập camera. Vui lòng dùng đầu đọc QR USB hoặc nhập mã đơn / PIN.';
+          statusEl.classList.remove('hidden');
           return;
         }
-        document.getElementById('scanInput').value = ready.id;
-        this.scanSearch();
+        try {
+          this.cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          video.srcObject = this.cameraStream;
+          if (typeof BarcodeDetector === 'undefined') {
+            statusEl.innerText = 'Trình duyệt chưa hỗ trợ nhận diện QR qua camera. Vui lòng dùng đầu đọc QR USB hoặc nhập mã đơn / PIN trực tiếp.';
+            statusEl.classList.remove('hidden');
+            return;
+          }
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          this.scanLoopTimer = setInterval(async () => {
+            if (video.readyState < 2) return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length > 0 && codes[0].rawValue) {
+                document.getElementById('scanInput').value = codes[0].rawValue;
+                this.closeCameraScanner();
+                this.scanSearch();
+              }
+            } catch (e) {}
+          }, 300);
+        } catch (err) {
+          statusEl.innerText = 'Không thể mở camera (chưa cấp quyền hoặc không tìm thấy thiết bị). Vui lòng nhập mã đơn / PIN trực tiếp.';
+          statusEl.classList.remove('hidden');
+        }
+      },
+
+      closeCameraScanner() {
+        if (this.scanLoopTimer) {
+          clearInterval(this.scanLoopTimer);
+          this.scanLoopTimer = null;
+        }
+        if (this.cameraStream) {
+          this.cameraStream.getTracks().forEach(t => t.stop());
+          this.cameraStream = null;
+        }
+        const video = document.getElementById('qrVideo');
+        if (video) video.srcObject = null;
+        document.getElementById('qrCameraModal').classList.add('hidden');
       },
 
       confirmHandover(orderId) {
