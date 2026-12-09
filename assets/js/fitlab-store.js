@@ -630,6 +630,25 @@
       if (!Array.isArray(db.reconciliationLocks)) db.reconciliationLocks = [];
       if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
       if (!Array.isArray(db.packageSales)) db.packageSales = [];
+      if (!db._trialPkgCleaned) {
+        (db.users || []).forEach(u => {
+          if (u.role === 'member' && u.packageName === 'Gói Trải Nghiệm 15 Suất') {
+            const hasOrders = (db.orders || []).some(o => o.userId === u.id);
+            const hasPaidSale = (db.packageSales || []).some(s => s.userId === u.id && (s.amount || 0) > 0);
+            if (!hasOrders && !hasPaidSale) {
+              u.packageName = null;
+              u.remainingCredits = 0;
+              u.totalCredits = 0;
+              u.packageExpiresAt = null;
+              if (u.gymCardCode === ('GYM-FIT-' + String(u.id).replace('USR-MEM-', ''))) {
+                u.gymCardCode = null;
+              }
+              db.memberPackages = db.memberPackages.filter(mp => !(mp.userId === u.id && mp.packageName === 'Gói Trải Nghiệm 15 Suất' && (mp.amount || 0) === 0));
+            }
+          }
+        });
+        db._trialPkgCleaned = true;
+      }
       return db;
     }
 
@@ -907,7 +926,6 @@
         num = Math.floor(1000 + Math.random() * 9000);
       } while (db.users.some(u => u.id === 'USR-MEM-' + num || u.memberCode === 'MEM-' + num));
 
-      const expiresAt = todayStr(30);
       const newUser = {
         id: 'USR-MEM-' + num,
         name: name.trim(),
@@ -917,31 +935,20 @@
         role: 'member',
         status: 'active',
         memberCode: 'MEM-' + num,
-        gymCardCode: cleanCard || ('GYM-FIT-' + num),
+        gymCardCode: cleanCard || null,
         gender: 'male',
         age: 25,
         allergens: [],
         allergyNotes: '',
-        packageName: 'Gói Trải Nghiệm 15 Suất',
-        remainingCredits: 15,
-        totalCredits: 15,
-        packageExpiresAt: expiresAt,
+        packageName: null,
+        remainingCredits: 0,
+        totalCredits: 0,
+        packageExpiresAt: null,
         createdAt: todayStr(0)
       };
       db.users.push(newUser);
-      db.memberPackages.push({
-        id: 'MPKG-' + Date.now(),
-        userId: newUser.id,
-        packageId: 'PKG-15',
-        packageName: newUser.packageName,
-        totalCredits: 15,
-        remainingCredits: 15,
-        amount: 0,
-        purchasedAt: todayStr(0),
-        expiresAt
-      });
       db.inbodyHistory[newUser.id] = [
-        { id: 'INB-' + num, date: todayStr(0), height: 170, weight: 68, bodyFat: 18, muscleMass: 31, goal: 'maintain', pal: 1.55 }
+        { id: 'INB-' + num, date: todayStr(0), height: 170, weight: 68, bodyFat: 18, muscleMass: 31, isEstimated: true, goal: 'maintain', pal: 1.55 }
       ];
       this._addAudit(db, newUser, 'REGISTER', newUser.email, `Đăng ký tài khoản hội viên mới (${newUser.memberCode})`);
       this.saveDB(db, 'register', {});
@@ -1070,6 +1077,71 @@
     }
 
     // ==================== INBODY, BMR, TDEE, MACRO (R06-R12) ====================
+    estimateBodyComposition({ gender, age, height, weight, bodyFat, muscleMass }) {
+      const hasBasic = gender && String(age ?? '').trim() !== '' && String(height ?? '').trim() !== '' && String(weight ?? '').trim() !== '';
+      if (!hasBasic) {
+        return {
+          ok: false,
+          message: 'Vui lòng điền đủ Giới tính, Tuổi, Chiều cao (cm) và Cân nặng (kg) trước khi ước tính.'
+        };
+      }
+
+      const g = gender === 'female' ? 'female' : (gender === 'male' ? 'male' : '');
+      const a = parseInt(age, 10);
+      const h = parseFloat(height);
+      const w = parseFloat(weight);
+
+      if (!g) return { ok: false, message: 'Vui lòng chọn Giới tính hợp lệ.' };
+      if (!Number.isFinite(a) || a < 12 || a > 100) return { ok: false, message: 'Tuổi phải trong khoảng 12 - 100.' };
+      if (!Number.isFinite(h) || h < 100 || h > 250) return { ok: false, message: 'Chiều cao phải trong khoảng 100 - 250 cm.' };
+      if (!Number.isFinite(w) || w < 25 || w > 250) return { ok: false, message: 'Cân nặng phải trong khoảng 25 - 250 kg.' };
+
+      const heightM = h / 100;
+      const bmi = w / (heightM * heightM);
+
+      const hasManualFat = bodyFat !== undefined && bodyFat !== null && String(bodyFat).trim() !== '';
+      const hasManualMuscle = muscleMass !== undefined && muscleMass !== null && String(muscleMass).trim() !== '';
+
+      let bf;
+      let fatEstimated = false;
+      if (hasManualFat) {
+        const parsedBf = parseFloat(bodyFat);
+        if (!Number.isFinite(parsedBf) || parsedBf < 2 || parsedBf > 65) {
+          return { ok: false, message: 'Tỷ lệ mỡ (%) phải trong khoảng 2 - 65%.' };
+        }
+        bf = Number(parsedBf.toFixed(1));
+      } else {
+        const rawBf = 1.20 * bmi + 0.23 * a - (g === 'female' ? 5.4 : 16.2);
+        const clampedBf = Math.min(60, Math.max(5, rawBf));
+        bf = Number(clampedBf.toFixed(1));
+        fatEstimated = true;
+      }
+
+      let mm;
+      let muscleEstimated = false;
+      if (hasManualMuscle) {
+        const parsedMm = parseFloat(muscleMass);
+        if (!Number.isFinite(parsedMm) || parsedMm < 5 || parsedMm > 150) {
+          return { ok: false, message: 'Khối lượng cơ (kg) phải trong khoảng 5 - 150 kg.' };
+        }
+        mm = Number(parsedMm.toFixed(1));
+      } else {
+        const fatMass = w * (bf / 100);
+        mm = Number((w - fatMass).toFixed(1));
+        muscleEstimated = true;
+      }
+
+      return {
+        ok: true,
+        bmi: Number(bmi.toFixed(1)),
+        bodyFat: bf,
+        muscleMass: mm,
+        fatEstimated,
+        muscleEstimated,
+        isEstimated: fatEstimated || muscleEstimated
+      };
+    }
+
     calculateNutrition({ weight, height, age, gender, goal, pal, bodyFat }, dbOverride) {
       const db = dbOverride || this.getDB();
       const goalCfg = db.nutritionConfig.goals[goal] || db.nutritionConfig.goals.maintain;
@@ -1183,19 +1255,43 @@
 
       const height = parseFloat(record.height);
       const weight = parseFloat(record.weight);
-      const bodyFat = parseFloat(record.bodyFat);
-      const muscleMass = parseFloat(record.muscleMass);
       const pal = parseFloat(record.pal);
-      const age = record.age !== undefined ? parseInt(record.age, 10) : user.age;
+      const age = record.age !== undefined && String(record.age).trim() !== '' ? parseInt(record.age, 10) : user.age;
+      const gender = record.gender || user.gender || '';
 
+      if (!gender) return { ok: false, message: 'Vui lòng chọn Giới tính.' };
+      if (!Number.isFinite(age) || age < 12 || age > 100) return { ok: false, message: 'Tuổi phải trong khoảng 12 - 100.' };
       if (!Number.isFinite(height) || height < 100 || height > 250) return { ok: false, message: 'Chiều cao phải trong khoảng 100 - 250 cm.' };
       if (!Number.isFinite(weight) || weight < 25 || weight > 250) return { ok: false, message: 'Cân nặng phải trong khoảng 25 - 250 kg.' };
-      if (!Number.isFinite(bodyFat) || bodyFat < 2 || bodyFat > 65) return { ok: false, message: 'Tỷ lệ mỡ (%) phải trong khoảng 2 - 65%.' };
-      if (!Number.isFinite(muscleMass) || muscleMass < 5 || muscleMass > 100) return { ok: false, message: 'Khối lượng cơ (SMM) phải trong khoảng 5 - 100 kg.' };
-      if (!Number.isFinite(age) || age < 12 || age > 100) return { ok: false, message: 'Tuổi phải trong khoảng 12 - 100.' };
       if (!Number.isFinite(pal) || pal < 1.0 || pal > 2.6) return { ok: false, message: 'Hệ số vận động PAL không hợp lệ.' };
 
-      const gender = record.gender || user.gender || 'male';
+      const hasManualFat = record.bodyFat !== undefined && record.bodyFat !== null && String(record.bodyFat).trim() !== '';
+      const hasManualMuscle = record.muscleMass !== undefined && record.muscleMass !== null && String(record.muscleMass).trim() !== '';
+
+      let bodyFat;
+      let muscleMass;
+      let isEstimated = Boolean(record.isEstimated);
+
+      if (!hasManualFat || !hasManualMuscle) {
+        const est = this.estimateBodyComposition({
+          gender,
+          age,
+          height,
+          weight,
+          bodyFat: record.bodyFat,
+          muscleMass: record.muscleMass
+        });
+        if (!est.ok) return est;
+        bodyFat = est.bodyFat;
+        muscleMass = est.muscleMass;
+        isEstimated = isEstimated || est.isEstimated;
+      } else {
+        bodyFat = Number(parseFloat(record.bodyFat).toFixed(1));
+        muscleMass = Number(parseFloat(record.muscleMass).toFixed(1));
+        if (!Number.isFinite(bodyFat) || bodyFat < 2 || bodyFat > 65) return { ok: false, message: 'Tỷ lệ mỡ (%) phải trong khoảng 2 - 65%.' };
+        if (!Number.isFinite(muscleMass) || muscleMass < 5 || muscleMass > 150) return { ok: false, message: 'Khối lượng cơ (kg) phải trong khoảng 5 - 150 kg.' };
+      }
+
       const goal = db.nutritionConfig.goals[record.goal] ? record.goal : 'maintain';
       const nut = this.calculateNutrition({ weight, height, age, gender, goal, pal, bodyFat }, db);
 
@@ -1208,6 +1304,7 @@
         weight,
         bodyFat,
         muscleMass,
+        isEstimated,
         goal,
         pal,
         bmr: nut.bmr,
@@ -1231,7 +1328,8 @@
         user.allergyNotes ? `Khác: ${user.allergyNotes}` : ''
       ].filter(Boolean);
       const act = actor || user;
-      this._addAudit(db, act, 'UPDATE_INBODY', user.memberCode || user.email, `Cập nhật InBody (${weight}kg, ${bodyFat}% mỡ, mục tiêu ${goal}, ${nut.targetCalories} kcal) & Dị ứng: ${allergyLogParts.join(' | ') || 'Không'}`);
+      const estTag = isEstimated ? ' [Ước tính]' : '';
+      this._addAudit(db, act, 'UPDATE_INBODY', user.memberCode || user.email, `Cập nhật InBody (${weight}kg, ${bodyFat}% mỡ${estTag}, mục tiêu ${goal}, ${nut.targetCalories} kcal) & Dị ứng: ${allergyLogParts.join(' | ') || 'Không'}`);
       this.saveDB(db, 'inbody', { userId });
       return { ok: true, entry: newEntry, user };
     }
@@ -2032,7 +2130,6 @@
         num = Math.floor(1000 + Math.random() * 9000);
       } while (db.users.some(u => u.id === 'USR-' + num || u.memberCode === 'MEM-' + num));
 
-      const expiresAt = todayStr(30);
       const newUser = {
         id: 'USR-' + num,
         name: userInput.name.trim(),
@@ -2042,32 +2139,21 @@
         role: userInput.role,
         status: userInput.status || 'active',
         memberCode: userInput.role === 'member' ? 'MEM-' + num : null,
-        gymCardCode: userInput.role === 'member' ? (cleanCard || 'GYM-FIT-' + num) : null,
+        gymCardCode: userInput.role === 'member' ? (cleanCard || null) : null,
         gender: 'male',
         age: 26,
         allergens: [],
         allergyNotes: '',
-        packageName: userInput.role === 'member' ? 'Gói Khởi Động 15 Suất' : null,
-        remainingCredits: userInput.role === 'member' ? 15 : 0,
-        totalCredits: userInput.role === 'member' ? 15 : 0,
-        packageExpiresAt: userInput.role === 'member' ? expiresAt : null,
+        packageName: null,
+        remainingCredits: 0,
+        totalCredits: 0,
+        packageExpiresAt: null,
         createdAt: todayStr(0)
       };
       db.users.push(newUser);
       if (newUser.role === 'member') {
-        db.memberPackages.push({
-          id: 'MPKG-' + Date.now(),
-          userId: newUser.id,
-          packageId: 'PKG-15',
-          packageName: newUser.packageName,
-          totalCredits: 15,
-          remainingCredits: 15,
-          amount: 0,
-          purchasedAt: todayStr(0),
-          expiresAt
-        });
         db.inbodyHistory[newUser.id] = [
-          { id: 'INB-' + num, date: todayStr(0), height: 170, weight: 68, bodyFat: 18, muscleMass: 31, goal: 'maintain', pal: 1.55 }
+          { id: 'INB-' + num, date: todayStr(0), height: 170, weight: 68, bodyFat: 18, muscleMass: 31, isEstimated: true, goal: 'maintain', pal: 1.55 }
         ];
       }
       this._addAudit(db, actor, 'CREATE_USER', newUser.email, `Tạo tài khoản mới vai trò ${ROLE_LABELS[newUser.role]}`);

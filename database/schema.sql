@@ -29,6 +29,7 @@ CREATE TABLE inbody_records (
     weight_kg       DECIMAL(5,2) NOT NULL,
     body_fat_pct    DECIMAL(5,2) NOT NULL,
     muscle_mass_kg  DECIMAL(5,2) NOT NULL,
+    is_estimated    BOOLEAN NOT NULL DEFAULT FALSE,
     fitness_goal    VARCHAR(20) NOT NULL CHECK (fitness_goal IN ('cut', 'maintain', 'bulk')),
     pal_factor      DECIMAL(4,3) NOT NULL DEFAULT 1.550,
     bmr_kcal        INT NOT NULL,

@@ -189,22 +189,30 @@
         const navCred = document.getElementById('navMemberCredits');
         if (navCred) navCred.innerText = u.remainingCredits ?? 0;
 
-        const isExpired = !u.packageExpiresAt || u.packageExpiresAt < FitLabConst.todayStr(0);
+        const hasPackage = Boolean(u.packageName) || (u.totalCredits ?? 0) > 0;
+        const isExpired = hasPackage && (!u.packageExpiresAt || u.packageExpiresAt < FitLabConst.todayStr(0));
         const stBadge = document.getElementById('pkgStatusBadge');
         if (stBadge) {
-          stBadge.innerText = isExpired ? 'Đã hết hạn' : (u.remainingCredits <= 0 ? 'Hết lượt' : 'Đang kích hoạt');
-          stBadge.className = isExpired || u.remainingCredits <= 0
+          stBadge.innerText = !hasPackage ? 'Chưa đăng ký' : (isExpired ? 'Đã hết hạn' : (u.remainingCredits <= 0 ? 'Hết lượt' : 'Đang kích hoạt'));
+          stBadge.className = !hasPackage || isExpired || u.remainingCredits <= 0
             ? 'bg-rose-100 text-rose-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full'
             : 'bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full';
         }
 
-        document.getElementById('pkgNameText').innerText = u.packageName || 'Gói FitLab Cá Nhân';
+        const pkgNameEl = document.getElementById('pkgNameText');
+        if (!hasPackage) {
+          pkgNameEl.innerHTML = 'Chưa đăng ký gói ăn? <a href="../../index.html#goi-an" class="text-emerald-700 underline font-extrabold">Đăng ký ngay!</a>';
+        } else {
+          pkgNameEl.innerText = u.packageName;
+        }
         const rem = u.remainingCredits ?? 0;
-        const tot = u.totalCredits || 30;
+        const tot = hasPackage ? (u.totalCredits || 0) : 0;
         document.getElementById('pkgCreditsText').innerText = `${rem} / ${tot}`;
-        document.getElementById('pkgProgressBar').style.width = `${Math.min(100, Math.round((rem / tot) * 100))}%`;
-        document.getElementById('pkgExpiryText').innerText = `HSD: ${FitLabConst.formatDateVN(u.packageExpiresAt)}${isExpired ? ' (Hết hạn)' : ''}`;
-        document.getElementById('pkgGymCardText').innerText = u.gymCardCode || '';
+        document.getElementById('pkgProgressBar').style.width = `${tot > 0 ? Math.min(100, Math.round((rem / tot) * 100)) : 0}%`;
+        document.getElementById('pkgExpiryText').innerText = hasPackage
+          ? `HSD: ${FitLabConst.formatDateVN(u.packageExpiresAt)}${isExpired ? ' (Hết hạn)' : ''}`
+          : 'Chưa có gói ăn đang kích hoạt';
+        document.getElementById('pkgGymCardText').innerText = u.gymCardCode || 'Chưa liên kết thẻ';
 
         const banner = document.getElementById('sumAllergyBanner');
         const names = (u.allergens || []).map(c => FitLabConst.ALLERGENS_CATALOG.find(a => a.code === c)?.name || c);

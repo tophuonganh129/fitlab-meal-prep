@@ -65,37 +65,65 @@
         </div>
 
         <form id="inbodyForm" onsubmit="InBodyPage.save(event)" class="space-y-4">
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-bold text-stone-600 mb-1">Giới tính</label>
-              <select id="gender" onchange="InBodyPage.previewCalc()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500">
+              <label for="gender" class="block text-xs font-bold text-stone-600 mb-1">Giới tính</label>
+              <select id="gender" onchange="InBodyPage.onBasicMetricChange()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-500">
+                <option value="">-- Chọn --</option>
                 <option value="male">Nam</option>
                 <option value="female">Nữ</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-stone-600 mb-1">Tuổi</label>
-              <input type="number" id="age" min="14" max="85" oninput="InBodyPage.previewCalc()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+              <label for="age" class="block text-xs font-bold text-stone-600 mb-1">Tuổi</label>
+              <input type="number" id="age" min="12" max="100" oninput="InBodyPage.onBasicMetricChange()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
             </div>
             <div>
-              <label class="block text-xs font-bold text-stone-600 mb-1">Chiều cao (cm)</label>
-              <input type="number" id="height" min="120" max="230" step="0.5" oninput="InBodyPage.previewCalc()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+              <label for="height" class="block text-xs font-bold text-stone-600 mb-1">Chiều cao (cm)</label>
+              <input type="number" id="height" min="100" max="250" step="0.5" oninput="InBodyPage.onBasicMetricChange()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+            </div>
+            <div>
+              <label for="weight" class="block text-xs font-bold text-stone-600 mb-1">Cân nặng (kg)</label>
+              <input type="number" id="weight" min="25" max="250" step="0.1" oninput="InBodyPage.onBasicMetricChange()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-stone-600 mb-1">Cân nặng (kg)</label>
-              <input type="number" id="weight" min="30" max="200" step="0.1" oninput="InBodyPage.previewCalc()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+              <label for="bodyFat" class="block text-xs font-bold text-stone-600 mb-1">
+                Tỷ lệ mỡ (%) <span class="text-[10px] font-normal text-stone-400">(không bắt buộc)</span>
+              </label>
+              <input type="number" id="bodyFat" min="2" max="65" step="0.1"
+                     placeholder="Nhập nếu có (để trống để tự tính)"
+                     oninput="InBodyPage.onManualCompositionInput('bodyFat')"
+                     class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold focus:ring-2 focus:ring-emerald-500">
             </div>
             <div>
-              <label class="block text-xs font-bold text-stone-600 mb-1">Tỷ lệ mỡ (%)</label>
-              <input type="number" id="bodyFat" min="3" max="60" step="0.1" oninput="InBodyPage.previewCalc()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+              <label for="muscleMass" class="block text-xs font-bold text-stone-600 mb-1">
+                Khối lượng cơ (kg) <span class="text-[10px] font-normal text-stone-400">(không bắt buộc)</span>
+              </label>
+              <input type="number" id="muscleMass" min="5" max="150" step="0.1"
+                     placeholder="Nhập nếu có (để trống để tự tính)"
+                     oninput="InBodyPage.onManualCompositionInput('muscleMass')"
+                     class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold focus:ring-2 focus:ring-emerald-500">
             </div>
-            <div>
-              <label class="block text-xs font-bold text-stone-600 mb-1">Khối lượng cơ (kg)</label>
-              <input type="number" id="muscleMass" min="10" max="90" step="0.1" oninput="InBodyPage.previewCalc()" class="w-full text-xs p-2.5 bg-stone-50 border border-stone-300 rounded-xl font-bold">
+          </div>
+
+          <!-- TÙY CHỌN ƯỚC TÍNH TỰ ĐỘNG LINH HOẠT -->
+          <div class="p-3 bg-stone-50 border border-stone-200 rounded-xl space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center space-x-2 text-xs font-semibold text-stone-700 cursor-pointer">
+                <input type="checkbox" id="autoEstimateToggle" onchange="InBodyPage.onToggleAutoEstimate()" class="rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Chưa có kết quả InBody? Tự động ước tính giúp tôi</span>
+              </label>
+              <button type="button" onclick="InBodyPage.handleEstimateButton()" class="text-[11px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-3 py-1.5 rounded-lg transition shrink-0">
+                <i class="fa-solid fa-calculator mr-1"></i>Ước tính tự động
+              </button>
             </div>
+            <p id="estimateHelperText" class="hidden text-[11px] text-stone-500 leading-relaxed">
+              Giá trị ước tính theo công thức BMI mang tính tham khảo (khối lượng không mỡ bao gồm cơ, xương, nước và các cơ quan). Bạn có thể tự sửa nếu đã đo InBody.
+            </p>
+            <div id="estimateBasicError" class="hidden text-[11px] text-rose-600 font-semibold flex items-center gap-1.5"></div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -242,6 +270,8 @@
     const InBodyPage = {
       session: null,
       targetUserId: null,
+      fatEstimated: false,
+      muscleEstimated: false,
 
       getTargetUser() {
         const db = FitLabStore.getDB();
@@ -282,6 +312,7 @@
             this.session = fresh;
             const navCred = document.getElementById('navMemberCredits');
             if (navCred) navCred.innerText = fresh.user.remainingCredits ?? 0;
+            this.updatePackageSummaryCard(this.getTargetUser());
             this.renderSavedAllergies();
           }
         });
@@ -412,8 +443,183 @@
         document.getElementById('fitnessGoal').value = latest.goal || 'maintain';
         document.getElementById('palLevel').value = String(latest.pal || 1.55);
 
-        document.getElementById('dashCredits').innerText = `${user.remainingCredits ?? 0} / ${user.totalCredits ?? 0} suất`;
-        document.getElementById('dashGymCard').innerText = `Thẻ Gym: ${user.gymCardCode || 'Chưa liên kết'}`;
+        const isEst = Boolean(latest.isEstimated);
+        this.fatEstimated = isEst;
+        this.muscleEstimated = isEst;
+        const toggle = document.getElementById('autoEstimateToggle');
+        if (toggle) toggle.checked = isEst;
+        this.syncEstimateHelperUI();
+        this.clearBasicError();
+
+        this.updatePackageSummaryCard(user);
+      },
+
+      updatePackageSummaryCard(user) {
+        const creditsEl = document.getElementById('dashCredits');
+        const gymCardEl = document.getElementById('dashGymCard');
+        const hasPackage = Boolean(user.packageName) || (user.totalCredits ?? 0) > 0;
+        if (creditsEl) {
+          if (!hasPackage) {
+            creditsEl.className = 'text-xs font-bold text-stone-700 mt-1.5 leading-snug';
+            creditsEl.innerHTML = 'Chưa đăng ký gói ăn? <a href="../../index.html#goi-an" class="text-emerald-700 hover:text-emerald-800 underline font-extrabold">Đăng ký ngay!</a>';
+          } else {
+            creditsEl.className = 'text-xl font-black text-emerald-700 mt-1';
+            creditsEl.innerText = `${user.remainingCredits ?? 0} / ${user.totalCredits ?? 0} suất`;
+          }
+        }
+        if (gymCardEl) {
+          gymCardEl.innerText = `Thẻ Gym: ${user.gymCardCode || 'Chưa liên kết'}`;
+        }
+      },
+
+      syncEstimateHelperUI() {
+        const helper = document.getElementById('estimateHelperText');
+        if (!helper) return;
+        const show = this.fatEstimated || this.muscleEstimated;
+        helper.classList.toggle('hidden', !show);
+      },
+
+      showBasicError(msg) {
+        const errEl = document.getElementById('estimateBasicError');
+        if (!errEl) return;
+        errEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i><span>${FitLabConst.escapeHtml(msg)}</span>`;
+        errEl.classList.remove('hidden');
+      },
+
+      clearBasicError() {
+        const errEl = document.getElementById('estimateBasicError');
+        if (errEl) errEl.classList.add('hidden');
+      },
+
+      validateBasicMetrics() {
+        const gender = document.getElementById('gender').value;
+        const ageRaw = document.getElementById('age').value.trim();
+        const heightRaw = document.getElementById('height').value.trim();
+        const weightRaw = document.getElementById('weight').value.trim();
+
+        if (!gender || !ageRaw || !heightRaw || !weightRaw) {
+          const msg = 'Vui lòng điền đủ 4 thông tin cơ bản: Giới tính, Tuổi, Chiều cao (cm) và Cân nặng (kg) trước khi ước tính.';
+          const firstMissingId = !gender ? 'gender' : (!ageRaw ? 'age' : (!heightRaw ? 'height' : 'weight'));
+          return { ok: false, message: msg, focusId: firstMissingId };
+        }
+
+        const est = FitLabStore.estimateBodyComposition({
+          gender,
+          age: ageRaw,
+          height: heightRaw,
+          weight: weightRaw,
+          bodyFat: '',
+          muscleMass: ''
+        });
+        if (!est.ok) return { ok: false, message: est.message };
+        return { ok: true, gender, age: ageRaw, height: heightRaw, weight: weightRaw };
+      },
+
+      onBasicMetricChange() {
+        this.clearBasicError();
+        const toggle = document.getElementById('autoEstimateToggle');
+        if (toggle && toggle.checked) {
+          const basicCheck = this.validateBasicMetrics();
+          if (basicCheck.ok) {
+            const fatInput = document.getElementById('bodyFat');
+            const muscleInput = document.getElementById('muscleMass');
+            const keepManualFat = !this.fatEstimated && fatInput.value.trim() !== '';
+            const est = FitLabStore.estimateBodyComposition({
+              gender: basicCheck.gender,
+              age: basicCheck.age,
+              height: basicCheck.height,
+              weight: basicCheck.weight,
+              bodyFat: keepManualFat ? fatInput.value : '',
+              muscleMass: ''
+            });
+            if (est.ok) {
+              if (!keepManualFat) fatInput.value = est.bodyFat;
+              muscleInput.value = est.muscleMass;
+              this.fatEstimated = est.fatEstimated;
+              this.muscleEstimated = est.muscleEstimated;
+              this.syncEstimateHelperUI();
+            }
+          }
+        }
+        this.previewCalc();
+      },
+
+      onManualCompositionInput(field) {
+        this.clearBasicError();
+        const toggle = document.getElementById('autoEstimateToggle');
+        if (toggle) toggle.checked = false;
+        if (field === 'bodyFat') this.fatEstimated = false;
+        if (field === 'muscleMass') this.muscleEstimated = false;
+        this.syncEstimateHelperUI();
+        this.previewCalc();
+      },
+
+      onToggleAutoEstimate() {
+        const toggle = document.getElementById('autoEstimateToggle');
+        if (!toggle) return;
+        if (toggle.checked) {
+          const ok = this.runAutoEstimate();
+          if (!ok) toggle.checked = false;
+        } else {
+          this.fatEstimated = false;
+          this.muscleEstimated = false;
+          this.syncEstimateHelperUI();
+          this.clearBasicError();
+        }
+      },
+
+      handleEstimateButton() {
+        const ok = this.runAutoEstimate();
+        const toggle = document.getElementById('autoEstimateToggle');
+        if (toggle) toggle.checked = ok;
+      },
+
+      runAutoEstimate() {
+        const basicCheck = this.validateBasicMetrics();
+        if (!basicCheck.ok) {
+          this.showBasicError(basicCheck.message);
+          FitLabUI.showToast(basicCheck.message, 'error');
+          if (basicCheck.focusId) document.getElementById(basicCheck.focusId)?.focus();
+          return false;
+        }
+        this.clearBasicError();
+
+        const fatEl = document.getElementById('bodyFat');
+        const muscleEl = document.getElementById('muscleMass');
+        const fatRaw = fatEl.value.trim();
+        const muscleRaw = muscleEl.value.trim();
+
+        // Nếu khách chỉ điền Tỷ lệ mỡ (%) và để trống Khối lượng cơ -> dùng chính % Mỡ khách nhập để tính Khối lượng cơ
+        let passFat = '';
+        let passMuscle = '';
+        if (fatRaw !== '' && muscleRaw === '') {
+          passFat = fatRaw;
+        } else if (fatRaw === '' && muscleRaw !== '') {
+          passMuscle = muscleRaw;
+        }
+
+        const est = FitLabStore.estimateBodyComposition({
+          gender: basicCheck.gender,
+          age: basicCheck.age,
+          height: basicCheck.height,
+          weight: basicCheck.weight,
+          bodyFat: passFat,
+          muscleMass: passMuscle
+        });
+
+        if (!est.ok) {
+          this.showBasicError(est.message);
+          FitLabUI.showToast(est.message, 'error');
+          return false;
+        }
+
+        fatEl.value = est.bodyFat;
+        muscleEl.value = est.muscleMass;
+        this.fatEstimated = est.fatEstimated;
+        this.muscleEstimated = est.muscleEstimated;
+        this.syncEstimateHelperUI();
+        this.previewCalc();
+        return true;
       },
 
       previewCalc() {
@@ -434,7 +640,8 @@
 
         const fat = document.getElementById('bodyFat').value || '--';
         const smm = document.getElementById('muscleMass').value || '--';
-        document.getElementById('dashWeightFat').innerText = `${payload.weight} kg • ${fat}% mỡ`;
+        const wtDisplay = payload.weight || '--';
+        document.getElementById('dashWeightFat').innerText = `${wtDisplay} kg • ${fat}% mỡ`;
         document.getElementById('dashMuscle').innerText = `Khối cơ SMM: ${smm} kg`;
 
         document.getElementById('macroProteinDay').innerText = `${res.proteinGram} g / ngày (${res.proteinPct}%)`;
@@ -700,16 +907,58 @@
           return;
         }
 
+        const basicCheck = this.validateBasicMetrics();
+        if (!basicCheck.ok) {
+          this.showBasicError(basicCheck.message);
+          FitLabUI.showToast(basicCheck.message, 'error');
+          if (basicCheck.focusId) document.getElementById(basicCheck.focusId)?.focus();
+          return;
+        }
+        this.clearBasicError();
+
+        const fatEl = document.getElementById('bodyFat');
+        const muscleEl = document.getElementById('muscleMass');
+        let bodyFatVal = fatEl.value.trim();
+        let muscleMassVal = muscleEl.value.trim();
+        let isEstimatedFlag = this.fatEstimated || this.muscleEstimated;
+
+        // Nếu để trống 1 trong 2 ô (hoặc cả 2 ô) khi bấm Lưu -> tự động ước tính phần còn trống
+        if (bodyFatVal === '' || muscleMassVal === '') {
+          const est = FitLabStore.estimateBodyComposition({
+            gender: basicCheck.gender,
+            age: basicCheck.age,
+            height: basicCheck.height,
+            weight: basicCheck.weight,
+            bodyFat: bodyFatVal,
+            muscleMass: muscleMassVal
+          });
+          if (!est.ok) {
+            this.showBasicError(est.message);
+            FitLabUI.showToast(est.message, 'error');
+            return;
+          }
+          bodyFatVal = est.bodyFat;
+          muscleMassVal = est.muscleMass;
+          fatEl.value = bodyFatVal;
+          muscleEl.value = muscleMassVal;
+          this.fatEstimated = est.fatEstimated;
+          this.muscleEstimated = est.muscleEstimated;
+          isEstimatedFlag = isEstimatedFlag || est.isEstimated;
+          this.syncEstimateHelperUI();
+          this.previewCalc();
+        }
+
         const allergens = Array.from(document.querySelectorAll('input[name="allergen"]:checked')).map(c => c.value);
         const notes = spellRes.cleaned;
 
         const record = {
-          gender: document.getElementById('gender').value,
-          age: document.getElementById('age').value,
-          height: document.getElementById('height').value,
-          weight: document.getElementById('weight').value,
-          bodyFat: document.getElementById('bodyFat').value,
-          muscleMass: document.getElementById('muscleMass').value,
+          gender: basicCheck.gender,
+          age: basicCheck.age,
+          height: basicCheck.height,
+          weight: basicCheck.weight,
+          bodyFat: bodyFatVal,
+          muscleMass: muscleMassVal,
+          isEstimated: isEstimatedFlag,
           goal: document.getElementById('fitnessGoal').value,
           pal: document.getElementById('palLevel').value
         };
@@ -738,6 +987,7 @@
               <span class="ml-2 text-stone-600">Nặng: <b>${item.weight} kg</b></span>
             </div>
             <div class="flex items-center space-x-1.5 text-[11px]">
+              ${item.isEstimated ? `<span class="bg-stone-200 text-stone-600 px-1.5 py-0.5 rounded font-medium">Ước tính</span>` : ''}
               <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold">Mỡ: ${item.bodyFat}%</span>
               <span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-semibold">Cơ: ${item.muscleMass} kg</span>
             </div>
